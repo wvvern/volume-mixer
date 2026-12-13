@@ -2,6 +2,8 @@ package dev.volumemixer.modern;
 
 import dev.volumemixer.core.DevMode;
 import dev.volumemixer.core.VolumeMixer;
+import dev.volumemixer.core.menu.SoundMenu;
+import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraft.client.resources.sounds.SoundInstance;
 
 import java.io.File;
@@ -10,12 +12,14 @@ public final class ModernHooks {
     private ModernHooks() {}
 
     public static void bootstrap(String loader, File configDir) {
-        VolumeMixer.init(new ModernPlatform(loader, configDir));
+        VolumeMixer mod = VolumeMixer.init(new ModernPlatform(loader, configDir));
+        SettingsMenu.join(new SoundMenu(mod), mod.platform()::warn);
     }
 
     public static void clientTick() {
         VolumeMixer mod = VolumeMixer.get();
-        if (mod != null) mod.clientTick(ModernScreens.currentScreen() != null);
+        if (mod != null) mod.clientTick(SettingsMenu.current() != null);
+        SettingsMenu.tick();
     }
 
     // Also on the sound thread from 1.21.4 to 1.21.10, where a fade of the music asks for the volume.

@@ -11,3 +11,4 @@ dev/volumemixer/modern/mixin/SoundManagerAccessor.java
 dev/volumemixer/legacy/harness/**
 dev/volumemixer/legacy/mixin/FrameMixin.java
 dev/volumemixer/legacy/mixin/MouseGrabMixin.java
+dev/volumemixer/settingsui/harness/**

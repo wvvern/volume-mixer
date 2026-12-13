@@ -20,24 +20,30 @@ wait 20
 expect open
 screenshot 03-settings-from-mod-list
 # A press on the track of the slider "All sounds", a move with the button held, and the release.
-mousedown 360 62
+mousedown 340 24
 wait 5
 screenshot 04-slider-pressed
-mousedown 420 62
+mousedown 400 24
 wait 5
+mouseup 400 24
+wait 5
+menu part *#track = All sounds, slider, 70%
 screenshot 05-slider-dragged
-mouseup 420 62
-wait 5
-# The search field takes the keys, and Esc empties it.
-mousedown 300 44
+# The page "All", and its filter takes the keys.
+mousedown 35 71
 wait 2
-mouseup 300 44
-type music
-wait 10
-screenshot 06-search
-key ESCAPE
+mouseup 35 71
 wait 5
-ui click Done
+menu at all
+mousedown 180 26
+wait 2
+mouseup 180 26
+wait 5
+type main menu
+wait 10
+menu part music.menu#track = Music: main menu, slider, 70%
+screenshot 06-search
+menu click done
 wait 10
 expect closed
 screenshot 07-back-in-mod-list

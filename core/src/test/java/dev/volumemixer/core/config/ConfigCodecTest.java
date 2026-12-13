@@ -25,7 +25,7 @@ class ConfigCodecTest {
             + "    \"entity.zombie.*\": { \"volume\": 40, \"muted\": false },\n"
             + "    \"entity.zombie.hurt\": { \"volume\": 100, \"muted\": false }\n"
             + "  },\n"
-            + "  \"keys\": { \"settings\": \"F10\", \"toggle\": \"NONE\" }\n"
+            + "  \"keys\": { \"toggle\": \"NONE\" }\n"
             + "}\n";
 
     private static final String KEY_HINT = "expected a sound such as \"entity.zombie.hurt\" or a group such as \"entity.zombie.*\","
@@ -88,7 +88,7 @@ class ConfigCodecTest {
                 + "    \"#page.items\": { \"volume\": 50, \"muted\": false },\n"
                 + "    \"#set.of.a.later.version\": { \"volume\": 100, \"muted\": true },\n"
                 + "    \"step.cloth\": { \"volume\": 100, \"muted\": false }\n"
-                + "  },\n  \"keys\": { \"settings\": \"F10\", \"toggle\": \"NONE\" }\n}\n";
+                + "  },\n  \"keys\": { \"toggle\": \"NONE\" }\n}\n";
         Config config = decode(json);
         assertEquals(json, ConfigCodec.encode(config));
         assertEquals(1, config.format());
@@ -113,13 +113,13 @@ class ConfigCodecTest {
         assertEquals("{\n"
                 + "  \"enabled\": true,\n"
                 + "  \"levels\": {},\n"
-                + "  \"keys\": { \"settings\": \"F10\", \"toggle\": \"NONE\" }\n"
+                + "  \"keys\": { \"toggle\": \"NONE\" }\n"
                 + "}\n", ConfigCodec.encode(Config.defaults()));
     }
 
     @Test
     void everyConfigRoundTrips() {
-        Config[] configs = {Config.defaults(), example(), new Config(false, example().levels, "RIGHT_ALT", "KP_5"),
+        Config[] configs = {Config.defaults(), example(), new Config(false, example().levels, "KP_5"),
             withLevel("fireworks.largeBlast", new Level(0, true)), withLevel("odd \"name\" \\ \u00e9", new Level(1, false))};
         for (Config c : configs) {
             String json = ConfigCodec.encode(c);
@@ -134,7 +134,7 @@ class ConfigCodecTest {
     void aMissingKeyTakesItsDefault() {
         assertEquals(Config.defaults(), decode("{}"));
         assertEquals(Config.defaults().withEnabled(false), decode("{ \"enabled\": false }"));
-        assertEquals(new Config(true, Levels.NONE, "F10", "F7"), decode("{ \"keys\": { \"toggle\": \"F7\" } }"));
+        assertEquals(new Config(true, Levels.NONE, "F7"), decode("{ \"keys\": { \"toggle\": \"F7\" } }"));
         assertEquals(withLevel("ambient.*", new Level(100, true)), decode("{ \"levels\": { \"ambient.*\": { \"muted\": true } } }"));
         assertEquals(withLevel("ambient.*", new Level(5, false)), decode("{ \"levels\": { \"ambient.*\": { \"volume\": 5 } } }"));
     }
@@ -229,7 +229,7 @@ class ConfigCodecTest {
             assertProblems("{ \"levels\": { \"a\": { \"volume\": " + volume + " } } }", "levels.a.volume: expected a whole number from 0 to 100");
         }
         assertProblems("{ \"keys\": [] }", "keys: expected an object");
-        assertProblems("{ \"keys\": { \"settings\": 66 } }", "keys.settings: expected a string");
+        assertProblems("{ \"keys\": { \"toggle\": 66 } }", "keys.toggle: expected a string");
     }
 
     @Test
@@ -241,10 +241,23 @@ class ConfigCodecTest {
 
     @Test
     void anUnknownKeyNameNamesItsPlace() {
-        assertProblems("{ \"keys\": { \"settings\": \"F13\" } }", "keys.settings: unknown key \"F13\"");
         assertProblems("{ \"keys\": { \"toggle\": \"\" } }", "keys.toggle: unknown key \"\"");
-        assertEquals(new Config(true, Levels.NONE, " f9 ", "none"),
-                decode("{ \"keys\": { \"settings\": \" f9 \", \"toggle\": \"none\" } }"));
+        assertEquals(new Config(true, Levels.NONE, "none"), decode("{ \"keys\": { \"toggle\": \"none\" } }"));
+        assertEquals(new Config(true, Levels.NONE, "key.keyboard.world.1"), decode("{ \"keys\": { \"toggle\": \"key.keyboard.world.1\" } }"));
+    }
+
+    @Test
+    void theMenuKeyOfTheFirstReleaseIsReadAndNotWritten() {
+        Config config = decode("{ \"keys\": { \"settings\": \" k \", \"toggle\": \"F7\" } }");
+        assertEquals("key.keyboard.k", config.oldMenuKey);
+        assertEquals(Config.defaults().withToggleKey("F7"), config.withoutOldMenuKey());
+        assertNotSaved(config, "settings");
+        for (String usual : new String[]{"\"F10\"", "\"NONE\"", "\"F13\"", "66"}) {
+            assertEquals(Config.defaults(), decode("{ \"keys\": { \"settings\": " + usual + " } }"), usual);
+        }
+        Config other = ConfigCodec.decode("{ \"keys\": { \"settings\": \"K\", \"reload\": \"F5\" } }", ignored -> {});
+        assertNotSaved(other, "settings");
+        assertSaved(other, "reload");
     }
 
     @Test

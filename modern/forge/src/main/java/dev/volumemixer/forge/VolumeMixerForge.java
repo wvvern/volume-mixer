@@ -2,7 +2,7 @@ package dev.volumemixer.forge;
 
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.modern.ModernHooks;
-import dev.volumemixer.modern.SettingsScreen;
+import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -19,7 +19,7 @@ public final class VolumeMixerForge {
         ModernHooks.bootstrap("Forge", FMLPaths.CONFIGDIR.get().toFile());
         //? if >=1.19 {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
+                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> SettingsMenu.screen(parent)));
         //?} else {
         /*ForgeOldConfig.register();
         *///?}

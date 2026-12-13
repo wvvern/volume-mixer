@@ -18,7 +18,7 @@ public final class VolumeMixer {
 
     private final Platform platform;
     private final ConfigFile file;
-    private final HotKeys hotKeys = new HotKeys();
+    private final ToggleKey toggleKey = new ToggleKey();
     private final Heard heard = new Heard();
     private final Store<Config> store = Store.of(new Settings<Config>() {
         @Override public Config now() { return config; }
@@ -95,9 +95,11 @@ public final class VolumeMixer {
     public void clientTick(boolean screenOpen) {
         DevMode.hooks().tick();
         if (++ticks % TICKS_BETWEEN_FILE_CHECKS == 0) loadFileEdit();
-        for (HotKeys.Action action : hotKeys.pressed(config, platform::isKeyDown)) {
-            if (!screenOpen) perform(action);
+        if (config.oldMenuKey != null) {
+            platform.takeMenuKey(config.oldMenuKey);
+            apply(config.withoutOldMenuKey());
         }
+        if (toggleKey.pressed(config, platform::isKeyDown) && !screenOpen) toggle();
         save();
         if (volumesStale) {
             volumesStale = false;
@@ -125,12 +127,9 @@ public final class VolumeMixer {
         }
     }
 
-    private void perform(HotKeys.Action action) {
-        if (action == HotKeys.Action.SETTINGS) platform.openSettings();
-        if (action == HotKeys.Action.TOGGLE) {
-            loadFileEdit();
-            store.edit(now -> now.withEnabled(!now.enabled));
-            platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
-        }
+    private void toggle() {
+        loadFileEdit();
+        store.edit(now -> now.withEnabled(!now.enabled));
+        platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
     }
 }

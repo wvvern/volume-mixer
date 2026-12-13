@@ -1,7 +1,7 @@
 package dev.volumemixer.forge;
 
 //? if <1.19 {
-/*import dev.volumemixer.modern.SettingsScreen;
+/*import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraftforge.fml.ModLoadingContext;
 //? if >=1.18 {
 import net.minecraftforge.client.ConfigGuiHandler;
@@ -30,11 +30,11 @@ final class ForgeOldConfig {
         ModLoadingContext.get().registerExtensionPoint(IExtensionPoint.DisplayTest.class,
                 () -> new IExtensionPoint.DisplayTest(() -> IGNORESERVERONLY, (remote, isServer) -> true));
         ModLoadingContext.get().registerExtensionPoint(ConfigGuiHandler.ConfigGuiFactory.class,
-                () -> new ConfigGuiHandler.ConfigGuiFactory((mc, parent) -> new SettingsScreen(parent)));
+                () -> new ConfigGuiHandler.ConfigGuiFactory((mc, parent) -> SettingsMenu.screen(parent)));
         //?} else {
         /^ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.DISPLAYTEST,
                 () -> Pair.of(() -> IGNORESERVERONLY, (version, network) -> true));
-        ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.CONFIGGUIFACTORY, () -> (mc, parent) -> new SettingsScreen(parent));
+        ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.CONFIGGUIFACTORY, () -> (mc, parent) -> SettingsMenu.screen(parent));
         ^///?}
     }
 }

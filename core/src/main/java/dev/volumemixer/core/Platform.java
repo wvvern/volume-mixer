@@ -15,7 +15,11 @@ public interface Platform {
 
     void showMessage(String message);
 
-    boolean isKeyDown(Keys.Key key);
+    // id: such as "key.keyboard.f6".
+    boolean isKeyDown(String id);
+
+    // Makes the key the one that opens the settings menu of all mods, unless the player chose one for it already.
+    void takeMenuKey(String id);
 
     void openSettings();
 

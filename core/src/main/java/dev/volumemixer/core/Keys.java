@@ -5,6 +5,8 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class Keys {
+    private static final String ID_START = "key.keyboard.";
+
     public static final class Key {
         // A translation key such as "key.keyboard.f6": InputConstants resolves it on every version from 1.13, GLFW codes or SDL scancodes.
         public final String minecraftName;
@@ -78,16 +80,22 @@ public final class Keys {
     private Keys() {}
 
     private static void put(String name, String minecraftSuffix, int lwjgl2) {
-        BY_NAME.put(name, new Key("key.keyboard." + minecraftSuffix, lwjgl2));
+        BY_NAME.put(name, new Key(ID_START + minecraftSuffix, lwjgl2));
     }
 
     public static Key byName(String name) {
         return BY_NAME.get(name.trim().toUpperCase(Locale.ROOT));
     }
 
-    // Null for a key that the settings file has no name for.
-    public static String nameOf(String minecraftName) {
-        for (Map.Entry<String, Key> key : BY_NAME.entrySet()) if (key.getValue().minecraftName.equals(minecraftName)) return key.getKey();
-        return null;
+    // What the settings file holds for the key with this id. A key without a name, such as one of another keyboard, stands there with its id.
+    public static String nameOf(String id) {
+        for (Map.Entry<String, Key> key : BY_NAME.entrySet()) if (key.getValue().minecraftName.equals(id)) return key.getKey();
+        return id;
+    }
+
+    // Null for what is no key.
+    public static String idOf(String name) {
+        Key key = byName(name);
+        return key != null ? key.minecraftName : name.trim().startsWith(ID_START) ? name.trim() : null;
     }
 }

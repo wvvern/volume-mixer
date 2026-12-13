@@ -43,8 +43,14 @@ def legacy_click(line: str) -> str:
     return re.sub(r"^ui realclick\b", "ui click", line)
 
 
-SOUNDS_OF_1_12 = {"music_disc.": "record.", "entity.lightning_bolt.": "entity.lightning.", "block.note_block.": "block.note."}
-SOUNDS_OF_1_8 = {"music_disc.": "records.", "entity.lightning_bolt.": "ambient.weather.", "block.note_block.": "note."}
+SOUNDS_OF_1_12 = {"music_disc.": "record.", "entity.lightning_bolt.": "entity.lightning.", "block.note_block.": "block.note.", "block.wool.": "block.cloth."}
+SOUNDS_OF_1_8 = {
+    "music_disc.": "records.",
+    "entity.lightning_bolt.": "ambient.weather.",
+    "block.note_block.": "note.",
+    "block.wool.step": "step.cloth",
+    "block.stone.step": "step.stone",
+}
 
 
 def with_names(line: str, names: dict[str, str]) -> str:

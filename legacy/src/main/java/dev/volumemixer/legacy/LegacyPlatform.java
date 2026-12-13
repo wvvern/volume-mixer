@@ -1,14 +1,12 @@
 package dev.volumemixer.legacy;
 
-import dev.volumemixer.core.Keys;
 import dev.volumemixer.core.Platform;
 import dev.volumemixer.core.VolumeMixer;
-import net.minecraft.client.Minecraft;
+import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.common.ForgeVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Keyboard;
 
 import java.io.File;
 import java.util.Collection;
@@ -35,16 +33,11 @@ final class LegacyPlatform implements Platform {
         Game.showMessage(message);
     }
 
-    @Override
-    public boolean isKeyDown(Keys.Key key) {
-        return Keyboard.isCreated() && Keyboard.isKeyDown(key.lwjgl2);
-    }
+    @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-    @Override
-    public void openSettings() {
-        Minecraft mc = Minecraft.getMinecraft();
-        mc.displayGuiScreen(new GuiSettings(mc.currentScreen));
-    }
+    @Override public void takeMenuKey(String id) { SettingsMenu.takeKey(id); }
+
+    @Override public void openSettings() { SettingsMenu.host().open(null); }
 
     @Override
     public String clipboard() {

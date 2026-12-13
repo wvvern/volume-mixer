@@ -39,14 +39,7 @@ public final class SoundMenu implements InstalledMod {
     @Override public Map<Text, String> keys() { return Collections.singletonMap(USE_OF_THE_KEY, toggleKey(mod).get()); }
 
     static Value<String> toggleKey(VolumeMixer mod) {
-        return mod.store().part(SoundMenu::toggleKey, (config, key) -> {
-            String name = key == null ? Config.NO_KEY : Keys.nameOf(key);
-            return name == null ? config : config.withToggleKey(name);
-        });
-    }
-
-    private static String toggleKey(Config config) {
-        Keys.Key key = Keys.byName(config.toggleKey);
-        return key == null ? null : key.minecraftName;
+        return mod.store().part(config -> Keys.idOf(config.toggleKey),
+                (config, key) -> config.withToggleKey(key == null ? Config.NO_KEY : Keys.nameOf(key)));
     }
 }

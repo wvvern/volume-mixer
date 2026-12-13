@@ -37,6 +37,9 @@ class KeysTest {
     void theMenuFindsTheNameOfAPressedKey() {
         assertEquals("F8", Keys.nameOf("key.keyboard.f8"));
         assertEquals("LEFT_BRACKET", Keys.nameOf("key.keyboard.left.bracket"));
-        assertNull(Keys.nameOf("key.keyboard.world.1"));
+        assertEquals("key.keyboard.world.1", Keys.nameOf("key.keyboard.world.1"));
+        assertEquals("key.keyboard.world.1", Keys.idOf("key.keyboard.world.1"));
+        assertEquals("key.keyboard.f8", Keys.idOf(" f8 "));
+        assertNull(Keys.idOf("NONE"));
     }
 }

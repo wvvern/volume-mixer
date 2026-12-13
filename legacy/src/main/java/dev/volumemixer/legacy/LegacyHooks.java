@@ -2,19 +2,22 @@ package dev.volumemixer.legacy;
 
 import dev.volumemixer.core.DevMode;
 import dev.volumemixer.core.VolumeMixer;
-import net.minecraft.client.Minecraft;
+import dev.volumemixer.core.menu.SoundMenu;
+import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraft.client.audio.ISound;
 
 public final class LegacyHooks {
     private LegacyHooks() {}
 
     public static void bootstrap() {
-        VolumeMixer.init(new LegacyPlatform());
+        VolumeMixer mod = VolumeMixer.init(new LegacyPlatform());
+        SettingsMenu.join(new SoundMenu(mod), mod.platform()::warn);
     }
 
     public static void clientTick() {
         VolumeMixer mod = VolumeMixer.get();
-        if (mod != null) mod.clientTick(Minecraft.getMinecraft().currentScreen != null);
+        if (mod != null) mod.clientTick(SettingsMenu.current() != null);
+        SettingsMenu.tick();
     }
 
     public static float gain(ISound sound) {

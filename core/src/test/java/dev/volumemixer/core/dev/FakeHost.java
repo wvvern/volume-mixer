@@ -1,6 +1,7 @@
 package dev.volumemixer.core.dev;
 
 import dev.volumemixer.core.Keys;
+import dev.volumemixer.settingsui.harness.MenuGame;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -56,6 +57,8 @@ final class FakeHost implements HarnessHost {
     }
 
     @Override public boolean settingsOpen() { return settingsOpen; }
+
+    @Override public MenuGame menu() { return null; }
 
     @Override public void quit() { quit = true; }
 

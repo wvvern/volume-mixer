@@ -1,10 +1,9 @@
 package dev.volumemixer.modern;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import dev.volumemixer.core.Keys;
 import dev.volumemixer.core.Platform;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.SoundId;
+import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -21,13 +20,10 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.File;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 final class ModernPlatform implements Platform {
     private static final String MINECRAFT = /*$ minecraft*/ "26.3";
-    private static final int NO_KEY_CODE = -1;
     //? if >=1.18 {
     private static final Logger LOG = LoggerFactory.getLogger(VolumeMixer.MOD_ID);
     //?} else {
@@ -39,7 +35,6 @@ final class ModernPlatform implements Platform {
 
     private final String loader;
     private final File configDir;
-    private final Map<String, Integer> keyCodes = new HashMap<>();
 
     ModernPlatform(String loader, File configDir) {
         this.loader = loader;
@@ -64,31 +59,11 @@ final class ModernPlatform implements Platform {
         *///?}
     }
 
-    @Override
-    public boolean isKeyDown(Keys.Key key) {
-        int code = keyCodes.computeIfAbsent(key.minecraftName, ModernPlatform::keyCode);
-        if (code == NO_KEY_CODE) return false;
-        //? if >=26.3 {
-        return InputConstants.isKeyDown(code);
-        //?} elif >=1.21.9 {
-        /*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), code);
-        *///?} else {
-        /*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), code);
-        *///?}
-    }
+    @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-    private static int keyCode(String minecraftName) {
-        try {
-            return InputConstants.getKey(minecraftName).getValue();
-        } catch (RuntimeException e) {
-            return NO_KEY_CODE;
-        }
-    }
+    @Override public void takeMenuKey(String id) { SettingsMenu.takeKey(id); }
 
-    @Override
-    public void openSettings() {
-        ModernScreens.setScreen(new SettingsScreen(ModernScreens.currentScreen()));
-    }
+    @Override public void openSettings() { SettingsMenu.host().open(null); }
 
     @Override
     public String clipboard() {

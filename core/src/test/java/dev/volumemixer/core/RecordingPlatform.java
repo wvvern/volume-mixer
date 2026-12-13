@@ -19,7 +19,7 @@ public final class RecordingPlatform implements Platform {
     public Collection<String> sounds = new ArrayList<String>();
     public int settingsOpened;
     public int volumeRefreshes;
-    public String previewed;
+    public String previewed, menuKey;
 
     public RecordingPlatform(File configDir) {
         this.configDir = configDir;
@@ -43,7 +43,8 @@ public final class RecordingPlatform implements Platform {
     @Override public void info(String message) {}
     @Override public void warn(String message, Throwable error) { warnings.add(error == null ? message : message + ": " + error); }
     @Override public void showMessage(String message) { messages.add(message); }
-    @Override public boolean isKeyDown(Keys.Key key) { return keysDown.contains(key.minecraftName); }
+    @Override public boolean isKeyDown(String id) { return keysDown.contains(id); }
+    @Override public void takeMenuKey(String id) { menuKey = id; }
     @Override public void openSettings() { settingsOpened++; }
     @Override public String clipboard() { return "pasted"; }
     @Override public Collection<String> soundIds() { return sounds; }

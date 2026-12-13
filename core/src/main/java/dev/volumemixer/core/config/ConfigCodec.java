@@ -14,7 +14,8 @@ public final class ConfigCodec {
     public static final int FORMAT = 1;
     static final String FORMAT_KEY = "format";
     private static final List<String> ROOT_KEYS = Arrays.asList(FORMAT_KEY, "enabled", "levels", "keys");
-    private static final List<String> KEY_KEYS = Arrays.asList("settings", "toggle");
+    private static final String OLD_MENU_KEY = "settings", OLD_MENU_KEY_DEFAULT = "F10";
+    private static final List<String> KEY_KEYS = Arrays.asList(OLD_MENU_KEY, "toggle");
     private static final List<String> LEVEL_KEYS = Arrays.asList("volume", "muted", "forced");
     private static final String KEY_HINT = "expected a sound such as \"entity.zombie.hurt\" or a group such as \"entity.zombie.*\","
             + " \"create:*\" or \"*\", without \"minecraft:\"";
@@ -22,6 +23,7 @@ public final class ConfigCodec {
     private ConfigCodec() {}
 
     // The report gets each setting that this version does not understand. The config keeps these settings for the next save.
+    @SuppressWarnings("unchecked")
     public static Config decode(String json, Consumer<String> report) {
         Object config = Json.parse(json);
         if (!(config instanceof Map)) throw new IllegalArgumentException("config: expected an object");
@@ -31,9 +33,10 @@ public final class ConfigCodec {
         Config defaults = Config.defaults();
         Fields keys = root.object("keys");
         keys.keepUnknown(KEY_KEYS);
-        String settings = keyName(keys, "settings", defaults.settingsKey), toggle = keyName(keys, "toggle", defaults.toggleKey);
-        if (!keys.kept.isEmpty()) root.keep("keys");
-        return new Config(root.bool("enabled", defaults.enabled), levels(root.object("levels")), settings, toggle, root.kept);
+        String toggle = toggleKey(keys, defaults.toggleKey);
+        if (!keys.kept.isEmpty()) root.kept.put("keys", without((Map<String, Object>) keys.values, OLD_MENU_KEY));
+        String oldMenuKey = oldMenuKey(keys.values.get(OLD_MENU_KEY));
+        return new Config(root.bool("enabled", defaults.enabled), levels(root.object("levels")), toggle, oldMenuKey, root.kept);
     }
 
     public static String encode(Config config) {
@@ -41,7 +44,6 @@ public final class ConfigCodec {
         root.put("enabled", config.enabled);
         root.put("levels", levels(config.levels));
         Map<String, Object> keys = new LinkedHashMap<String, Object>();
-        keys.put("settings", config.settingsKey);
         keys.put("toggle", config.toggleKey);
         root.put("keys", keys);
         root.putAll(config.kept);
@@ -97,12 +99,16 @@ public final class ConfigCodec {
         return Level.FULL.volume;
     }
 
-    private static String keyName(Fields keys, String action, String absent) {
-        String name = keys.string(action, absent);
-        boolean known = Keys.byName(name) != null || Config.NO_KEY.equalsIgnoreCase(name.trim());
-        if (known) return name;
-        keys.keep(action, "unknown key \"" + name + "\"");
+    private static String toggleKey(Fields keys, String absent) {
+        String name = keys.string("toggle", absent);
+        if (Keys.idOf(name) != null || Config.NO_KEY.equalsIgnoreCase(name.trim())) return name;
+        keys.keep("toggle", "unknown key \"" + name + "\"");
         return absent;
+    }
+
+    private static String oldMenuKey(Object name) {
+        String key = name instanceof String ? Keys.idOf((String) name) : null;
+        return Keys.idOf(OLD_MENU_KEY_DEFAULT).equals(key) ? null : key;
     }
 
     static Map<String, Object> without(Map<String, Object> kept, String key) {

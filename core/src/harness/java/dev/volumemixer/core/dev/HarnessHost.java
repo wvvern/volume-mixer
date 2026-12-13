@@ -1,6 +1,7 @@
 package dev.volumemixer.core.dev;
 
 import dev.volumemixer.core.Keys;
+import dev.volumemixer.settingsui.harness.MenuGame;
 
 import java.util.function.Consumer;
 
@@ -23,6 +24,8 @@ public interface HarnessHost {
     boolean character(char c);
 
     boolean settingsOpen();
+
+    MenuGame menu();
 
     void quit();
 

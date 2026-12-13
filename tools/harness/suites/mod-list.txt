@@ -41,7 +41,7 @@ mouseup 60 260
 wait 20
 expect open
 screenshot 03-settings-from-mod-list
-ui click Done
+menu click done
 wait 20
 expect closed
 screenshot 04-back-in-mod-list

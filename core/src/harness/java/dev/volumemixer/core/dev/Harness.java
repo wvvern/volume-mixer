@@ -8,6 +8,7 @@ import dev.volumemixer.core.dev.HarnessQueue.Outcome;
 import dev.volumemixer.core.ui.ScreenInput;
 import dev.volumemixer.core.ui.ScriptedInput;
 import dev.volumemixer.core.ui.UiCommand;
+import dev.volumemixer.settingsui.harness.MenuCommands;
 
 import java.io.File;
 import java.io.IOException;
@@ -135,6 +136,8 @@ public final class Harness implements DevHooks {
         verb("screenshot", frames::screenshot);
         verb("hooks", arg -> HarnessLog.log(hookRuns.line()));
         verbs.put("quit", this::quit);
+        MenuCommands menu = new MenuCommands(host.menu(), host::mouseButton, HarnessLog::log, frames::screenshot);
+        verbs.put("menu", command -> menu.run(command.arg) ? Outcome.DONE : Outcome.RETRY);
     }
 
     private void verb(String name, Consumer<String> action) {

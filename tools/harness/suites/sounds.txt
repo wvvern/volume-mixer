@@ -1,5 +1,5 @@
 # The volume of a sound as OpenAL gets it: at the start of the sound, while it plays, for a group, muted, and with the mod off.
-# Then the settings screen with each of its pages. A music disc plays for minutes, so it is there for all steps.
+# Then the same from the settings menu. A music disc plays for minutes, so it is there for all steps.
 wait 100
 world VolumeMixerTest
 waitworld
@@ -36,43 +36,54 @@ modern: run execute at @p run playsound minecraft:entity.villager.ambient neutra
 modern: wait 20
 modern: expect heard entity.villager.ambient
 modern: expect silent entity.villager.ambient
+# The menu changes what plays at once. The family Music holds no discs, so "All sounds" is the row for them.
+level music_disc.* reset
 settings open
 wait 20
 expect open
-screenshot 01-all
-ui click Heard
+menu click *#mute
 wait 10
-screenshot 02-heard
-ui click Changed
-wait 10
-screenshot 03-changed
-# The first click only asks.
-ui click Reset all
-wait 5
-ui click Sure?
+expect volume music_disc.blocks 0
+menu click *#mute
 wait 10
 expect volume music_disc.blocks 100
-level music_disc.* 40
+menu click undo
 wait 10
-expect volume music_disc.blocks 40
-ui click All
-wait 10
-modern: ui click entity
-modern: wait 5
-ui scroll -8 All sounds
-wait 10
-screenshot 04-scrolled
-ui click Search sounds
-wait 5
-type cat
-wait 10
-screenshot 05-search
-# The switch under the real mouse: the sound that plays gets its full volume at once.
-ui realclick Enabled
+expect volume music_disc.blocks 0
+menu click undo
 wait 10
 expect volume music_disc.blocks 100
-screenshot 06-off
 settings close
 wait 10
-expect closed
+# A mute of all footsteps, then one sound that plays all the same.
+settings open
+wait 20
+menu click #footsteps#mute
+wait 5
+menu open all
+wait 5
+menu click filter/0
+wait 5
+type wool
+wait 5
+menu click block.wool.step#mute
+wait 5
+screenshot 01-only-wool
+settings close
+wait 10
+run execute at @p run playsound minecraft:block.stone.step record @p
+wait 3
+expect heard block.stone.step
+expect silent block.stone.step
+wait 20
+run execute at @p run playsound minecraft:block.wool.step record @p
+wait 2
+expect volume block.wool.step 100
+wait 20
+# The switch of the mod on the home page.
+mod off
+run execute at @p run playsound minecraft:block.stone.step record @p
+wait 2
+expect volume block.stone.step 100
+mod on
 quit

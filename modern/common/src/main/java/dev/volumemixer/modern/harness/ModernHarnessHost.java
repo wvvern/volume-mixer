@@ -1,11 +1,15 @@
 package dev.volumemixer.modern.harness;
 
 import dev.volumemixer.core.Keys;
+import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.dev.Harness;
 import dev.volumemixer.core.dev.HarnessHost;
 import dev.volumemixer.core.dev.HarnessLog;
 import dev.volumemixer.modern.ModernScreens;
-import dev.volumemixer.modern.SettingsScreen;
+import dev.volumemixer.settingsui.game.MenuScreen;
+import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.volumemixer.settingsui.harness.MenuGame;
+import dev.volumemixer.settingsui.harness.ModernMenuGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 
@@ -73,7 +77,12 @@ public final class ModernHarnessHost implements HarnessHost {
 
     @Override
     public boolean settingsOpen() {
-        return ModernScreens.currentScreen() instanceof SettingsScreen;
+        return SettingsMenu.current() instanceof MenuScreen;
+    }
+
+    @Override
+    public MenuGame menu() {
+        return new ModernMenuGame(VolumeMixer.get().platform()::warn);
     }
 
     @Override

@@ -1,10 +1,14 @@
 package dev.volumemixer.legacy.harness;
 
 import dev.volumemixer.core.Keys;
+import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.dev.Harness;
 import dev.volumemixer.core.dev.HarnessHost;
 import dev.volumemixer.core.dev.HarnessLog;
-import dev.volumemixer.legacy.GuiSettings;
+import dev.volumemixer.settingsui.game.MenuScreen;
+import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.volumemixer.settingsui.harness.LegacyMenuGame;
+import dev.volumemixer.settingsui.harness.MenuGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -74,7 +78,12 @@ public final class LegacyHarnessHost implements HarnessHost {
 
     @Override
     public boolean settingsOpen() {
-        return Minecraft.getMinecraft().currentScreen instanceof GuiSettings;
+        return SettingsMenu.current() instanceof MenuScreen;
+    }
+
+    @Override
+    public MenuGame menu() {
+        return new LegacyMenuGame(VolumeMixer.get().platform()::warn);
     }
 
     @Override

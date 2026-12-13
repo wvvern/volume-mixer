@@ -66,6 +66,8 @@ class RecorderTest(unittest.TestCase):
         self.assertEqual(of_the_run_task, spec.added_environment)
         self.assertEqual(("game.Main", ("--width", "1600")), (spec.main, spec.args))
 
+PRESS = f"-Dmenu.press={Path(launch_spec.__file__).with_name('press.py')}"
+
 
 class LaunchTest(unittest.TestCase):
     def setUp(self):
@@ -76,7 +78,7 @@ class LaunchTest(unittest.TestCase):
         launch = launch_spec.launch(spec(), FABRIC, self.harness, self.run_dir, 4)
         argument_file = self.harness / "launch.args"
         self.assertEqual(
-            ("/jdk/bin/java", f"-Dvolumemixer.harness={self.harness}", "-Xmx3G", "-XX:ActiveProcessorCount=4", f"@{argument_file}"),
+            ("/jdk/bin/java", PRESS, f"-Dvolumemixer.harness={self.harness}", "-Xmx3G", "-XX:ActiveProcessorCount=4", f"@{argument_file}"),
             launch.command,
         )
         self.assertEqual(
@@ -99,6 +101,7 @@ class LaunchTest(unittest.TestCase):
         self.assertEqual(
             (
                 "/jdk/bin/java",
+                PRESS,
                 f"-Dvolumemixer.harness={self.harness}",
                 "-Xmx3G",
                 "-XX:ActiveProcessorCount=2",

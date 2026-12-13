@@ -10,24 +10,27 @@ public final class Config {
 
     public final boolean enabled;
     public final Levels levels;
-    public final String settingsKey, toggleKey;
+    // A name of Keys, or the id of a key that has none.
+    public final String toggleKey;
+    // From a file of the first release, which had a key of its own for the menu: the id of the key that the player chose, or null.
+    public final String oldMenuKey;
     // What the file holds that this version does not understand. It goes back into the file until the player changes that setting.
     final Map<String, Object> kept;
 
-    public Config(boolean enabled, Levels levels, String settingsKey, String toggleKey) {
-        this(enabled, levels, settingsKey, toggleKey, Collections.<String, Object>emptyMap());
+    public Config(boolean enabled, Levels levels, String toggleKey) {
+        this(enabled, levels, toggleKey, null, Collections.<String, Object>emptyMap());
     }
 
-    Config(boolean enabled, Levels levels, String settingsKey, String toggleKey, Map<String, Object> kept) {
+    Config(boolean enabled, Levels levels, String toggleKey, String oldMenuKey, Map<String, Object> kept) {
         this.enabled = enabled;
         this.levels = levels;
-        this.settingsKey = settingsKey;
         this.toggleKey = toggleKey;
+        this.oldMenuKey = oldMenuKey;
         this.kept = kept;
     }
 
     public static Config defaults() {
-        return new Config(true, Levels.NONE, "F10", NO_KEY);
+        return new Config(true, Levels.NONE, NO_KEY);
     }
 
     // Above ConfigCodec.FORMAT in a file of a newer version.
@@ -37,11 +40,11 @@ public final class Config {
     }
 
     public Config withEnabled(boolean value) {
-        return new Config(value, levels, settingsKey, toggleKey, ConfigCodec.without(kept, "enabled"));
+        return new Config(value, levels, toggleKey, oldMenuKey, ConfigCodec.without(kept, "enabled"));
     }
 
     public Config withLevels(Levels value) {
-        return new Config(enabled, value, settingsKey, toggleKey, ConfigCodec.without(kept, "levels"));
+        return new Config(enabled, value, toggleKey, oldMenuKey, ConfigCodec.without(kept, "levels"));
     }
 
     public Config withToggleKey(String value) {
@@ -53,19 +56,23 @@ public final class Config {
             others = new LinkedHashMap<String, Object>(kept);
             others.put("keys", keys);
         }
-        return new Config(enabled, levels, settingsKey, value, others);
+        return new Config(enabled, levels, value, oldMenuKey, others);
+    }
+
+    public Config withoutOldMenuKey() {
+        return new Config(enabled, levels, toggleKey, null, kept);
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Config)) return false;
         Config other = (Config) o;
-        return enabled == other.enabled && levels.equals(other.levels) && settingsKey.equals(other.settingsKey) && toggleKey.equals(other.toggleKey)
-                && kept.equals(other.kept);
+        return enabled == other.enabled && levels.equals(other.levels) && toggleKey.equals(other.toggleKey)
+                && Objects.equals(oldMenuKey, other.oldMenuKey) && kept.equals(other.kept);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(enabled, levels, settingsKey, toggleKey, kept);
+        return Objects.hash(enabled, levels, toggleKey, oldMenuKey, kept);
     }
 }

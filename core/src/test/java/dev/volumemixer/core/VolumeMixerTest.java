@@ -17,6 +17,7 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VolumeMixerTest {
@@ -83,7 +84,7 @@ class VolumeMixerTest {
 
     @Test
     void otherKeysAndTheSameLevelsRefreshNothing() {
-        mod.apply(new Config(true, Config.defaults().levels, "F9", "F7"));
+        mod.apply(new Config(true, Config.defaults().levels, "F7"));
         mod.apply(mod.config().withLevels(Config.defaults().levels));
         tick(1);
         assertEquals(0, platform.volumeRefreshes);
@@ -151,7 +152,7 @@ class VolumeMixerTest {
 
     @Test
     void theToggleKeySaysThatNothingWasSaved() throws IOException {
-        mod.apply(new Config(true, Config.defaults().levels, "F8", "F7"));
+        mod.apply(new Config(true, Config.defaults().levels, "F7"));
         tick(1);
         Files.delete(json);
         Files.createDirectory(json);
@@ -172,7 +173,7 @@ class VolumeMixerTest {
 
     @Test
     void theToggleKeyBetweenTwoFileChecksTogglesTheEditedFile() throws IOException {
-        Config withToggleKey = new Config(true, Config.defaults().levels, "F8", "F7");
+        Config withToggleKey = new Config(true, Config.defaults().levels, "F7");
         mod.apply(withToggleKey);
         tick(3);
         Config edited = withToggleKey.withLevels(EDITED.levels);
@@ -186,7 +187,7 @@ class VolumeMixerTest {
 
     @Test
     void theToggleKeyOnTheTickOfTheFileCheckTogglesTheLoadedConfig() throws IOException {
-        Config withToggleKey = new Config(true, Config.defaults().levels, "F8", "F7");
+        Config withToggleKey = new Config(true, Config.defaults().levels, "F7");
         mod.apply(withToggleKey);
         Config edited = withToggleKey.withLevels(EDITED.levels);
         tick(TICKS_TO_THE_FILE_CHECK - 1);
@@ -214,44 +215,42 @@ class VolumeMixerTest {
     }
 
     @Test
-    void theKeysOpenTheSettingsAndToggleTheMod() {
-        mod.apply(new Config(true, Config.defaults().levels, "F8", "F7"));
-        platform.press("F8");
-        tick(2);
-        assertEquals(1, platform.settingsOpened);
+    void theToggleKeyTogglesTheMod() {
+        mod.apply(Config.defaults().withToggleKey("F7"));
         platform.press("F7");
         tick(2);
         assertFalse(mod.config().enabled);
-        assertEquals(Collections.singletonList("Volume Mixer off"), platform.messages);
         platform.release("F7");
         tick(1);
         platform.press("F7");
         tick(1);
         assertTrue(mod.config().enabled);
         assertEquals(Arrays.asList("Volume Mixer off", "Volume Mixer on"), platform.messages);
-        assertEquals(1, platform.settingsOpened);
     }
 
     @Test
-    void aKeyDoesNothingWhileAScreenIsOpen() {
-        platform.press("F10");
-        mod.clientTick(true);
-        platform.release("F10");
-        mod.clientTick(true);
-        tick(1);
-        assertEquals(0, platform.settingsOpened);
-    }
-
-    @Test
-    void aKeyThatIsStillDownWhenAScreenClosesIsNoNewPress() {
-        platform.press("F10");
+    void theToggleKeyDoesNothingWhileAScreenIsOpen() {
+        mod.apply(Config.defaults().withToggleKey("F7"));
+        platform.press("F7");
         mod.clientTick(true);
         tick(2);
-        assertEquals(0, platform.settingsOpened);
-        platform.release("F10");
+        assertTrue(mod.config().enabled, "a key that is still down when the screen closes is no new press");
+        platform.release("F7");
         tick(1);
-        platform.press("F10");
+        platform.press("F7");
         tick(1);
-        assertEquals(1, platform.settingsOpened);
+        assertFalse(mod.config().enabled);
+    }
+
+    @Test
+    void theMenuKeyOfTheFirstReleaseMovesOnce() throws IOException {
+        writeAsAnotherProgram("{ \"keys\": { \"settings\": \"K\", \"toggle\": \"F7\" } }");
+        tick(TICKS_TO_THE_FILE_CHECK);
+        assertEquals("key.keyboard.k", platform.menuKey);
+        assertFalse(new String(Files.readAllBytes(json), StandardCharsets.UTF_8).contains("settings"));
+        assertEquals(Config.defaults().withToggleKey("F7"), onDisk());
+        platform.menuKey = null;
+        tick(2 * TICKS_TO_THE_FILE_CHECK);
+        assertNull(platform.menuKey);
     }
 }
