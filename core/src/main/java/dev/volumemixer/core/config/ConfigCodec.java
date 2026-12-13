@@ -2,11 +2,13 @@ package dev.volumemixer.core.config;
 
 import dev.volumemixer.core.Keys;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public final class ConfigCodec {
@@ -16,7 +18,7 @@ public final class ConfigCodec {
     private static final List<String> ROOT_KEYS = Arrays.asList(FORMAT_KEY, "enabled", "levels", "keys");
     private static final String OLD_MENU_KEY = "settings", OLD_MENU_KEY_DEFAULT = "F10";
     private static final List<String> KEY_KEYS = Arrays.asList(OLD_MENU_KEY, "toggle");
-    private static final List<String> LEVEL_KEYS = Arrays.asList("volume", "muted", "forced");
+    private static final List<String> LEVEL_KEYS = Arrays.asList("volume", "muted", "exceptionTo");
     private static final String KEY_HINT = "expected a sound such as \"entity.zombie.hurt\" or a group such as \"entity.zombie.*\","
             + " \"create:*\" or \"*\", without \"minecraft:\"";
 
@@ -60,6 +62,7 @@ public final class ConfigCodec {
 
     private static Levels levels(Fields json) {
         Map<String, Entry> levels = new LinkedHashMap<String, Entry>();
+        List<String> notMuted = new ArrayList<String>();
         for (Object name : json.values.keySet()) {
             String key = (String) name;
             if (!SoundId.isKey(key)) {
@@ -69,9 +72,18 @@ public final class ConfigCodec {
             Fields level = json.object(key);
             if (json.kept.containsKey(key)) continue;
             level.keepUnknown(LEVEL_KEYS);
-            boolean muted = level.bool("muted", Level.FULL.muted), forced = level.bool("forced", false);
-            levels.put(key, Entry.of(forced && !level.values.containsKey("volume") ? null : volume(level), muted, forced));
+            boolean muted = level.bool("muted", Level.FULL.muted);
+            List<String> exceptionTo = level.strings("exceptionTo");
+            boolean withoutVolume = !level.values.containsKey("volume") && (muted || !exceptionTo.isEmpty());
+            levels.put(key, Entry.NOTHING.withVolume(withoutVolume ? null : (Integer) volume(level)).withMuted(muted).withExceptionTo(exceptionTo));
+            // A sound that the first release wrote with "muted": false plays although its group is muted.
+            if (Boolean.FALSE.equals(level.values.get("muted"))) notMuted.add(key);
             if (!level.kept.isEmpty()) json.kept.put(key, level.kept);
+        }
+        for (String key : notMuted) {
+            Set<String> exceptionTo = Levels.mutesAround(key, levels);
+            exceptionTo.addAll(levels.get(key).exceptionTo);
+            levels.put(key, levels.get(key).withExceptionTo(exceptionTo));
         }
         return new Levels(levels, json.kept);
     }
@@ -83,8 +95,8 @@ public final class ConfigCodec {
             Entry level = own.getValue();
             Map<Object, Object> entry = new LinkedHashMap<Object, Object>();
             if (level.volume != null) entry.put("volume", level.volume);
-            entry.put("muted", level.muted);
-            if (level.forced) entry.put("forced", true);
+            if (level.muted) entry.put("muted", true);
+            if (!level.exceptionTo.isEmpty()) entry.put("exceptionTo", new ArrayList<String>(level.exceptionTo));
             if (levels.kept.containsKey(key)) entry.putAll((Map<?, ?>) levels.kept.get(key));
             json.put(key, entry);
         }
@@ -153,6 +165,15 @@ public final class ConfigCodec {
 
         String string(String key, String absent) {
             return value(key, String.class, "expected a string", absent);
+        }
+
+        List<String> strings(String key) {
+            List<String> strings = new ArrayList<String>();
+            for (Object each : value(key, List.class, "expected a list", Collections.emptyList())) {
+                if (each instanceof String) strings.add((String) each);
+                else keep(key, "expected a list of names");
+            }
+            return strings;
         }
 
         double number(String key, double absent) {

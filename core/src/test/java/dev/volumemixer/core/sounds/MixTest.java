@@ -1,10 +1,13 @@
 package dev.volumemixer.core.sounds;
 
+import dev.volumemixer.core.config.Config;
+import dev.volumemixer.core.config.ConfigCodec;
 import dev.volumemixer.core.config.Level;
 import dev.volumemixer.core.config.Levels;
 import dev.volumemixer.core.config.SoundSets;
 import dev.volumemixer.core.config.TestLevels;
 import dev.volumemixer.core.sounds.Mix.State;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -72,6 +75,10 @@ class MixTest {
         assertEquals(Level.FULL.withVolume(volume).withMuted(muted), state.level, key);
         assertEquals(mixed, state.mixed, key + " is mixed");
         assertEquals(changed, state.changed, key + " is changed");
+    }
+
+    private static Levels saved(Levels levels) {
+        return ConfigCodec.decode(ConfigCodec.encode(Config.defaults().withLevels(levels)), Assertions::fail).levels;
     }
 
     @Test
@@ -145,13 +152,33 @@ class MixTest {
     }
 
     @Test
-    void aWiderMuteEndsTheExceptionsInside() {
+    void aWiderMuteLeavesTheExceptionsInside() {
         mute("#footsteps");
         unmute("block.wool.step");
+        Levels before = levels;
+        for (String wider : new String[]{"block.wool.*", "block.*", "#page.blocks", "*"}) {
+            mute(wider);
+            assertSilent("block.wool.step", "block.sand.step");
+            unmute(wider);
+            assertEquals(before, levels, wider);
+        }
+        assertPlays("block.wool.step", 100);
+        assertSilent("block.sand.step");
+    }
+
+    @Test
+    void anExceptionFromSeveralMutesEndsWithEachOfThem() {
+        mute("#footsteps");
         mute("*");
+        unmute("block.wool.step");
+        assertPlays("block.wool.step", 100);
         unmute("*");
-        assertSilent("block.wool.step", "block.sand.step");
-        assertChanges("#footsteps");
+        assertPlays("block.wool.step", 100);
+        mute("*");
+        assertSilent("block.wool.step");
+        unmute("*");
+        unmute("#footsteps");
+        assertEquals(Levels.NONE, levels);
     }
 
     @Test
@@ -214,7 +241,7 @@ class MixTest {
 
     @Test
     void whenAllSoundsAreMutedOneByOneTheRowTakesTheMutesOff() {
-        levels = TestLevels.with(Levels.NONE, CATALOG.sounds("#footsteps"), level -> level.withMuted(true));
+        for (String sound : CATALOG.sounds("#footsteps")) mute(sound);
         assertState("#footsteps", 100, true, false, false);
         unmute("#footsteps");
         assertEquals(Levels.NONE, levels);
@@ -264,7 +291,7 @@ class MixTest {
         assertPlays("step.cloth", 20);
         assertState("mob.bat.*", 20, false, false, true);
         volume("mob.bat.*", 30);
-        assertFalse(levels.entries().get("mob.bat.*").forced);
+        assertFalse(levels.entry("mob.bat.*").muted);
     }
 
     @Test
@@ -278,11 +305,14 @@ class MixTest {
             int volume = random.nextInt(4) * 33;
             Levels before = levels;
             boolean wasMuted = state(key).level.muted;
-            boolean exceptions = before.entries().values().stream().anyMatch(entry -> entry.forced && !entry.muted);
-            if (!wasMuted && !exceptions) {
+            // A row that is muted except for some sounds is no such row: there the click ends the exceptions.
+            if (!wasMuted && !(before.has(key) && before.entry(key).muted)) {
                 mute(key);
+                assertTrue(state(key).level.muted, key);
+                if (step % 2 == 0) levels = saved(levels);
                 unmute(key);
-                assertEquals(before.entries(), levels.entries(), key + " is as before its mute");
+                assertEquals(before, levels, key + " is as before its mute");
+                assertEquals(before, saved(levels), key + " is as before in the file");
             }
             int action = random.nextInt(3);
             if (action == 0) volume(key, volume);

@@ -3,6 +3,7 @@ package dev.volumemixer.core.config;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,19 +19,26 @@ public final class Levels {
     // What this version does not understand: an object with the other settings of an entry, or a whole entry.
     final Map<String, Object> kept;
 
-    Levels(Map<String, Level> own) {
-        this(entriesOf(own), Collections.<String, Object>emptyMap());
-    }
-
     Levels(Map<String, Entry> own, Map<String, Object> kept) {
-        this.own = new TreeMap<String, Entry>(own);
+        this.own = withoutOldExceptions(own);
         this.kept = new LinkedHashMap<String, Object>(kept);
     }
 
-    private static Map<String, Entry> entriesOf(Map<String, Level> levels) {
-        Map<String, Entry> entries = new TreeMap<String, Entry>();
-        for (Map.Entry<String, Level> level : levels.entrySet()) entries.put(level.getKey(), Entry.of(level.getValue()));
-        return entries;
+    // An exception ends with its mute. Otherwise it would count again for the next mute of the same key.
+    private static TreeMap<String, Entry> withoutOldExceptions(Map<String, Entry> entries) {
+        TreeMap<String, Entry> now = new TreeMap<String, Entry>();
+        for (Map.Entry<String, Entry> own : entries.entrySet()) {
+            Set<String> mutes = new HashSet<String>(own.getValue().exceptionTo);
+            mutes.removeIf(key -> !isMuted(key, entries));
+            Entry entry = own.getValue().withExceptionTo(mutes);
+            if (!entry.isNothing()) now.put(own.getKey(), entry);
+        }
+        return now;
+    }
+
+    private static boolean isMuted(String key, Map<String, Entry> entries) {
+        Entry entry = entries.get(key);
+        return entry != null && entry.muted;
     }
 
     public Level of(String key) {
@@ -44,21 +52,31 @@ public final class Levels {
         return keys;
     }
 
-    // The keys go from the nearest to the widest. The nearest entry decides, but a forced mute further out silences an entry
-    // that is not forced itself.
+    // The keys go from the nearest to the widest. The nearest volume counts, and each mute that the sound is no exception to.
     public static Level level(List<String> keys, Map<String, Entry> entries) {
         Integer volume = null;
-        Boolean muted = null;
-        boolean decided = false;
+        boolean muted = false;
         for (String key : keys) {
             Entry entry = entries.get(key);
             if (entry == null) continue;
             if (volume == null) volume = entry.volume;
-            if (!decided && (muted == null || entry.forced)) muted = entry.muted;
-            decided |= entry.forced || muted;
-            if (decided && volume != null) break;
+            muted |= entry.muted && silences(key, keys, entries);
         }
-        return new Level(volume == null ? Level.MAX : volume, muted != null && muted);
+        return new Level(volume == null ? Level.MAX : volume, muted);
+    }
+
+    // around: the keys of a sound.
+    public static boolean silences(String mute, List<String> around, Map<String, Entry> entries) {
+        if (!isMuted(mute, entries)) return false;
+        for (String key : around) if (entries.containsKey(key) && entries.get(key).exceptionTo.contains(mute)) return false;
+        return true;
+    }
+
+    // The muted keys around this one.
+    static Set<String> mutesAround(String key, Map<String, Entry> entries) {
+        Set<String> mutes = new HashSet<String>();
+        for (String at : around(key)) if (!at.equals(key) && isMuted(at, entries)) mutes.add(at);
+        return mutes;
     }
 
     public boolean has(String key) { return own.containsKey(key); }
@@ -75,31 +93,29 @@ public final class Levels {
 
     public Levels withEntries(Map<String, Entry> entries) {
         Levels next = new Levels(entries, kept);
-        for (String key : own.keySet()) if (!entries.containsKey(key)) next.kept.remove(key);
-        for (String key : entries.keySet()) {
-            if (entries.get(key).equals(own.get(key))) continue;
+        for (String key : own.keySet()) if (!next.has(key)) next.kept.remove(key);
+        for (String key : next.own.keySet()) {
+            if (next.own.get(key).equals(own.get(key))) continue;
             Object others = next.kept.remove(key);
-            if (others instanceof Map) next.keepUnchanged(key, (Map<?, ?>) others, of(key), next.of(key));
+            if (others instanceof Map) next.keepUnchanged(key, (Map<?, ?>) others, own.getOrDefault(key, Entry.NOTHING));
         }
         return next;
     }
 
-    private void keepUnchanged(String key, Map<?, ?> others, Level before, Level now) {
+    private void keepUnchanged(String key, Map<?, ?> others, Entry before) {
+        Entry now = own.get(key);
         Map<Object, Object> unchanged = new LinkedHashMap<Object, Object>(others);
-        if (now.volume != before.volume) unchanged.remove("volume");
-        if (now.muted != before.muted) {
-            unchanged.remove("muted");
-            unchanged.remove("forced");
-        }
+        if (!Objects.equals(now.volume, before.volume)) unchanged.remove("volume");
+        if (now.muted != before.muted) unchanged.remove("muted");
+        if (!now.exceptionTo.equals(before.exceptionTo)) unchanged.remove("exceptionTo");
         if (!unchanged.isEmpty()) kept.put(key, unchanged);
     }
 
     public Levels without(Collection<String> keys) {
-        Levels next = new Levels(own, kept);
-        for (String key : keys) {
-            next.own.remove(key);
-            next.kept.remove(key);
-        }
+        Map<String, Entry> entries = entries();
+        entries.keySet().removeAll(keys);
+        Levels next = withEntries(entries);
+        next.kept.keySet().removeAll(keys);
         return next;
     }
 

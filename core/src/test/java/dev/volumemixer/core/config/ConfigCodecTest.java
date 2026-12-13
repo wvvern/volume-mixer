@@ -20,10 +20,10 @@ class ConfigCodecTest {
     private static final String EXAMPLE = "{\n"
             + "  \"enabled\": true,\n"
             + "  \"levels\": {\n"
-            + "    \"*\": { \"volume\": 80, \"muted\": false },\n"
+            + "    \"*\": { \"volume\": 80 },\n"
             + "    \"create:*\": { \"volume\": 100, \"muted\": true },\n"
-            + "    \"entity.zombie.*\": { \"volume\": 40, \"muted\": false },\n"
-            + "    \"entity.zombie.hurt\": { \"volume\": 100, \"muted\": false }\n"
+            + "    \"entity.zombie.*\": { \"volume\": 40 },\n"
+            + "    \"entity.zombie.hurt\": { \"volume\": 100 }\n"
             + "  },\n"
             + "  \"keys\": { \"toggle\": \"NONE\" }\n"
             + "}\n";
@@ -37,11 +37,11 @@ class ConfigCodecTest {
         own.put("entity.zombie.*", new Level(40, false));
         own.put("create:*", new Level(100, true));
         own.put("*", new Level(80, false));
-        return Config.defaults().withLevels(new Levels(own));
+        return Config.defaults().withLevels(TestLevels.of(own));
     }
 
     private static Config withLevel(String key, Level level) {
-        return Config.defaults().withLevels(new Levels(Collections.singletonMap(key, level)));
+        return Config.defaults().withLevels(TestLevels.of(Collections.singletonMap(key, level)));
     }
 
     private static Config decode(String json) {
@@ -85,9 +85,9 @@ class ConfigCodecTest {
     void aSetIsAKeyAsAnyOther() {
         String json = "{\n  \"enabled\": true,\n  \"levels\": {\n"
                 + "    \"#footsteps\": { \"volume\": 100, \"muted\": true },\n"
-                + "    \"#page.items\": { \"volume\": 50, \"muted\": false },\n"
+                + "    \"#page.items\": { \"volume\": 50 },\n"
                 + "    \"#set.of.a.later.version\": { \"volume\": 100, \"muted\": true },\n"
-                + "    \"step.cloth\": { \"volume\": 100, \"muted\": false }\n"
+                + "    \"step.cloth\": {\n      \"volume\": 100,\n      \"exceptionTo\": [\"#footsteps\"]\n    }\n"
                 + "  },\n  \"keys\": { \"toggle\": \"NONE\" }\n}\n";
         Config config = decode(json);
         assertEquals(json, ConfigCodec.encode(config));
@@ -97,15 +97,33 @@ class ConfigCodecTest {
     }
 
     @Test
-    void aForcedMuteNeedsNoVolume() {
-        Config config = decode("{ \"levels\": { \"#footsteps\": { \"muted\": true, \"forced\": true }, \"step.cloth\": { \"volume\": 40 },"
-                + " \"step.sand\": { \"volume\": 30, \"muted\": false, \"forced\": true } } }");
+    void anExceptionCountsForItsMuteAlone() {
+        Config config = decode("{ \"levels\": { \"#footsteps\": { \"muted\": true }, \"step.cloth\": { \"volume\": 40 },"
+                + " \"step.sand\": { \"volume\": 30, \"exceptionTo\": [\"#footsteps\"] }, \"step.wood\": { \"exceptionTo\": [\"#footsteps\"] } } }");
         assertEquals(new Level(40, true), config.levels.of("step.cloth"));
         assertEquals(new Level(30, false), config.levels.of("step.sand"));
-        assertEquals(new Level(100, true), config.levels.of("step.wood"));
-        assertSaved(config, "\"#footsteps\": { \"muted\": true, \"forced\": true }", "\"step.cloth\": { \"volume\": 40, \"muted\": false }");
+        assertEquals(Level.FULL, config.levels.of("step.wood"));
+        assertEquals(new Level(100, true), config.levels.of("step.stone"));
+        assertSaved(config, "\"#footsteps\": { \"muted\": true }", "\"exceptionTo\": [\"#footsteps\"]");
         assertEquals(config, decode(ConfigCodec.encode(config)));
-        assertProblems("{ \"levels\": { \"a\": { \"forced\": 1 } } }", "levels.a.forced: expected true or false");
+        Map<String, Entry> all = config.levels.entries();
+        all.put("*", Entry.NOTHING.withMuted(true));
+        assertTrue(config.levels.withEntries(all).of("step.sand").muted);
+        assertEquals(Collections.singleton("step.cloth"), decode("{ \"levels\": { \"step.cloth\": { \"volume\": 1 },"
+                + " \"step.wood\": { \"exceptionTo\": [\"#footsteps\"] } } }").levels.keys(), "without its mute it is none");
+        assertProblems("{ \"levels\": { \"a\": { \"exceptionTo\": 1 } } }", "levels.a.exceptionTo: expected a list");
+        assertProblems("{ \"levels\": { \"a\": { \"exceptionTo\": [1] } } }", "levels.a.exceptionTo: expected a list of names");
+    }
+
+    @Test
+    void aFileOfTheFirstReleaseSoundsTheSame() {
+        Config config = decode("{ \"levels\": { \"*\": { \"volume\": 100, \"muted\": true }, \"block.*\": { \"volume\": 50, \"muted\": false },"
+                + " \"block.anvil.*\": { \"volume\": 100, \"muted\": true }, \"block.anvil.use\": { \"volume\": 20, \"muted\": false } } }");
+        assertEquals(new Level(50, false), config.levels.of("block.sand.break"));
+        assertEquals(new Level(20, false), config.levels.of("block.anvil.use"));
+        assertTrue(config.levels.of("block.anvil.land").muted);
+        assertTrue(config.levels.of("music.menu").muted);
+        assertEquals(config, decode(ConfigCodec.encode(config)));
     }
 
     @Test
@@ -135,7 +153,7 @@ class ConfigCodecTest {
         assertEquals(Config.defaults(), decode("{}"));
         assertEquals(Config.defaults().withEnabled(false), decode("{ \"enabled\": false }"));
         assertEquals(new Config(true, Levels.NONE, "F7"), decode("{ \"keys\": { \"toggle\": \"F7\" } }"));
-        assertEquals(withLevel("ambient.*", new Level(100, true)), decode("{ \"levels\": { \"ambient.*\": { \"muted\": true } } }"));
+        assertEquals(new Level(100, true), decode("{ \"levels\": { \"ambient.*\": { \"muted\": true } } }").levels.of("ambient.cave"));
         assertEquals(withLevel("ambient.*", new Level(5, false)), decode("{ \"levels\": { \"ambient.*\": { \"volume\": 5 } } }"));
     }
 
@@ -155,10 +173,10 @@ class ConfigCodecTest {
         Config edited = change(read.withEnabled(false), "no.such.sound", level -> level.withMuted(false));
         assertSaved(edited, "\"enabled\": false",
                 "\"duck\": {\n    \"a\": [\n      1,\n      { \"b\": null }\n    ],\n    \"big\": 12345678901234567890.50",
-                "\"no.such.sound\": { \"volume\": 150, \"muted\": false, \"pitch\": 2 }", "\"a.*.b\": { \"volume\": 5 }", "\"c\": 50",
+                "\"no.such.sound\": { \"volume\": 150, \"pitch\": 2 }", "\"a.*.b\": { \"volume\": 5 }", "\"c\": 50",
                 "{ \"toggle\": \"F7\", \"reload\": \"F5\" }");
         Config full = change(change(edited, "no.such.sound", level -> level.withVolume(40)), "no.such.sound", level -> level.withVolume(100));
-        assertSaved(full, "\"no.such.sound\": { \"volume\": 100, \"muted\": false, \"pitch\": 2 }");
+        assertSaved(full, "\"no.such.sound\": { \"volume\": 100, \"pitch\": 2 }");
         assertNotSaved(full.withLevels(full.levels.without(Collections.singleton("no.such.sound"))), "pitch");
     }
 

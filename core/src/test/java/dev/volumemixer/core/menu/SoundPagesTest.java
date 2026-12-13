@@ -182,6 +182,18 @@ class SoundPagesTest {
     }
 
     @Test
+    void aMuteOfAllResultsGivesBackWhatWasBefore() {
+        show("all");
+        menu.click("filter/0").type("zombie hurt").click("entity.zombie.hurt#mute");
+        menu.click("filter/0").keys("ctrl a").type("zombie");
+        menu.click("results#mute");
+        assertTrue(level("entity.zombie.ambient").muted);
+        menu.click("results#mute");
+        assertFalse(level("entity.zombie.ambient").muted);
+        assertTrue(level("entity.zombie.hurt").muted, "it was muted before");
+    }
+
+    @Test
     void aRowOfChangesStaysWhileItIsUsedThere() {
         show("main");
         typeVolume("#footsteps", 50);

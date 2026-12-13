@@ -9,16 +9,17 @@ import dev.volumemixer.core.config.SoundSets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 
 // What the menu shows of the levels, and how it changes them. A key is a sound, a group, a family, a page or "*".
-// A volume or a mute is an entry of its key alone. The volumes and mutes inside stay as they are, so they come back when a mute is taken off.
-// Only the sounds that play by exception from a narrower mute lose that: the last mute counts for all.
+// A volume or a mute is an entry of its key alone. The entries inside stay as they are, so all is as before when a mute is taken off.
+// A sound that is unmuted in a muted family is an exception to the mute of that family alone, so any other mute still silences it.
 public final class Mix {
     // What a row shows for all its sounds together.
     public static final class State {
@@ -87,9 +88,11 @@ public final class Mix {
     // It counts for the sounds without an own volume, and takes the mute off the key.
     public Levels volume(Collection<String> keys, int volume) {
         Map<String, Entry> next = levels.entries();
-        for (String key : keys) next.put(key, Entry.of(volume, false, isSilentAround(key, next)));
-        dropWhatIsNotNeeded(next);
-        for (String key : keys) dropWhenItChangesNothing(key, next);
+        for (String key : keys) {
+            change(key, next, entry -> entry.withVolume(volume).withMuted(false));
+            if (isSilentAround(key, next)) exceptFromMutesAround(key, next);
+            dropVolumeThatChangesNothing(key, next);
+        }
         return levels.withEntries(next);
     }
 
@@ -99,68 +102,59 @@ public final class Mix {
             if (muted) mute(key, next);
             else unmute(key, next);
         }
-        dropWhatIsNotNeeded(next);
         return levels.withEntries(next);
     }
 
-    private void mute(String key, Map<String, Entry> entries) {
-        if (!isSound(key)) for (String own : new ArrayList<String>(entries.keySet())) {
-            Entry entry = entries.get(own);
-            if (entry.forced && !entry.muted && isInside(own, key)) set(own, Entry.of(entry.volume, false, false), entries);
-        }
-        set(key, Entry.of(volumeOf(key, entries), true, true), entries);
-        // A family that plays by exception can have some of its sounds in the key.
-        for (String sound : sounds(key)) if (!levelOf(sound, entries).muted) set(sound, Entry.of(volumeOf(sound, entries), true, true), entries);
+    private static void mute(String key, Map<String, Entry> entries) {
+        // The key can be muted already, with exceptions that still play. Then the click means them.
+        for (String own : new ArrayList<String>(entries.keySet())) change(own, entries, entry -> {
+            Set<String> others = new HashSet<String>(entry.exceptionTo);
+            return others.remove(key) ? entry.withExceptionTo(others) : entry;
+        });
+        change(key, entries, entry -> entry.withMuted(true));
     }
 
     private void unmute(String key, Map<String, Entry> entries) {
-        Entry own = entries.get(key);
-        if (own != null && own.muted) set(key, Entry.of(own.volume, false, false), entries);
-        if (isSilentAround(key, entries)) set(key, Entry.of(volumeOf(key, entries), false, true), entries);
-        if (own != null && own.muted && !own.forced) dropWhenItChangesNothing(key, entries);
+        change(key, entries, entry -> entry.withMuted(false));
+        if (isSilentAround(key, entries)) exceptFromMutesAround(key, entries);
         if (!areAllMuted(key, entries)) return;
         // Nothing but mutes inside is left, so the click means them.
         for (String inside : new ArrayList<String>(entries.keySet())) {
-            Entry entry = entries.get(inside);
-            if (!entry.muted || inside.equals(key) || !isInside(inside, key)) continue;
-            set(inside, Entry.of(entry.volume, false, false), entries);
-            if (entries.containsKey(inside)) dropWhenItChangesNothing(inside, entries);
+            if (isInside(inside, key)) change(inside, entries, entry -> entry.withMuted(false));
         }
-        for (String sound : sounds(key)) if (levelOf(sound, entries).muted) set(sound, Entry.of(volumeOf(sound, entries), false, true), entries);
+        for (String sound : sounds(key)) exceptFromMutesAround(sound, entries);
     }
 
-    private static void set(String key, Entry entry, Map<String, Entry> entries) {
-        if (entry == null) entries.remove(key);
+    private static void change(String key, Map<String, Entry> entries, UnaryOperator<Entry> change) {
+        Entry entry = change.apply(entries.getOrDefault(key, Entry.NOTHING));
+        if (entry.isNothing()) entries.remove(key);
         else entries.put(key, entry);
     }
 
-    private static Integer volumeOf(String key, Map<String, Entry> entries) {
-        Entry own = entries.get(key);
-        return own == null ? null : own.volume;
-    }
-
-    private static Level levelOf(String sound, Map<String, Entry> entries) {
-        return Levels.level(SoundSets.around(sound), entries);
-    }
-
     private boolean areAllMuted(String key, Map<String, Entry> entries) {
-        for (String sound : sounds(key)) if (!levelOf(sound, entries).muted) return false;
+        for (String sound : sounds(key)) if (!Levels.level(SoundSets.around(sound), entries).muted) return false;
         return !sounds(key).isEmpty();
     }
 
-    // How many sounds of the key the wider keys would silence if it had no entry.
-    private int mutedAround(String key, Map<String, Entry> entries) {
-        int muted = 0;
-        for (String sound : sounds(key)) {
-            List<String> around = SoundSets.around(sound);
-            if (Levels.level(around.subList(around.indexOf(key) + 1, around.size()), entries).muted) muted++;
-        }
-        return muted;
+    // The wider keys that silence the sound.
+    private static List<String> mutesAround(String key, String sound, Map<String, Entry> entries) {
+        List<String> around = SoundSets.around(sound), mutes = new ArrayList<String>();
+        for (String wider : around.subList(around.indexOf(key) + 1, around.size())) if (Levels.silences(wider, around, entries)) mutes.add(wider);
+        return mutes;
     }
 
     private boolean isSilentAround(String key, Map<String, Entry> entries) {
-        int muted = mutedAround(key, entries);
-        return muted > 0 && muted == sounds(key).size();
+        for (String sound : sounds(key)) if (mutesAround(key, sound, entries).isEmpty()) return false;
+        return !sounds(key).isEmpty();
+    }
+
+    private void exceptFromMutesAround(String key, Map<String, Entry> entries) {
+        Set<String> mutes = new HashSet<String>();
+        for (String sound : sounds(key)) mutes.addAll(mutesAround(key, sound, entries));
+        change(key, entries, entry -> {
+            mutes.addAll(entry.exceptionTo);
+            return entry.withExceptionTo(mutes);
+        });
     }
 
     private boolean isInside(String own, String key) {
@@ -171,34 +165,19 @@ public final class Mix {
         return !sounds.isEmpty() && catalog.sounds(key).containsAll(sounds);
     }
 
-    // An exception from a mute that is gone would count again for the next one.
-    private void dropWhatIsNotNeeded(Map<String, Entry> entries) {
-        for (String key : new ArrayList<String>(entries.keySet())) {
-            Entry entry = entries.get(key);
-            boolean exception = entry.forced && !entry.muted && !sounds(key).isEmpty();
-            if (exception && mutedAround(key, entries) == 0) set(key, Entry.of(entry.volume, false, false), entries);
-        }
-    }
-
-    private void dropWhenItChangesNothing(String key, Map<String, Entry> entries) {
+    private void dropVolumeThatChangesNothing(String key, Map<String, Entry> entries) {
         if (sounds(key).isEmpty() || levels.hasOtherSettings(key)) return;
-        Map<String, Entry> without = new TreeMap<String, Entry>(entries);
-        without.remove(key);
+        int volume = entries.get(key).volume;
         for (String sound : sounds(key)) {
             // Without the own levels inside the key, because the slider of the row shows that of the key also when every sound has its own.
-            List<String> around = SoundSets.around(sound), outside = around.subList(around.indexOf(key), around.size());
-            if (!Levels.level(outside, entries).equals(Levels.level(outside, without))) return;
+            List<String> around = SoundSets.around(sound);
+            if (Levels.level(around.subList(around.indexOf(key) + 1, around.size()), entries).volume != volume) return;
         }
-        entries.remove(key);
+        change(key, entries, entry -> entry.withVolume(null));
     }
 
     // The entries inside the key stay.
-    public Levels reset(Collection<String> keys) {
-        Levels without = levels.without(keys);
-        Map<String, Entry> next = without.entries();
-        dropWhatIsNotNeeded(next);
-        return without.withEntries(next);
-    }
+    public Levels reset(Collection<String> keys) { return levels.without(keys); }
 
     // Every own entry: that for all sounds, the families, each with its sounds that differ, the pages, and the rest.
     public List<String> changes() {

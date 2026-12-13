@@ -27,8 +27,8 @@ final class HarnessSoundCommands {
         Levels levels = mod.config().levels;
         Map<String, Entry> entries = levels.entries();
         if (words[1].equals("reset")) entries.remove(words[0]);
-        else if (words[1].equals("mute")) entries.put(words[0], Entry.of(levels.of(words[0]).volume, true, false));
-        else entries.put(words[0], Entry.of(Integer.parseInt(words[1]), false, false));
+        else if (words[1].equals("mute")) entries.put(words[0], entries.getOrDefault(words[0], Entry.NOTHING).withMuted(true));
+        else entries.put(words[0], Entry.NOTHING.withVolume(Integer.parseInt(words[1])));
         mod.apply(mod.config().withLevels(levels.withEntries(entries)));
     }
 

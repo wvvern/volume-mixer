@@ -62,7 +62,7 @@ All mods with this menu share the key and the first page, which turns each of th
 
 The filter on All searches every sound. The words can be parts of the name, the id or the subtitle, in any order. The first row of the results sets them all.
 
-Each row has a slider and `Mute`. Click the number to type it. Click the name of a sound to play it. `Mixed` means that some sounds in the row play at another level. A slider for many sounds does not change the own levels in it. `Mute` silences them all, and they have their levels back when you take it off. You can then unmute one of them, such as a single sound of a muted family. A later mute of a larger group ends that, so the sound is silent again.
+Each row has a slider and `Mute`. Click the number to type it. Click the name of a sound to play it. `Mixed` means that some sounds in the row play at another level. A slider for many sounds does not change the own levels in it. `Mute` silences them all, and they have their levels back when you take it off. You can then unmute one of them, such as a single sound of a muted family. A mute of a larger group, such as All sounds, still silences it, and it plays again when you take that mute off.
 
 The keyboard works too: Tab goes from part to part, the arrows move and change a slider, Space mutes, Enter plays a sound or opens a group, Delete resets, Ctrl+Z is Undo.
 
@@ -74,16 +74,17 @@ Settings are stored in `config/volumemixer/config.json`. Changes on disk are che
 {
   "enabled": true,
   "levels": {
-    "create:*": { "volume": 50, "muted": false },
-    "entity.zombie.*": { "volume": 40, "muted": false },
-    "entity.zombie.ambient": { "volume": 100, "muted": true }
+    "create:*": { "volume": 50 },
+    "entity.zombie.*": { "volume": 40 },
+    "entity.zombie.ambient": { "muted": true }
   },
   "keys": { "toggle": "F6" }
 }
 ```
 
 - `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a part of the page All, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own volume of a sound counts first, then its family, its groups, its part of the page All, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
-- `volume`: a whole number from 0 to 100. `muted`: true or false. A missing field takes its default, 100 and false. With `"forced": true`, a mute also counts for the sounds of the group or family that have an own level, and `"muted": false` lets a sound play although its family is muted; the volume can then be missing.
+- `volume`: a whole number from 0 to 100. `muted`: true or false. A missing field takes its default, 100 and false; a mute or an exception without a volume keeps that of the wider key. A mute silences every sound in its key.
+- `exceptionTo`: a list of wider muted keys that do not silence this one, such as `["#footsteps"]` for one sound that plays although Footsteps is muted. Any other mute still counts. It ends when that mute is taken off. `"muted": false`, as the first release writes it, is an exception to every mute around the key.
 - `keys`: `toggle` turns the mod on and off. A key name such as `F6`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`.
 
 ## Known limitations

@@ -37,6 +37,8 @@ final class SoundPages implements Pages {
     private String foundFor = "";
     private List<String> found = Collections.emptyList();
     private String previewed;
+    private List<String> mutedTogether;
+    private Levels beforeMute, afterMute;
     // A row of the page Changes stays after the player used it there, also when its entry is gone, until the next change.
     private String usedChange;
 
@@ -148,9 +150,22 @@ final class SoundPages implements Pages {
     private Row level(Text name, List<String> keys, String usedChange) {
         Mix.State state = keys.size() == 1 ? mix().state(keys.get(0)) : mix().state(keys);
         Value<Integer> volume = value(() -> state.level.volume, next -> mix().volume(keys, next), usedChange);
-        Value<Boolean> muted = value(() -> state.level.muted, next -> mix().muted(keys, next), usedChange);
+        Value<Boolean> muted = value(() -> state.level.muted, next -> muted(keys, next), usedChange);
         return Row.slider(name, volume, 0, 100).shown(Text::percent).mixed(state.mixed).mute(muted)
                 .changed(state.changed, () -> set(mix().reset(keys), null));
+    }
+
+    // Some of several sounds can be muted before. They are again when the player takes the mute off at once.
+    private Levels muted(List<String> keys, boolean muted) {
+        Levels now = mod.config().levels;
+        if (!muted && keys.equals(mutedTogether) && now.equals(afterMute)) return beforeMute;
+        Levels next = mix().muted(keys, muted);
+        if (muted && keys.size() > 1) {
+            mutedTogether = keys;
+            beforeMute = now;
+            afterMute = next;
+        }
+        return next;
     }
 
     private Mix mix() { return new Mix(catalog, mod.config().levels); }
