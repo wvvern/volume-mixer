@@ -10,6 +10,8 @@ import dev.volumemixer.settingsui.api.Text;
 import dev.volumemixer.settingsui.api.Value;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 // Volume Mixer on the home page of the settings menu.
@@ -17,6 +19,8 @@ public final class SoundMenu implements InstalledMod {
     static final Text USE_OF_THE_KEY = word("toggle.use");
 
     private final VolumeMixer mod;
+    // The last mute of each row, by its keys. The pages are made again each time that the menu opens.
+    private final Map<List<String>, SoundPages.Mute> mutes = new HashMap<List<String>, SoundPages.Mute>();
 
     public SoundMenu(VolumeMixer mod) {
         this.mod = mod;
@@ -34,7 +38,7 @@ public final class SoundMenu implements InstalledMod {
 
     @Override public void turn(boolean on) { mod.store().edit(config -> config.withEnabled(on)); }
 
-    @Override public Pages pages(Menu menu) { return new SoundPages(mod, menu); }
+    @Override public Pages pages(Menu menu) { return new SoundPages(mod, menu, mutes); }
 
     @Override public Map<Text, String> keys() { return Collections.singletonMap(USE_OF_THE_KEY, toggleKey(mod).get()); }
 

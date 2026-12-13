@@ -3,6 +3,7 @@ package dev.volumemixer.core.menu;
 import dev.volumemixer.core.RecordingPlatform;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.Level;
+import dev.volumemixer.core.config.Levels;
 import dev.volumemixer.core.config.TestLevels;
 import dev.volumemixer.settingsui.testing.TestMenu;
 import org.junit.jupiter.api.BeforeEach;
@@ -191,6 +192,23 @@ class SoundPagesTest {
         menu.click("results#mute");
         assertFalse(level("entity.zombie.ambient").muted);
         assertTrue(level("entity.zombie.hurt").muted, "it was muted before");
+    }
+
+    @Test
+    void twoClicksOnTheMuteOfAMixedRowGiveBackItsExceptions() {
+        show("main");
+        menu.click("#footsteps#mute");
+        show("all");
+        menu.click("filter/0").type("wool step").click(WOOL + "#mute");
+        Levels before = mod.config().levels;
+        show("main");
+        menu.click("#footsteps#mute");
+        assertTrue(level(WOOL).muted);
+        menu.click("*#mute").click("*#mute");
+        menu.click("#footsteps#mute");
+        assertEquals(before, mod.config().levels);
+        assertFalse(level(WOOL).muted);
+        assertTrue(level(STONE).muted);
     }
 
     @Test

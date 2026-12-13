@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -37,14 +38,14 @@ final class SoundPages implements Pages {
     private String foundFor = "";
     private List<String> found = Collections.emptyList();
     private String previewed;
-    private List<String> mutedTogether;
-    private Levels beforeMute, afterMute;
+    private final Map<List<String>, Mute> mutes;
     // A row of the page Changes stays after the player used it there, also when its entry is gone, until the next change.
     private String usedChange;
 
-    SoundPages(VolumeMixer mod, Menu menu) {
+    SoundPages(VolumeMixer mod, Menu menu, Map<List<String>, Mute> mutes) {
         this.mod = mod;
         this.menu = menu;
+        this.mutes = mutes;
         this.catalog = new Catalog(mod.platform().soundIds(), mod.platform()::subtitle);
         this.heard = mod.recentlyHeard().newestFirst();
     }
@@ -155,17 +156,24 @@ final class SoundPages implements Pages {
                 .changed(state.changed, () -> set(mix().reset(keys), null));
     }
 
-    // Some of several sounds can be muted before. They are again when the player takes the mute off at once.
+    // Without a change in between, the click after a mute gives back all that was before it: the sounds that played although the row
+    // was muted, and which results of a filter were muted.
     private Levels muted(List<String> keys, boolean muted) {
         Levels now = mod.config().levels;
-        if (!muted && keys.equals(mutedTogether) && now.equals(afterMute)) return beforeMute;
+        Mute last = mutes.get(keys);
+        if (!muted && last != null && now.equals(last.after)) return last.before;
         Levels next = mix().muted(keys, muted);
-        if (muted && keys.size() > 1) {
-            mutedTogether = keys;
-            beforeMute = now;
-            afterMute = next;
-        }
+        if (muted) mutes.put(keys, new Mute(now, next));
         return next;
+    }
+
+    static final class Mute {
+        final Levels before, after;
+
+        Mute(Levels before, Levels after) {
+            this.before = before;
+            this.after = after;
+        }
     }
 
     private Mix mix() { return new Mix(catalog, mod.config().levels); }
