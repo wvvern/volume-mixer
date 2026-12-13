@@ -117,7 +117,7 @@ final class Ui {
         if (!text.isEmpty()) {
             float left = x + Math.max(0, w - wide) * align, top = y + (h - LINE) / 2;
             c.text(part, left, top, argb);
-            if (!isDone) state.labels.add(new State.Label(part, text, left, top, wide));
+            if (!isDone && top < areaBottom && top + LINE > areaTop) state.labels.add(new State.Label(part, text, left, top, wide));
         }
         if (!part.equals(text) && (keyed || over(x, y, w, h, null))) tip(text, x, y, h);
         return wide;

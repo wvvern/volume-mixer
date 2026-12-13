@@ -31,7 +31,7 @@ public final class MenuWalk {
     private final Set<List<String>> seen = new HashSet<>();
     private MenuView view;
     private int size = -1, frame, scrolls;
-    private boolean atHome;
+    private boolean atHome, isNew;
     private List<String> before;
 
     /** more: pages below the places and tabs. mayBeCut: names that are longer than any place for them. */
@@ -45,6 +45,7 @@ public final class MenuWalk {
     /** One small step. Call it between frames until it returns false. */
     public boolean step() {
         if (view != null && view.frames() < frame) return true;
+        if (isNew) return find();
         if (view == null || open.isEmpty()) return next();
         List<String> path = open.peek();
         measure(path);
@@ -81,12 +82,21 @@ public final class MenuWalk {
             atHome = true;
         }
         view = (MenuView) game.view();
+        isNew = true;
+        await();
+        return true;
+    }
+
+    /** The places are known when the menu was drawn. */
+    private boolean find() {
+        isNew = false;
         seen.clear();
         if (atHome) {
             add(Collections.emptyList());
             add(THEME);
         } else {
             for (List<String> path : view.paths()) add(path);
+            if (open.isEmpty()) problems.add("no page of the mod was found");
             for (List<String> path : more) add(path);
         }
         go();

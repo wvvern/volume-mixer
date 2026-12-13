@@ -13,7 +13,9 @@ import dev.volumemixer.settingsui.internal.page.RowData.Kind;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Draws one picture of the menu. */
 final class Frame {
@@ -28,6 +30,7 @@ final class Frame {
     private final Rows rows;
     /** The end of the page, where the line of the bottom is. */
     private final float bottom;
+    private final Set<String> drawn = new HashSet<>();
 
     Frame(MenuView view, Ui ui) {
         this.view = view;
@@ -77,7 +80,7 @@ final class Frame {
         ui.c.clip(sizes.left, y - 3, sizes.right, bottom - 1);
         for (Spot spot : spots) {
             float top = y + spot.y - scroll;
-            if (top + spot.h >= y - 3 && top <= bottom) rows.draw(spot.row(), x + spot.x, top, spot.w, spot.h);
+            if (top + spot.h > y - 3 && top <= bottom) draw(spot, x, top);
         }
         ui.c.unclip();
         if (view.mostScroll() > 0) scrollBar(isWide ? x + columnWidth + 4 : sizes.right - 6, y, room, high, scroll);
@@ -117,9 +120,16 @@ final class Frame {
         for (Spot spot : rows.layout(view.flat(page.beside), w)) {
             float top = y + h + sizes.gap + 2 + spot.y;
             beside.add(spot);
-            rows.draw(spot.row(), x + spot.x, top, spot.w, spot.h);
+            draw(spot, x, top);
         }
         return y;
+    }
+
+    private void draw(Spot spot, float x, float top) {
+        RowData row = spot.row();
+        // The keyboard would never leave the first of them.
+        if (!isDeaf(row) && !drawn.add(row.id)) view.host.failed("Two rows with the id \"" + row.id + "\" on the page " + view.path(), null);
+        rows.draw(row, x + spot.x, top, spot.w, spot.h);
     }
 
     private static float within(float share) { return Math.max(0, Math.min(1, share)); }
@@ -272,7 +282,7 @@ final class Frame {
             notice = Text.of("volumemixer.ui.not_saved").get();
             role = Role.ALERT;
         }
-        for (int i = 0; i < page.buttons.size() && !(notice != null && sizes.tiny); i++) {
+        for (int i = 0; i < page.buttons.size() && !(state.notice != null && sizes.tiny); i++) {
             Button button = page.buttons.get(i);
             String name = button.name().get();
             float w = Math.max(DONE, ui.buttonWidth(name));

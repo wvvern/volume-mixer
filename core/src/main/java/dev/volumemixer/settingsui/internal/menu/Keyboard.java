@@ -151,6 +151,14 @@ final class Keyboard {
         state.sub = Math.max(0, row.chosenCell());
     }
 
+    /** The row that had the keyboard is gone: the next one gets it. */
+    void refocus() {
+        int at = Math.min(state.lastIndex(), state.order.size() - 1);
+        if (at < 0) state.focus = null;
+        else focus(at);
+        view.redraw();
+    }
+
     private void move(int by) {
         int at = state.indexOf(state.focus);
         RowData row = at < 0 ? null : state.order.get(at).row();
@@ -173,6 +181,10 @@ final class Keyboard {
     private boolean button(String key, boolean enter) {
         List<String> ids = state.region == Region.TOP ? state.topIds : state.footIds;
         int at = ids.indexOf(state.focus), across = Keys.across(key), down = Keys.down(key);
+        if (at < 0) {
+            enter(ids.isEmpty() ? Region.PAGE : state.region, 1);
+            return true;
+        }
         if (across != 0) state.focus = ids.get(Math.max(0, Math.min(ids.size() - 1, at + across)));
         else if (down != 0) {
             if (down > 0 == (state.region == Region.TOP)) enter(Region.PAGE, down);

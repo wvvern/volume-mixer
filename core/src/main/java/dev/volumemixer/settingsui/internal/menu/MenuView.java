@@ -112,6 +112,8 @@ public final class MenuView implements Game.View, Menu {
 
     // ---- frames
 
+    void redraw() { changed = true; }
+
     long now() { return host.clock.getAsLong() / NANOS; }
 
     @Override
@@ -139,20 +141,35 @@ public final class MenuView implements Game.View, Menu {
         boolean longNames = false;
         for (PlaceData place : places) longNames |= place.name.isData();
         sizes = isHome ? Sizes.ofHome(width, height, memory.path.isEmpty() ? HOME : THEME) : Sizes.of(width, height, longNames);
-        state.hits.clear();
-        state.labels.clear();
-        state.order.clear();
-        host.painter.begin(surface, host.looks.theme()::color);
-        ui = new Ui(host.painter, host.looks.theme(), sizes, state, mouseX, mouseY);
-        rows = new Rows(ui, host, this::turnFold, now() / BLINK % 2 == 0);
         boolean wasStarting = state.start != null;
-        new Frame(this, ui).draw();
+        try {
+            record(surface, mouseX, mouseY);
+        } catch (Exception | LinkageError failed) {
+            pageFailed(failed);
+            record(surface, mouseX, mouseY);
+        }
+        if (state.region == Region.PAGE && state.focus != null && state.indexOf(state.focus) < 0) new Keyboard(this).refocus();
         ui.finish();
         host.painter.end();
         state.start = state.startWith = null;
         if (wasStarting) changed = true;
         host.game.typing(takesLetters());
         narrate(mouseX, mouseY);
+    }
+
+    private void record(Surface surface, float mouseX, float mouseY) {
+        state.hits.clear();
+        state.labels.clear();
+        state.order.clear();
+        host.painter.begin(surface, host.looks.theme()::color);
+        ui = new Ui(host.painter, host.looks.theme(), sizes, state, mouseX, mouseY);
+        rows = new Rows(ui, host, this::turnFold, now() / BLINK % 2 == 0);
+        new Frame(this, ui).draw();
+    }
+
+    private void pageFailed(Throwable problem) {
+        host.failed("The page " + memory.path + " of the settings menu failed", problem);
+        page = (PageData) Page.of(Row.problem(Text.of("volumemixer.ui.failed")));
     }
 
     /** The open field, or the row where typing opens one. */
@@ -181,8 +198,7 @@ public final class MenuView implements Game.View, Menu {
             page = next == null ? new PageData() : next;
             for (PlaceData place : places) if (place.isChanges()) changeCount = changes.count(store.get(), all);
         } catch (Exception | LinkageError failed) {
-            host.failed("The page " + memory.path + " of the settings menu failed", failed);
-            page = (PageData) Page.of(Row.problem(Text.of("volumemixer.ui.failed")));
+            pageFailed(failed);
         }
     }
 
@@ -336,7 +352,8 @@ public final class MenuView implements Game.View, Menu {
 
     @Override
     public void tick() {
-        host.tick();
+        // A look that is being dragged is not in the file yet.
+        if (!state.down) host.tick();
         changed = true;
     }
 
@@ -345,18 +362,17 @@ public final class MenuView implements Game.View, Menu {
     @Override
     public boolean key(String key, boolean ctrl, boolean shift) {
         if (sizes == null || state.down) return true;
-        boolean used = new Keyboard(this).key(key, ctrl, shift);
+        boolean[] used = {true};
+        run(() -> used[0] = new Keyboard(this).key(key, ctrl, shift));
         state.hadInput = true;
-        changed = true;
-        return used;
+        return used[0];
     }
 
     @Override
     public void type(String text) {
         if (sizes == null || state.down) return;
-        new Keyboard(this).type(text);
+        run(() -> new Keyboard(this).type(text));
         state.hadInput = true;
-        changed = true;
     }
 
     /** What was typed counts; a wrong text is dropped. */
@@ -379,7 +395,8 @@ public final class MenuView implements Game.View, Menu {
         run(() -> {
             if (!(redo ? store.redo() : store.undo())) return;
             // A step from outside of the menu, such as a key of the mod, has no page.
-            if (isHome || !store.path().isEmpty()) go(store.path());
+            if ((isHome || !store.path().isEmpty()) && !store.path().equals(memory.path)) go(store.path());
+            state.edit = null;
         });
     }
 

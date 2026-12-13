@@ -102,6 +102,8 @@ final class State {
         return null;
     }
 
+    int lastIndex() { return lastIndex; }
+
     RowData focused() {
         int i = region == Region.PAGE ? indexOf(focus) : -1;
         return i < 0 ? null : order.get(i).row();

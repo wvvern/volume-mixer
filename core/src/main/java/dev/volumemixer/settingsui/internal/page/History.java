@@ -81,7 +81,7 @@ public final class History<S> implements Store<S> {
 
     /** kind: edits go into the step of the gesture before when both have the same kind. Null for one that stands alone. */
     public void begin(Object kind, List<String> openPath) {
-        if (kind == null || !kind.equals(gesture)) hasStep = false;
+        if (kind == null || !kind.equals(gesture) || !openPath.equals(path)) hasStep = false;
         gesture = kind;
         path = openPath;
         inGesture = true;

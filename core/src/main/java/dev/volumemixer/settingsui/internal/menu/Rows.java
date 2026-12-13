@@ -450,7 +450,7 @@ final class Rows {
         }
         Hit hit = rowHit(row, NUMBER, x, y, NUMBER_WIDTH, CONTROL, (px, py) -> state.start = id);
         boolean hot = ui.over(hit);
-        if (hot) ui.round(x, y, NUMBER_WIDTH, CONTROL, Role.RAISED);
+        if (hot) ui.round(x, y, NUMBER_WIDTH + 2, CONTROL, Role.RAISED);
         String words = now == null || row.mixed ? Text.of("volumemixer.ui.mixed").get() : row.shown.apply(now).get();
         ui.text(words, x, y, NUMBER_WIDTH, CONTROL, hot ? Role.TEXT : Role.QUIET, 1);
     }
