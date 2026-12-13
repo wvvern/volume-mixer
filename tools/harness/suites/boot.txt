@@ -1,0 +1,11 @@
+# The smallest run: the game starts with the mod, shows the title screen and the settings screen, and quits. It needs no world.
+wait 100
+screenshot 01-title
+settings open
+wait 20
+expect open
+screenshot 02-settings
+settings close
+wait 10
+expect closed
+quit

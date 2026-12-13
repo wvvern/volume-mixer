@@ -1,0 +1,78 @@
+# The volume of a sound as OpenAL gets it: at the start of the sound, while it plays, for a group, muted, and with the mod off.
+# Then the settings screen with each of its pages. A music disc plays for minutes, so it is there for all steps.
+wait 100
+world VolumeMixerTest
+waitworld
+wait 100
+run execute at @p run playsound minecraft:music_disc.cat record @p
+wait 20
+expect heard music_disc.cat
+expect volume music_disc.cat 100
+# A group, changed while the sound plays.
+level music_disc.* 40
+wait 10
+expect volume music_disc.cat 40
+# The mod off and on again.
+mod off
+wait 10
+expect volume music_disc.cat 100
+mod on
+wait 10
+expect volume music_disc.cat 40
+# The entry of the sound wins over its group, and a muted sound comes back.
+level music_disc.cat mute
+wait 10
+expect silent music_disc.cat
+level music_disc.cat reset
+wait 10
+expect volume music_disc.cat 40
+# The volume from the start of a sound, and a muted sound that is heard all the same.
+run execute at @p run playsound minecraft:music_disc.blocks record @p
+wait 20
+expect heard music_disc.blocks
+expect volume music_disc.blocks 40
+level entity.* mute
+modern: run execute at @p run playsound minecraft:entity.villager.ambient neutral @p
+modern: wait 20
+modern: expect heard entity.villager.ambient
+modern: expect silent entity.villager.ambient
+settings open
+wait 20
+expect open
+screenshot 01-all
+ui click Heard
+wait 10
+screenshot 02-heard
+ui click Changed
+wait 10
+screenshot 03-changed
+# The first click only asks.
+ui click Reset all
+wait 5
+ui click Sure?
+wait 10
+expect volume music_disc.blocks 100
+level music_disc.* 40
+wait 10
+expect volume music_disc.blocks 40
+ui click All
+wait 10
+modern: ui click entity
+modern: wait 5
+ui scroll -8 All sounds
+wait 10
+screenshot 04-scrolled
+ui click Search sounds
+wait 5
+type cat
+wait 10
+screenshot 05-search
+# The switch under the real mouse: the sound that plays gets its full volume at once.
+ui realclick Enabled
+wait 10
+expect volume music_disc.blocks 100
+screenshot 06-off
+settings close
+wait 10
+expect closed
+quit

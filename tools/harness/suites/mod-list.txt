@@ -1,0 +1,48 @@
+# Forge and NeoForge from 1.16.5 on: the mod list, the entry of the mod with its icon, and its Config button. The mod list of Forge
+# 1.16.5 to 1.19.2 stops the game for an icon whose path has a "/". The positions are GUI pixels at the GUI scale "auto" (3).
+wait 100
+screenshot 00-title
+# The Mods button has three places: up to NeoForge 1.20.6, up to 26.1, and after that. Where one is right, the others are empty.
+mousedown 215 177
+wait 2
+mouseup 215 177
+wait 10
+mousedown 340 185
+wait 2
+mouseup 340 185
+wait 10
+mousedown 233 191
+wait 2
+mouseup 233 191
+wait 40
+screenshot 01-mod-list
+# The search leaves the mod as the first entry. The second place of each button is that of the layout of NeoForge from 26.2 on.
+mousedown 140 15
+wait 2
+mouseup 140 15
+wait 2
+mousedown 50 237
+wait 2
+mouseup 50 237
+type volume
+wait 10
+mousedown 90 45
+wait 2
+mouseup 90 45
+wait 20
+screenshot 02-mod-entry
+mousedown 427 251
+wait 2
+mouseup 427 251
+wait 10
+mousedown 60 260
+wait 2
+mouseup 60 260
+wait 20
+expect open
+screenshot 03-settings-from-mod-list
+ui click Done
+wait 20
+expect closed
+screenshot 04-back-in-mod-list
+quit

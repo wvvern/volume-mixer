@@ -1,0 +1,13 @@
+# Adapter harness files excluded from release builds.
+# Core harness code lives separately in core/src/harness/.
+dev/volumemixer/modern/harness/**
+dev/volumemixer/modern/mixin/ChannelAccessor.java
+dev/volumemixer/modern/mixin/FrameMixin.java
+dev/volumemixer/modern/mixin/KeyboardHandlerInvoker.java
+dev/volumemixer/modern/mixin/MouseGrabMixin.java
+dev/volumemixer/modern/mixin/MouseHandlerInvoker.java
+dev/volumemixer/modern/mixin/SoundEngineAccessor.java
+dev/volumemixer/modern/mixin/SoundManagerAccessor.java
+dev/volumemixer/legacy/harness/**
+dev/volumemixer/legacy/mixin/FrameMixin.java
+dev/volumemixer/legacy/mixin/MouseGrabMixin.java
