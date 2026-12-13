@@ -43,8 +43,11 @@ final class State {
         final float x, y, w;
         /** What was to be shown. */
         final String whole;
+        /** A name from outside can be longer than any place for it. */
+        final boolean mayBeCut;
 
-        Label(String text, String whole, float x, float y, float w) {
+        Label(String text, String whole, boolean mayBeCut, float x, float y, float w) {
+            this.mayBeCut = mayBeCut;
             this.text = text;
             this.whole = whole;
             this.x = x;
@@ -68,7 +71,6 @@ final class State {
     int tabAt;
     private int lastIndex;
 
-    // The mouse.
     boolean down;
     String pressed;
     Point dragging;
@@ -83,7 +85,6 @@ final class State {
     /** The row to scroll to, with room around it or as the first one. */
     String reveal, revealTop;
 
-    // What is open.
     Edit edit;
     /** The field that opens in the next build, with a letter that was typed already. */
     String start, startWith;
@@ -92,6 +93,13 @@ final class State {
     Hsv hsv;
     /** The row that waits for a key. */
     RowData waiting;
+
+    /** The row whose list is open, the chosen or focused entry, the first one in view, and whether the former must be in view. */
+    String list;
+    int listAt, listTop;
+    boolean listFollows;
+    /** Where the list was drawn. Nothing under it takes the mouse. */
+    Hit listBox;
 
     String notice;
     boolean noticeIsBad;
@@ -121,8 +129,14 @@ final class State {
         return -1;
     }
 
+    void closeList() {
+        list = null;
+        listBox = null;
+    }
+
     /** Another page opens. */
     void forget() {
+        closeList();
         edit = null;
         color = start = startWith = focus = reveal = revealTop = null;
         waiting = null;

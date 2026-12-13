@@ -39,6 +39,10 @@ final class Keyboard {
             edit(key, letter, enter, shift);
             return true;
         }
+        if (state.list != null) {
+            list(key, enter);
+            return true;
+        }
         boolean was = state.byKey;
         state.byKey = true;
         if (!was && state.region == null && !key.equals(Keys.TAB)) state.region = Region.PAGE;
@@ -74,7 +78,21 @@ final class Keyboard {
         view.step(null, () -> row.<String>value().set(none ? null : key));
     }
 
-    // ---- a field
+    /** In the open list of a row. */
+    private void list(String key, boolean enter) {
+        RowData row = state.order.get(state.indexOf(state.list)).row();
+        int last = row.options.size() - 1, by = Keys.down(key) + Keys.page(key) * ROWS_OF_A_PAGE;
+        state.byKey = true;
+        state.region = Region.PAGE;
+        state.focus = row.id;
+        if (by != 0 || key.equals(Keys.HOME) || key.equals(Keys.END)) {
+            state.listAt = key.equals(Keys.HOME) ? 0 : key.equals(Keys.END) ? last : Math.max(0, Math.min(last, state.listAt + by));
+            state.listFollows = true;
+            return;
+        }
+        state.closeList();
+        if (enter || key.equals(Keys.SPACE)) view.step(null, () -> row.choose(state.listAt));
+    }
 
     private void edit(String key, String letter, boolean enter, boolean shift) {
         Edit edit = state.edit;
@@ -116,8 +134,6 @@ final class Keyboard {
             if (fits && edit.field.enter != null) edit.field.enter.run();
         });
     }
-
-    // ---- from part to part
 
     private void nextRegion(int by) {
         List<Region> regions = new ArrayList<>();
@@ -175,8 +191,6 @@ final class Keyboard {
         else if (by > 0) enter(Region.FOOT, 1);
         else if (!state.topIds.isEmpty()) enter(Region.TOP, 1);
     }
-
-    // ---- inside of each part
 
     private boolean button(String key, boolean enter) {
         List<String> ids = state.region == Region.TOP ? state.topIds : state.footIds;
@@ -309,6 +323,9 @@ final class Keyboard {
                 break;
             case COLOR:
                 view.rows.turnColor(row);
+                break;
+            case DROPDOWN:
+                DropDown.open(state, row);
                 break;
             case KEY:
                 state.waiting = row;

@@ -120,9 +120,10 @@ public final class History<S> implements Store<S> {
     /** The page where the last undone or repeated step was made. */
     public List<String> path() { return path; }
 
-    @Override public boolean undo() { return move(past, undone); }
+    /** Returns false when there is nothing to take back. */
+    public boolean undo() { return move(past, undone); }
 
-    @Override public boolean redo() { return move(undone, past); }
+    public boolean redo() { return move(undone, past); }
 
     private boolean move(Deque<Step<S>> from, Deque<Step<S>> to) {
         boolean held = inGesture;

@@ -1,8 +1,7 @@
 {
-  "volumemixer.ui.accent": "Accent",
   "volumemixer.ui.also": "Also: %s",
+  "volumemixer.ui.auto": "Auto",
   "volumemixer.ui.back": "Back",
-  "volumemixer.ui.background": "Background",
   "volumemixer.ui.changes": "Changes",
   "volumemixer.ui.degrees": "%s°",
   "volumemixer.ui.done": "Done",
@@ -28,6 +27,7 @@
   "volumemixer.ui.remove": "Remove",
   "volumemixer.ui.reset": "Reset",
   "volumemixer.ui.reset_all": "Reset all",
+  "volumemixer.ui.scale": "Scale",
   "volumemixer.ui.say.button": "%s, button",
   "volumemixer.ui.say.choice": "%s, choice, %s",
   "volumemixer.ui.say.chosen": "%s, chosen",
@@ -45,11 +45,6 @@
   "volumemixer.ui.say.switch": "%s, switch, %s",
   "volumemixer.ui.say.tab": "%s, tab",
   "volumemixer.ui.theme": "Theme",
-  "volumemixer.ui.theme.black": "Black",
-  "volumemixer.ui.theme.brown": "Brown",
-  "volumemixer.ui.theme.default": "Default",
-  "volumemixer.ui.theme.gray": "Gray",
-  "volumemixer.ui.theme.light": "Light",
   "volumemixer.ui.undo": "Undo",
   "volumemixer.ui.up": "Up"
 }

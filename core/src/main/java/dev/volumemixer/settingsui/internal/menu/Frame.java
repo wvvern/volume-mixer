@@ -54,8 +54,6 @@ final class Frame {
         ringAroundButton();
     }
 
-    // ---- the page
-
     private void page() {
         boolean hasHead = page.tabs.size() > 1 || page.title != null || page.titleField != null || page.ordered || page.removable;
         boolean isWide = !page.beside.isEmpty() && !sizes.tiny;
@@ -144,8 +142,6 @@ final class Frame {
         ui.soft(x, top, 2, knob, ui.color(ui.over(hit) ? Role.TEXT : Role.QUIET));
     }
 
-    // ---- above the page
-
     private void head() {
         float y = sizes.top + (sizes.head - CONTROL) / 2 + 1, x = sizes.x, end = x + sizes.body;
         List<String> tools = new ArrayList<>();
@@ -166,7 +162,7 @@ final class Frame {
             });
             ui.field("name", name, field, left, y, end - left - 4, CONTROL, view.now() / 500 % 2 == 0);
             state.topIds.add("name");
-        } else if (page.title != null) ui.text(page.title.get(), x, y, end - x, CONTROL, Role.TEXT);
+        } else if (page.title != null) ui.text(page.title, x, y, end - x, CONTROL, Role.TEXT);
         state.topIds.addAll(tools);
     }
 
@@ -216,8 +212,6 @@ final class Frame {
         return best;
     }
 
-    // ---- around the page
-
     private void arrow() {
         float w = view.isHome() ? 26 : 28;
         Hit hit = ui.hit("back", sizes.left, sizes.top, w, sizes.head, (px, py) -> view.up());
@@ -261,13 +255,11 @@ final class Frame {
         Role role = place.wrong ? Role.ALERT : quiet && !open && !hot ? Role.QUIET : Role.TEXT;
         float room = w - 10 - (count.isEmpty() ? place.swatch != null ? 12 : 0 : ui.width(count) + 6);
         ui.keyed = focused;
-        ui.text(name, textX, y, room, h, role);
+        ui.text(place.name, textX, y, room, h, role);
         ui.keyed = false;
         ui.text(count, x, y, w - 5, h, Role.QUIET, 1);
         if (focused) ui.ring(x + 1.5f, y + 2, w - 3, h - 4);
     }
-
-    // ---- below the page
 
     private void foot() {
         ui.line(sizes.left + 6, bottom, sizes.menuWidth() - 12);

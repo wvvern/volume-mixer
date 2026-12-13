@@ -26,7 +26,7 @@ public final class MenuWalk {
     private final MenuGame game;
     private final Consumer<String> picture;
     private final List<List<String>> more;
-    private final Set<String> mayBeCut, problems = new TreeSet<>();
+    private final Set<String> problems = new TreeSet<>();
     private final Deque<List<String>> open = new ArrayDeque<>();
     private final Set<List<String>> seen = new HashSet<>();
     private MenuView view;
@@ -34,12 +34,11 @@ public final class MenuWalk {
     private boolean atHome, isNew;
     private List<String> before;
 
-    /** more: pages below the places and tabs. mayBeCut: names that are longer than any place for them. */
-    public MenuWalk(MenuGame game, Consumer<String> picture, List<List<String>> more, Set<String> mayBeCut) {
+    /** more: pages below the places and tabs. */
+    public MenuWalk(MenuGame game, Consumer<String> picture, List<List<String>> more) {
         this.game = game;
         this.picture = picture;
         this.more = more;
-        this.mayBeCut = mayBeCut;
     }
 
     /** One small step. Call it between frames until it returns false. */
@@ -121,6 +120,6 @@ public final class MenuWalk {
     private void measure(List<String> path) {
         if (!view.path().equals(path)) problems.add(name(path) + ": the page " + view.path() + " is open");
         for (String overlap : view.overlaps()) problems.add(name(path) + ": " + overlap);
-        for (String cut : view.cuts()) if (!mayBeCut.contains(cut)) problems.add(name(path) + ": cut: " + cut);
+        for (String cut : view.cuts()) problems.add(name(path) + ": cut: " + cut);
     }
 }
