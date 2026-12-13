@@ -202,6 +202,22 @@ class SettingsEditorTest {
     }
 
     @Test
+    void aFailedSaveSaysSoInTheHeader() {
+        File json = new File(new File(dir, "volumemixer"), "config.json");
+        assertTrue(json.delete() && json.mkdir());
+        EditorDriver d = open();
+        d.click("Enabled");
+        mod.clientTick(true);
+        d.render();
+        assertNotNull(d.find("Not saved"), d.texts().toString());
+        assertTrue(json.delete());
+        d.click("Enabled");
+        mod.clientTick(true);
+        d.render();
+        assertNull(d.find("Not saved"), d.texts().toString());
+    }
+
+    @Test
     void theSwitchTurnsTheModOffAndOn() {
         EditorDriver d = open();
         d.click("Enabled");

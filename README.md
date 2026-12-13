@@ -63,7 +63,7 @@ The key that opens the settings, and an optional key that switches the mod on an
 
 ## Configuration
 
-Settings are stored in `config/volumemixer/config.json`. Changes on disk are checked once a second, and the file may hold `//` comments. A file that cannot be read is copied to `config.invalid.json`, the settings in memory stay, and the log tells why.
+Settings are stored in `config/volumemixer/config.json`. Changes on disk are checked once a second, and the file may hold `//` comments. If a file cannot be read, the settings in memory stay, the log tells why, and the next save first copies the file to `config.invalid.json`. A setting that this version does not know has no effect, is named in the log, and stays in the file.
 
 ```json
 {

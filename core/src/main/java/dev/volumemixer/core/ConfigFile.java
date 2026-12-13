@@ -10,20 +10,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFileAttributeView;
+import java.util.LinkedHashSet;
 import java.util.Optional;
+import java.util.Set;
 
 final class ConfigFile {
     private static final long MAX_BYTES = 1 << 24;
 
     private final Platform platform;
     private final File file;
-    private final File invalidCopy;
     private long lastModified;
+    // What the name of a copy says about the file, or null when a save may replace the file without one.
+    private String copyAs;
+    private Set<String> problems = new LinkedHashSet<String>();
+    private boolean unsaved;
 
     ConfigFile(File dir, Platform platform) {
         this.platform = platform;
         this.file = new File(dir, "config.json");
-        this.invalidCopy = new File(dir, "config.invalid.json");
     }
 
     Config loadOrCreate() {
@@ -36,18 +40,40 @@ final class ConfigFile {
     Optional<Config> load() {
         // Stamped before the read, so that a write during the read counts as a new change and a file that does not load is read once.
         lastModified = file.lastModified();
+        copyAs = "invalid";
         if (file.length() > MAX_BYTES) {
-            platform.warn("Config file " + file + " has more than " + MAX_BYTES + " bytes and was not loaded; no copy of it is kept", null);
+            platform.warn("Config file " + file + " has more than " + MAX_BYTES + " bytes and was not loaded", null);
             return Optional.empty();
         }
         try {
-            return Optional.of(ConfigCodec.decode(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)));
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            Set<String> found = new LinkedHashSet<String>();
+            Config config = ConfigCodec.decode(text, found::add);
+            String newer = "format-" + config.format();
+            boolean savedByThisVersion = copy(newer, 1).exists() && ConfigCodec.encode(config).equals(text);
+            copyAs = config.format() > ConfigCodec.FORMAT && !savedByThisVersion ? newer : null;
+            warnOfNew(found);
+            unsaved = false;
+            return Optional.of(config);
         } catch (IOException | RuntimeException e) {
             platform.warn("Config file " + file + " is not valid and was not loaded", e);
-            keepInvalidCopy();
             return Optional.empty();
         }
     }
+
+    private void warnOfNew(Set<String> found) {
+        Set<String> unseen = new LinkedHashSet<String>(found);
+        unseen.removeAll(problems);
+        problems = found;
+        if (unseen.isEmpty()) return;
+        platform.warn("This version does not understand all of " + file + ". It stays in the file:\n  "
+                + String.join("\n  ", unseen), null);
+    }
+
+    boolean understood() { return problems.isEmpty(); }
+
+    // The last save failed: the settings last until the game stops.
+    boolean unsaved() { return unsaved; }
 
     boolean changedOnDisk() {
         return file.isFile() && file.lastModified() != lastModified;
@@ -56,11 +82,15 @@ final class ConfigFile {
     void save(Config config) {
         byte[] json = ConfigCodec.encode(config).getBytes(StandardCharsets.UTF_8);
         try {
+            if (copyAs != null && file.length() > 0) copyFile();
+            copyAs = null;
             Files.createDirectories(file.toPath().getParent());
             if (!replace(json)) Files.write(file.toPath(), json);
             lastModified = file.lastModified();
+            unsaved = false;
         } catch (IOException e) {
-            platform.warn("Cannot save " + file, e);
+            if (!unsaved) platform.warn("Cannot save " + file, e);
+            unsaved = true;
         }
     }
 
@@ -102,13 +132,20 @@ final class ConfigFile {
         }
     }
 
-    private void keepInvalidCopy() {
-        if (!file.isFile()) return;
+    private void copyFile() throws IOException {
+        int number = 1;
+        while (copy(copyAs, number).exists()) number++;
+        File copy = copy(copyAs, number);
         try {
-            Files.copy(file.toPath(), invalidCopy.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            platform.warn("A copy of the config file that is not valid is in " + invalidCopy, null);
+            Files.copy(file.toPath(), copy.toPath());
         } catch (IOException e) {
-            platform.warn("Cannot copy " + file, e);
+            Files.deleteIfExists(copy.toPath());
+            throw e;
         }
+        platform.warn("A copy of the config file from before this save is in " + copy, null);
+    }
+
+    private File copy(String kind, int number) {
+        return new File(file.getParentFile(), "config." + kind + (number == 1 ? "" : "-" + number) + ".json");
     }
 }

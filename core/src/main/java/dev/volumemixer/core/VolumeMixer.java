@@ -65,6 +65,8 @@ public final class VolumeMixer {
 
     public Config config() { return config; }
 
+    public boolean unsaved() { return file.unsaved(); }
+
     // The change counts at once. The next tick saves it and refreshes the sounds that play now, once for all changes of a tick.
     public void apply(Config next) {
         if (next.equals(config)) return;
@@ -78,7 +80,7 @@ public final class VolumeMixer {
         for (HotKeys.Action action : hotKeys.pressed(config, platform::isKeyDown)) {
             if (!screenOpen) perform(action);
         }
-        if (config != inFile) save();
+        save();
         if (volumesStale) {
             volumesStale = false;
             platform.refreshVolumes();
@@ -86,7 +88,7 @@ public final class VolumeMixer {
     }
 
     private void save() {
-        loadFileEdit();
+        if (config != inFile) loadFileEdit();
         if (config == inFile) return;
         file.save(config);
         inFile = config;
@@ -101,7 +103,7 @@ public final class VolumeMixer {
         } else if (!edited.get().equals(inFile)) {
             inFile = edited.get();
             apply(inFile);
-            platform.showMessage(NAME + ": config file loaded");
+            platform.showMessage(NAME + ": config file loaded" + (file.understood() ? "" : ", but not all of it is understood, see the log"));
         }
     }
 
@@ -110,7 +112,8 @@ public final class VolumeMixer {
         if (action == HotKeys.Action.TOGGLE) {
             loadFileEdit();
             apply(config.withEnabled(!config.enabled));
-            platform.showMessage(NAME + (config.enabled ? " on" : " off"));
+            save();
+            platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
         }
     }
 }

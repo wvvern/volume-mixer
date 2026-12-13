@@ -2,41 +2,58 @@ package dev.volumemixer.core.config;
 
 import dev.volumemixer.core.Keys;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public final class ConfigCodec {
+    // Left out of the file while it is 1. A change of the format that an older version would misread makes it higher.
+    public static final int FORMAT = 1;
+    static final String FORMAT_KEY = "format";
+    private static final List<String> ROOT_KEYS = Arrays.asList(FORMAT_KEY, "enabled", "levels", "keys");
+    private static final List<String> KEY_KEYS = Arrays.asList("settings", "toggle");
+    private static final List<String> LEVEL_KEYS = Arrays.asList("volume", "muted");
     private static final String KEY_HINT = "expected a sound such as \"entity.zombie.hurt\" or a group such as \"entity.zombie.*\","
             + " \"create:*\" or \"*\", without \"minecraft:\"";
 
     private ConfigCodec() {}
 
-    public static Config decode(String json) {
+    // The report gets each setting that this version does not understand. The config keeps these settings for the next save.
+    public static Config decode(String json, Consumer<String> report) {
         Object config = Json.parse(json);
-        if (!(config instanceof Map)) throw invalid("config", "expected an object");
-        Fields root = new Fields((Map<?, ?>) config, "");
+        if (!(config instanceof Map)) throw new IllegalArgumentException("config: expected an object");
+        Fields root = new Fields((Map<?, ?>) config, "", report);
+        root.keepUnknown(ROOT_KEYS);
+        keepNewerFormat(root);
         Config defaults = Config.defaults();
         Fields keys = root.object("keys");
-        return new Config(root.bool("enabled", defaults.enabled), levels(root.object("levels")),
-                keyName(keys, "settings", defaults.settingsKey), keyName(keys, "toggle", defaults.toggleKey));
+        keys.keepUnknown(KEY_KEYS);
+        String settings = keyName(keys, "settings", defaults.settingsKey), toggle = keyName(keys, "toggle", defaults.toggleKey);
+        if (!keys.kept.isEmpty()) root.keep("keys");
+        return new Config(root.bool("enabled", defaults.enabled), levels(root.object("levels")), settings, toggle, root.kept);
     }
 
     public static String encode(Config config) {
-        StringBuilder json = new StringBuilder("{\n  \"enabled\": ").append(config.enabled).append(",\n  \"levels\": {");
-        String separator = "\n    ";
-        for (String key : config.levels.keys()) {
-            Level level = config.levels.of(key);
-            json.append(separator);
-            Json.quote(json, key);
-            json.append(": { \"volume\": ").append(level.volume).append(", \"muted\": ").append(level.muted).append(" }");
-            separator = ",\n    ";
-        }
-        json.append(config.levels.keys().isEmpty() ? "},\n" : "\n  },\n").append("  \"keys\": { \"settings\": ");
-        Json.quote(json, config.settingsKey);
-        json.append(", \"toggle\": ");
-        Json.quote(json, config.toggleKey);
-        return json.append(" }\n}\n").toString();
+        Map<String, Object> root = new LinkedHashMap<String, Object>();
+        root.put("enabled", config.enabled);
+        root.put("levels", levels(config.levels));
+        Map<String, Object> keys = new LinkedHashMap<String, Object>();
+        keys.put("settings", config.settingsKey);
+        keys.put("toggle", config.toggleKey);
+        root.put("keys", keys);
+        root.putAll(config.kept);
+        StringBuilder json = new StringBuilder();
+        Json.write(json, root, "");
+        return json.append('\n').toString();
+    }
+
+    private static void keepNewerFormat(Fields root) {
+        Number format = root.value(FORMAT_KEY, Number.class, "expected a number", FORMAT);
+        if (format.doubleValue() <= FORMAT) return;
+        root.keep(FORMAT_KEY, "a newer version of the mod wrote this file, and this version knows format " + FORMAT);
     }
 
     private static Levels levels(Fields json) {
@@ -44,44 +61,81 @@ public final class ConfigCodec {
         for (Object name : json.values.keySet()) {
             String key = (String) name;
             if (!SoundId.isKey(key)) {
-                throw invalid(json.place(key), KEY_HINT);
+                json.keep(key, KEY_HINT);
+                continue;
             }
             Fields level = json.object(key);
+            if (json.kept.containsKey(key)) continue;
+            level.keepUnknown(LEVEL_KEYS);
             levels.put(key, new Level(volume(level), level.bool("muted", Level.FULL.muted)));
+            if (!level.kept.isEmpty()) json.kept.put(key, level.kept);
         }
-        return new Levels(levels);
+        return new Levels(levels, json.kept);
+    }
+
+    private static Map<String, Object> levels(Levels levels) {
+        Map<String, Object> json = new LinkedHashMap<String, Object>();
+        for (String key : levels.keys()) {
+            Level level = levels.of(key);
+            Map<Object, Object> entry = new LinkedHashMap<Object, Object>();
+            entry.put("volume", level.volume);
+            entry.put("muted", level.muted);
+            if (levels.kept.containsKey(key)) entry.putAll((Map<?, ?>) levels.kept.get(key));
+            json.put(key, entry);
+        }
+        for (Map.Entry<String, Object> other : levels.kept.entrySet()) if (!levels.has(other.getKey())) json.put(other.getKey(), other.getValue());
+        return json;
     }
 
     private static int volume(Fields level) {
         double volume = level.number("volume", Level.FULL.volume);
-        if (volume != Math.rint(volume) || volume < 0 || volume > Level.MAX) {
-            throw invalid(level.place("volume"), "expected a whole number from 0 to " + Level.MAX);
-        }
-        return (int) volume;
+        if (volume == Math.rint(volume) && volume >= 0 && volume <= Level.MAX) return (int) volume;
+        level.keep("volume", "expected a whole number from 0 to " + Level.MAX);
+        return Level.FULL.volume;
     }
 
     private static String keyName(Fields keys, String action, String absent) {
         String name = keys.string(action, absent);
         boolean known = Keys.byName(name) != null || Config.NO_KEY.equalsIgnoreCase(name.trim());
-        if (!known) throw invalid(keys.place(action), "unknown key \"" + name + "\"");
-        return name;
+        if (known) return name;
+        keys.keep(action, "unknown key \"" + name + "\"");
+        return absent;
     }
 
-    private static IllegalArgumentException invalid(String place, String problem) {
-        return new IllegalArgumentException(place + ": " + problem);
+    static Map<String, Object> without(Map<String, Object> kept, String key) {
+        if (!kept.containsKey(key)) return kept;
+        Map<String, Object> others = new LinkedHashMap<String, Object>(kept);
+        others.remove(key);
+        return others;
     }
 
     private static final class Fields {
-        private final Map<?, ?> values;
+        final Map<?, ?> values;
+        final Map<String, Object> kept = new LinkedHashMap<String, Object>();
         private final String placePrefix;
+        private final Consumer<String> report;
 
-        Fields(Map<?, ?> values, String placePrefix) {
+        Fields(Map<?, ?> values, String placePrefix, Consumer<String> report) {
             this.values = values;
             this.placePrefix = placePrefix;
+            this.report = report;
         }
 
         String place(String key) {
             return placePrefix + key;
+        }
+
+        void keep(String key) {
+            kept.put(key, values.get(key));
+        }
+
+        void keep(String key, String problem) {
+            keep(key);
+            report.accept(place(key) + ": " + problem);
+        }
+
+        void keepUnknown(List<String> known) {
+            for (Object key : values.keySet()) if (!known.contains(key)) keep((String) key, "unknown setting");
         }
 
         boolean bool(String key, boolean absent) {
@@ -93,18 +147,19 @@ public final class ConfigCodec {
         }
 
         double number(String key, double absent) {
-            return value(key, Double.class, "expected a number", absent);
+            return value(key, Number.class, "expected a number", absent).doubleValue();
         }
 
         Fields object(String key) {
-            return new Fields(value(key, Map.class, "expected an object", Collections.emptyMap()), place(key) + ".");
+            return new Fields(value(key, Map.class, "expected an object", Collections.emptyMap()), place(key) + ".", report);
         }
 
-        private <T> T value(String key, Class<T> type, String expectation, T absent) {
+        <T> T value(String key, Class<T> type, String expectation, T absent) {
             if (!values.containsKey(key)) return absent;
             Object value = values.get(key);
-            if (!type.isInstance(value)) throw invalid(place(key), expectation);
-            return type.cast(value);
+            if (type.isInstance(value)) return type.cast(value);
+            keep(key, expectation);
+            return absent;
         }
     }
 }

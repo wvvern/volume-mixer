@@ -2,7 +2,9 @@ package dev.volumemixer.core.config;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
@@ -12,9 +14,16 @@ public final class Levels {
     public static final Levels NONE = new Levels(Collections.emptyMap());
 
     private final TreeMap<String, Level> own;
+    // What this version does not understand: an object with the other settings of an own level, or a whole entry.
+    final Map<String, Object> kept;
 
     Levels(Map<String, Level> own) {
+        this(own, Collections.<String, Object>emptyMap());
+    }
+
+    Levels(Map<String, Level> own, Map<String, Object> kept) {
         this.own = new TreeMap<String, Level>(own);
+        this.kept = new LinkedHashMap<String, Object>(kept);
     }
 
     public Level of(String key) {
@@ -41,30 +50,42 @@ public final class Levels {
         return group.endsWith(".*") && has(SoundId.name(group)) ? inside + 1 : inside;
     }
 
-    // An entry that gives a key the level that the key has without it is dropped.
+    // An entry that gives a key the level that the key has without it is dropped, unless the file has more settings for it.
     public Levels with(Collection<String> keys, UnaryOperator<Level> change) {
-        Levels next = new Levels(own);
+        Levels next = new Levels(own, kept);
         for (String key : keys) {
-            Level level = change.apply(of(key));
+            Level before = of(key), level = change.apply(before);
             next.own.remove(key);
-            if (!next.of(key).equals(level)) next.own.put(key, level);
+            Object others = next.kept.remove(key);
+            if (others instanceof Map) next.keepUnchanged(key, (Map<?, ?>) others, before, level);
+            if (next.kept.containsKey(key) || !next.of(key).equals(level)) next.own.put(key, level);
         }
         return next;
     }
 
+    private void keepUnchanged(String key, Map<?, ?> others, Level before, Level now) {
+        Map<Object, Object> unchanged = new LinkedHashMap<Object, Object>(others);
+        if (now.volume != before.volume) unchanged.remove("volume");
+        if (now.muted != before.muted) unchanged.remove("muted");
+        if (!unchanged.isEmpty()) kept.put(key, unchanged);
+    }
+
     public Levels without(Collection<String> keys) {
-        Levels next = new Levels(own);
-        for (String key : keys) next.own.remove(key);
+        Levels next = new Levels(own, kept);
+        for (String key : keys) {
+            next.own.remove(key);
+            next.kept.remove(key);
+        }
         return next;
     }
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Levels && ((Levels) o).own.equals(own);
+        return o instanceof Levels && ((Levels) o).own.equals(own) && ((Levels) o).kept.equals(kept);
     }
 
     @Override
     public int hashCode() {
-        return own.hashCode();
+        return Objects.hash(own, kept);
     }
 }

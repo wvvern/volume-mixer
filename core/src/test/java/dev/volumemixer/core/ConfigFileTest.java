@@ -179,22 +179,80 @@ class ConfigFileTest {
     }
 
     @Test
-    void aFileThatDoesNotLoadGivesTheDefaultsAndKeepsACopy() throws IOException {
+    void aBrokenFileIsCopiedOnceBeforeTheNextSave() throws IOException {
         write(json, "{ \"enabled\": maybe }");
         assertEquals(Config.defaults(), file.loadOrCreate());
-        assertEquals("{ \"enabled\": maybe }", read(invalidCopy));
         assertEquals("{ \"enabled\": maybe }", read(json), "the file stays until the next save");
+        assertFalse(Files.exists(invalidCopy));
         assertTrue(platform.warnings.get(0).contains("line 1, column 14"), platform.warnings.toString());
         assertFalse(file.changedOnDisk(), "a file that does not load is read once");
+        file.save(OFF);
+        file.save(QUIET);
+        assertEquals("{ \"enabled\": maybe }", read(invalidCopy));
+        assertFalse(Files.exists(dir.resolve("config.invalid-2.json")));
+        assertEquals(ConfigCodec.encode(QUIET), read(json));
+
+        writeAsAnotherProgram("{ broken again");
+        assertEquals(Optional.empty(), file.load());
+        file.save(OFF);
+        assertEquals("{ \"enabled\": maybe }", read(invalidCopy), "an older copy stays");
+        assertEquals("{ broken again", read(dir.resolve("config.invalid-2.json")));
     }
 
     @Test
-    void aFileThatStopsLoadingWhileTheGameRunsKeepsACopy() throws IOException {
-        file.save(QUIET);
-        writeAsAnotherProgram("{ \"levels\": { \"ambient.cave\": { \"volume\": } } }");
-        assertEquals(Optional.empty(), file.load());
+    void aFileOfANewerVersionIsCopiedOnceBeforeTheFirstSave() throws IOException {
+        Path copy = dir.resolve("config.format-3.json"), secondCopy = dir.resolve("config.format-3-2.json");
+        String newer = "{ \"format\": 3, \"enabled\": true, \"theme\": [1] }";
+        write(json, newer);
+        Config config = file.loadOrCreate();
+        assertEquals(newer, read(json));
+        assertFalse(Files.exists(copy));
+        file.save(config.withEnabled(false));
+        file.save(config);
+        ConfigFile nextStart = new ConfigFile(dir.toFile(), platform);
+        nextStart.save(nextStart.loadOrCreate().withEnabled(false));
+        assertEquals(newer, read(copy));
+        assertFalse(Files.exists(secondCopy), "the file of this version needs no copy");
+        assertTrue(read(json).contains("\"format\": 3") && read(json).contains("\"theme\": [1]"), read(json));
+
+        writeAsAnotherProgram("{ \"format\": 3, \"theme\": [2] }");
+        nextStart.save(nextStart.load().get());
+        assertEquals("{ \"format\": 3, \"theme\": [2] }", read(secondCopy));
+    }
+
+    @Test
+    void withoutItsCopyAFileStaysAndEachFurtherTryIsSilent() throws IOException {
+        assumeTrue(hasPosixModes());
+        write(json, "{ broken");
+        file.loadOrCreate();
+        Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("r-xr-xr-x"));
+        try {
+            assumeFalse(Files.isWritable(dir), "this user writes everywhere");
+            for (int i = 0; i < 5; i++) file.save(OFF);
+        } finally {
+            Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("rwxr-xr-x"));
+        }
+        assertTrue(file.unsaved());
+        assertEquals("{ broken", read(json));
+        assertEquals(2, platform.warnings.size(), platform.warnings.toString());
         file.save(OFF);
-        assertEquals("{ \"levels\": { \"ambient.cave\": { \"volume\": } } }", read(invalidCopy));
+        assertFalse(file.unsaved());
+        assertEquals("{ broken", read(invalidCopy));
+        assertEquals(ConfigCodec.encode(OFF), read(json));
+    }
+
+    @Test
+    void aSettingThatIsNotUnderstoodIsLoggedOnce() throws IOException {
+        write(json, "{ \"enabeld\": false }");
+        file.loadOrCreate();
+        for (int i = 0; i < 5; i++) file.load();
+        assertEquals(1, platform.warnings.size(), platform.warnings.toString());
+        assertTrue(platform.warnings.get(0).endsWith("\n  enabeld: unknown setting"), platform.warnings.get(0));
+        write(json, "{ \"enabeld\": false, \"theme\": 1 }");
+        file.load();
+        assertEquals(2, platform.warnings.size());
+        assertTrue(platform.warnings.get(1).endsWith(":\n  theme: unknown setting"), platform.warnings.get(1));
+        assertFalse(file.understood());
     }
 
     @Test
@@ -213,9 +271,10 @@ class ConfigFileTest {
         Arrays.fill(padding, ' ');
         write(json, ConfigCodec.encode(QUIET) + new String(padding));
         assertEquals(Config.defaults(), file.loadOrCreate());
-        assertFalse(Files.exists(invalidCopy), "a file of that size is not copied either");
         assertEquals(1, platform.warnings.size(), platform.warnings.toString());
         assertTrue(platform.warnings.get(0).contains("more than 16777216 bytes"), platform.warnings.toString());
+        file.save(OFF);
+        assertEquals(ConfigCodec.encode(QUIET) + new String(padding), read(invalidCopy));
     }
 
     @Test
@@ -231,6 +290,5 @@ class ConfigFileTest {
         for (int i = 0; i < 100000; i++) nested.append('[');
         write(json, nested.toString());
         assertEquals(Config.defaults(), file.loadOrCreate());
-        assertTrue(Files.exists(invalidCopy));
     }
 }

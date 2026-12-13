@@ -1,6 +1,9 @@
 package dev.volumemixer.core.config;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +31,40 @@ final class Json {
         return value;
     }
 
-    static void quote(StringBuilder out, String value) {
+    // An object or a list without another one in it takes one line.
+    static void write(StringBuilder out, Object value, String indent) {
+        if (value instanceof String) {
+            quote(out, (String) value);
+        } else if (value instanceof Map) {
+            Map<?, ?> entries = (Map<?, ?>) value;
+            writeItems(out, '{', entries.keySet().iterator(), entries.values(), '}', indent);
+        } else if (value instanceof List) {
+            writeItems(out, '[', null, (List<?>) value, ']', indent);
+        } else {
+            out.append(value);
+        }
+    }
+
+    private static void writeItems(StringBuilder out, char open, Iterator<?> keys, Collection<?> values, char close, String indent) {
+        boolean oneLine = true;
+        for (Object value : values) oneLine &= !(value instanceof Map || value instanceof List);
+        String inner = indent + "  ";
+        String edge = !oneLine ? "\n" : keys == null || values.isEmpty() ? "" : " ";
+        String separator = oneLine ? edge : edge + inner;
+        out.append(open);
+        for (Object value : values) {
+            out.append(separator);
+            if (keys != null) {
+                quote(out, (String) keys.next());
+                out.append(": ");
+            }
+            write(out, value, inner);
+            separator = oneLine ? ", " : ",\n" + inner;
+        }
+        out.append(edge).append(oneLine ? "" : indent).append(close);
+    }
+
+    private static void quote(StringBuilder out, String value) {
         out.append('"');
         for (int k = 0; k < value.length(); k++) {
             char c = value.charAt(k);
@@ -144,11 +180,11 @@ final class Json {
         return (char) value;
     }
 
-    private Double number() {
+    private BigDecimal number() {
         int start = at;
         while (at < text.length() && "+-0123456789.eE".indexOf(text.charAt(at)) >= 0) at++;
         try {
-            return Double.valueOf(text.substring(start, at));
+            return new BigDecimal(text.substring(start, at));
         } catch (NumberFormatException e) {
             at = start;
             throw error("bad number");

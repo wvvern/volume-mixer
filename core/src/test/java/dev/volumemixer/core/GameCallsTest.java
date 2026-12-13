@@ -23,7 +23,7 @@ class GameCallsTest {
 
         VolumeMixer mod = VolumeMixer.init(new RecordingPlatform(dir));
         assertSame(mod, VolumeMixer.init(new RecordingPlatform(dir)));
-        Config config = ConfigCodec.decode("{ \"levels\": { \"ambient.*\": { \"volume\": 40 }, \"create:*\": { \"muted\": true } } }");
+        Config config = ConfigCodec.decode("{ \"levels\": { \"ambient.*\": { \"volume\": 40 }, \"create:*\": { \"muted\": true } } }", ignored -> {});
         mod.apply(config);
         assertEquals(0.4f, VolumeMixer.gain("minecraft:ambient.cave"));
         assertEquals(0.4f, VolumeMixer.gain("ambient.cave"));

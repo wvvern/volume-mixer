@@ -1,5 +1,7 @@
 package dev.volumemixer.core.config;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.Objects;
 
 public final class Config {
@@ -8,31 +10,49 @@ public final class Config {
     public final boolean enabled;
     public final Levels levels;
     public final String settingsKey, toggleKey;
+    // What the file holds that this version does not understand. It goes back into the file until the player changes that setting.
+    final Map<String, Object> kept;
 
     public Config(boolean enabled, Levels levels, String settingsKey, String toggleKey) {
+        this(enabled, levels, settingsKey, toggleKey, Collections.<String, Object>emptyMap());
+    }
+
+    Config(boolean enabled, Levels levels, String settingsKey, String toggleKey, Map<String, Object> kept) {
         this.enabled = enabled;
         this.levels = levels;
         this.settingsKey = settingsKey;
         this.toggleKey = toggleKey;
+        this.kept = kept;
     }
 
     public static Config defaults() {
         return new Config(true, Levels.NONE, "F10", NO_KEY);
     }
 
-    public Config withEnabled(boolean value) { return new Config(value, levels, settingsKey, toggleKey); }
+    // Above ConfigCodec.FORMAT in a file of a newer version.
+    public int format() {
+        Object format = kept.get(ConfigCodec.FORMAT_KEY);
+        return format instanceof Number ? (int) ((Number) format).doubleValue() : ConfigCodec.FORMAT;
+    }
 
-    public Config withLevels(Levels value) { return new Config(enabled, value, settingsKey, toggleKey); }
+    public Config withEnabled(boolean value) {
+        return new Config(value, levels, settingsKey, toggleKey, ConfigCodec.without(kept, "enabled"));
+    }
+
+    public Config withLevels(Levels value) {
+        return new Config(enabled, value, settingsKey, toggleKey, ConfigCodec.without(kept, "levels"));
+    }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Config)) return false;
         Config other = (Config) o;
-        return enabled == other.enabled && levels.equals(other.levels) && settingsKey.equals(other.settingsKey) && toggleKey.equals(other.toggleKey);
+        return enabled == other.enabled && levels.equals(other.levels) && settingsKey.equals(other.settingsKey) && toggleKey.equals(other.toggleKey)
+                && kept.equals(other.kept);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(enabled, levels, settingsKey, toggleKey);
+        return Objects.hash(enabled, levels, settingsKey, toggleKey, kept);
     }
 }
