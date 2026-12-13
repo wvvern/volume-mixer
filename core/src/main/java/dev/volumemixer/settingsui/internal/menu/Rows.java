@@ -728,7 +728,10 @@ final class Rows {
         }
         float room = x + w - textX - 3, noteRoom = note.isEmpty() ? 0 : ui.width(note) + 6;
         ui.keyed = focused;
-        ui.text(cell.name, textX, y, room - noteRoom, CONTROL, cell.chosen ? Role.ON_FILL : cell.quiet ? Role.QUIET : Role.TEXT);
+        Role role = cell.chosen ? Role.ON_FILL : cell.quiet ? Role.QUIET : Role.TEXT;
+        Image picture = cell.drawn == null ? null : cell.drawn.draw(ui.scale(), (int) ((room - noteRoom) * ui.scale()));
+        if (picture == null) ui.text(cell.name, textX, y, room - noteRoom, CONTROL, role);
+        else ui.picture("cell" + state.indexOf(row.id) + "/" + i, picture, name, textX, y, room - noteRoom, CONTROL, ui.color(role));
         ui.keyed = false;
         detail(cell.detail, name, x, y, w, CONTROL, focused);
         if (!note.isEmpty()) ui.text(note, textX, y, room - 2, CONTROL, cell.chosen ? Role.ON_FILL : Role.QUIET, 1);

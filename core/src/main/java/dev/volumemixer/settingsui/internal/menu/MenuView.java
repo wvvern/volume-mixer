@@ -449,6 +449,8 @@ public final class MenuView implements Game.View, Menu {
         isGone = true;
         takeEdit();
         host.game.typing(null);
+        if (host.shows == this) host.painter.clear();
+        changed = true;
         run(store::left);
     }
 
