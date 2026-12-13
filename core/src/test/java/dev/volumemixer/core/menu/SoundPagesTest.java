@@ -3,6 +3,7 @@ package dev.volumemixer.core.menu;
 import dev.volumemixer.core.RecordingPlatform;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.Level;
+import dev.volumemixer.core.config.TestLevels;
 import dev.volumemixer.settingsui.testing.TestMenu;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -168,6 +169,36 @@ class SoundPagesTest {
         menu.click("undo");
         assertEquals(20, volume(STONE));
         assertEquals(50, volume(CAVE));
+    }
+
+    @Test
+    void aRowShowsItsLevelAlsoWhenAllItsSoundsHaveAnother() {
+        show("main");
+        for (String sound : Arrays.asList(STONE, WOOL)) mod.apply(mod.config().withLevels(TestLevels.with(mod.config().levels,
+                Collections.singleton(sound), level -> level.withVolume(20))));
+        typeVolume("#footsteps", 70);
+        assertEquals("Footsteps, slider, 70%", menu.menu().parts().get("#footsteps#track"));
+        assertEquals(20, volume(STONE));
+    }
+
+    @Test
+    void aRowOfChangesStaysWhileItIsUsedThere() {
+        show("main");
+        typeVolume("#footsteps", 50);
+        typeVolume("#footsteps", 60);
+        typeVolume("#footsteps", 100);
+        assertTrue(mod.config().levels.keys().isEmpty());
+        menu.click("place/3");
+        assertFalse(has("#footsteps#track"), "nothing is changed any more");
+        show("main");
+        typeVolume("#footsteps", 50);
+        menu.click("place/3");
+        typeVolume("#footsteps", 100);
+        assertTrue(has("#footsteps#track"));
+        show("main");
+        typeVolume("#hits", 50);
+        menu.click("place/3");
+        assertFalse(has("#footsteps#track"));
     }
 
     @Test

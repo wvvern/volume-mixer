@@ -1,10 +1,11 @@
 package dev.volumemixer.core.dev;
 
 import dev.volumemixer.core.VolumeMixer;
+import dev.volumemixer.core.config.Entry;
 import dev.volumemixer.core.config.Levels;
 import dev.volumemixer.core.dev.HarnessQueue.Outcome;
 
-import java.util.Collections;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 final class HarnessSoundCommands {
@@ -24,9 +25,11 @@ final class HarnessSoundCommands {
         String[] words = arg.split(" +");
         if (words.length != 2) throw new IllegalArgumentException("level <sound or group> <volume>|mute|reset");
         Levels levels = mod.config().levels;
-        mod.apply(mod.config().withLevels(words[1].equals("reset") ? levels.without(Collections.singleton(words[0]))
-                : levels.with(Collections.singleton(words[0]), level -> words[1].equals("mute") ? level.withMuted(true)
-                        : level.withVolume(Integer.parseInt(words[1])).withMuted(false))));
+        Map<String, Entry> entries = levels.entries();
+        if (words[1].equals("reset")) entries.remove(words[0]);
+        else if (words[1].equals("mute")) entries.put(words[0], Entry.of(levels.of(words[0]).volume, true, false));
+        else entries.put(words[0], Entry.of(Integer.parseInt(words[1]), false, false));
+        mod.apply(mod.config().withLevels(levels.withEntries(entries)));
     }
 
     void expectHeard(String id) {

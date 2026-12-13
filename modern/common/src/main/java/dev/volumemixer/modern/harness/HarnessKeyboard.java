@@ -1,7 +1,6 @@
 package dev.volumemixer.modern.harness;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.volumemixer.core.Keys;
 import dev.volumemixer.modern.mixin.KeyboardHandlerInvoker;
 import net.minecraft.client.Minecraft;
 
@@ -10,9 +9,9 @@ final class HarnessKeyboard {
 
     private HarnessKeyboard() {}
 
-    static void key(Keys.Key key, boolean down) {
+    static void key(String id, boolean down) {
         long window = HarnessWindow.handle();
-        int code = InputConstants.getKey(key.minecraftName).getValue();
+        int code = InputConstants.getKey(id).getValue();
         int action = down ? HarnessWindow.PRESS : HarnessWindow.RELEASE;
         //? if >=26.3 {
         // The key code of an SDL event is a scancode, and the event also has the key of the keyboard layout.

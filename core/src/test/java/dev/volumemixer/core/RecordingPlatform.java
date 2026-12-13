@@ -51,10 +51,10 @@ public final class RecordingPlatform implements Platform {
     @Override public boolean previewing() { return previewed != null; }
 
     public void press(String keyName) {
-        keysDown.add(Keys.byName(keyName).minecraftName);
+        keysDown.add(Keys.idOf(keyName));
     }
 
     public void release(String keyName) {
-        keysDown.remove(Keys.byName(keyName).minecraftName);
+        keysDown.remove(Keys.idOf(keyName));
     }
 }

@@ -17,7 +17,8 @@ import java.util.Set;
 import java.util.TreeMap;
 
 // What the menu shows of the levels, and how it changes them. A key is a sound, a group, a family, a page or "*".
-// A volume or a mute is an entry of its key alone. The entries inside stay as they are, so they come back when a mute is taken off.
+// A volume or a mute is an entry of its key alone. The volumes and mutes inside stay as they are, so they come back when a mute is taken off.
+// Only the sounds that play by exception from a narrower mute lose that: the last mute counts for all.
 public final class Mix {
     // What a row shows for all its sounds together.
     public static final class State {
@@ -183,7 +184,11 @@ public final class Mix {
         if (sounds(key).isEmpty() || levels.hasOtherSettings(key)) return;
         Map<String, Entry> without = new TreeMap<String, Entry>(entries);
         without.remove(key);
-        for (String sound : sounds(key)) if (!levelOf(sound, entries).equals(levelOf(sound, without))) return;
+        for (String sound : sounds(key)) {
+            // Without the own levels inside the key, because the slider of the row shows that of the key also when every sound has its own.
+            List<String> around = SoundSets.around(sound), outside = around.subList(around.indexOf(key), around.size());
+            if (!Levels.level(outside, entries).equals(Levels.level(outside, without))) return;
+        }
         entries.remove(key);
     }
 

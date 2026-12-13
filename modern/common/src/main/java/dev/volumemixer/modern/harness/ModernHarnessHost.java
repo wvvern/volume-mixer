@@ -1,11 +1,9 @@
 package dev.volumemixer.modern.harness;
 
-import dev.volumemixer.core.Keys;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.dev.Harness;
 import dev.volumemixer.core.dev.HarnessHost;
 import dev.volumemixer.core.dev.HarnessLog;
-import dev.volumemixer.modern.ModernScreens;
 import dev.volumemixer.settingsui.game.MenuScreen;
 import dev.volumemixer.settingsui.game.SettingsMenu;
 import dev.volumemixer.settingsui.harness.MenuGame;
@@ -62,7 +60,7 @@ public final class ModernHarnessHost implements HarnessHost {
 
     @Override
     public void closeScreen() {
-        ModernScreens.setScreen(null);
+        SettingsMenu.show(null);
     }
 
     @Override
@@ -71,8 +69,8 @@ public final class ModernHarnessHost implements HarnessHost {
     }
 
     @Override
-    public void key(Keys.Key key, boolean down) {
-        HarnessKeyboard.key(key, down);
+    public void key(String id, boolean down) {
+        HarnessKeyboard.key(id, down);
     }
 
     @Override

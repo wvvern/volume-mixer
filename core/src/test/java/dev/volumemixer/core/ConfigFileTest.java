@@ -2,6 +2,7 @@ package dev.volumemixer.core;
 
 import dev.volumemixer.core.config.Config;
 import dev.volumemixer.core.config.ConfigCodec;
+import dev.volumemixer.core.config.TestLevels;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,7 +27,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class ConfigFileTest {
     private static final Config QUIET = Config.defaults().withLevels(
-            Config.defaults().levels.with(Collections.singleton("ambient.cave"), level -> level.withVolume(30)));
+            TestLevels.with(Config.defaults().levels, Collections.singleton("ambient.cave"), level -> level.withVolume(30)));
     private static final Config OFF = QUIET.withEnabled(false);
 
     @TempDir

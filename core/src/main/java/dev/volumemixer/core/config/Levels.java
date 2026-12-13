@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.function.UnaryOperator;
 
 // What the player set for sounds, groups and sets. The volume is that of the entry nearest to a sound alone: levels are not multiplied.
 public final class Levels {
@@ -65,19 +64,6 @@ public final class Levels {
     public boolean has(String key) { return own.containsKey(key); }
 
     public Set<String> keys() { return Collections.unmodifiableSet(own.keySet()); }
-
-    // An entry that gives a key the level that the key has without it is dropped, unless the file has more settings for it.
-    public Levels with(Collection<String> keys, UnaryOperator<Level> change) {
-        Levels next = new Levels(own, kept);
-        for (String key : keys) {
-            Level before = of(key), level = change.apply(before);
-            next.own.remove(key);
-            Object others = next.kept.remove(key);
-            if (others instanceof Map) next.keepUnchanged(key, (Map<?, ?>) others, before, level);
-            if (next.kept.containsKey(key) || !next.of(key).equals(level)) next.own.put(key, Entry.of(level));
-        }
-        return next;
-    }
 
     public Map<String, Entry> entries() { return new TreeMap<String, Entry>(own); }
 

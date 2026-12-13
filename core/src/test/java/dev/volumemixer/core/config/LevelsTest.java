@@ -12,11 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LevelsTest {
     private static Levels set(Levels levels, String key, int volume) {
-        return levels.with(Collections.singleton(key), level -> level.withVolume(volume));
+        return TestLevels.with(levels, Collections.singleton(key), level -> level.withVolume(volume));
     }
 
     private static Levels mute(Levels levels, String key, boolean muted) {
-        return levels.with(Collections.singleton(key), level -> level.withMuted(muted));
+        return TestLevels.with(levels, Collections.singleton(key), level -> level.withMuted(muted));
     }
 
     private static void assertKeys(Levels levels, String... keys) {
@@ -72,13 +72,6 @@ class LevelsTest {
     }
 
     @Test
-    void anEntryThatChangesNothingIsDropped() {
-        assertKeys(set(set(Levels.NONE, "ambient.cave", 40), "ambient.cave", 100));
-        assertKeys(set(set(Levels.NONE, "ambient.*", 40), "ambient.cave", 40), "ambient.*");
-        assertKeys(set(set(set(Levels.NONE, "ambient.cave", 60), "ambient.*", 60), "ambient.*", 30), "ambient.*", "ambient.cave");
-    }
-
-    @Test
     void withoutAnEntryTheSoundFollowsItsGroupAgain() {
         Levels levels = set(set(Levels.NONE, "ambient.*", 40), "ambient.cave", 70).without(Collections.singleton("ambient.cave"));
         assertEquals(40, levels.of("ambient.cave").volume);
@@ -89,7 +82,7 @@ class LevelsTest {
     void oneChangeSetsManySoundsAndKeepsWhatItDoesNotTouch() {
         Collection<String> steps = Arrays.asList("block.sand.step", "block.wood.step");
         Levels before = set(Levels.NONE, "block.sand.step", 30);
-        Levels muted = before.with(steps, level -> level.withMuted(true));
+        Levels muted = TestLevels.with(before, steps, level -> level.withMuted(true));
         assertEquals(new Level(30, true), muted.of("block.sand.step"));
         assertEquals(new Level(100, true), muted.of("block.wood.step"));
         assertEquals(Level.FULL, muted.of("block.wood.break"));

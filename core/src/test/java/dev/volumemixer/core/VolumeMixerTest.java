@@ -3,6 +3,8 @@ package dev.volumemixer.core;
 import dev.volumemixer.core.config.Config;
 import dev.volumemixer.core.config.ConfigCodec;
 import dev.volumemixer.core.config.Level;
+import dev.volumemixer.core.config.Levels;
+import dev.volumemixer.core.config.TestLevels;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -39,7 +41,7 @@ class VolumeMixerTest {
     }
 
     private static Config quieter(int volume) {
-        return Config.defaults().withLevels(Config.defaults().levels.with(Collections.singleton("ambient.cave"), level -> level.withVolume(volume)));
+        return Config.defaults().withLevels(TestLevels.with(Levels.NONE, Collections.singleton("ambient.cave"), level -> level.withVolume(volume)));
     }
 
     private void tick(int count) {
@@ -92,7 +94,7 @@ class VolumeMixerTest {
 
     @Test
     void aMutedSoundHasNoGain() {
-        mod.apply(Config.defaults().withLevels(Config.defaults().levels.with(Collections.singleton("*"), level -> level.withMuted(true))));
+        mod.apply(Config.defaults().withLevels(TestLevels.with(Levels.NONE, Collections.singleton("*"), level -> level.withMuted(true))));
         assertEquals(0f, mod.gainOf("ambient.cave"));
         assertEquals(Level.MAX, mod.config().levels.of("ambient.cave").volume);
     }

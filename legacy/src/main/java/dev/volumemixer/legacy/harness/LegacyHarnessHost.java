@@ -1,6 +1,5 @@
 package dev.volumemixer.legacy.harness;
 
-import dev.volumemixer.core.Keys;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.dev.Harness;
 import dev.volumemixer.core.dev.HarnessHost;
@@ -71,8 +70,8 @@ public final class LegacyHarnessHost implements HarnessHost {
     }
 
     @Override
-    public void key(Keys.Key key, boolean down) {
-        HarnessInput.key(key.lwjgl2, down);
+    public void key(String id, boolean down) {
+        HarnessInput.key(id, down);
     }
 
     @Override

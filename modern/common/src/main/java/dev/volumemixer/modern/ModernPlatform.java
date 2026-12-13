@@ -9,6 +9,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 //? if >=1.18 {
 import org.slf4j.Logger;
@@ -53,9 +54,11 @@ final class ModernPlatform implements Platform {
     public void showMessage(String message) {
         Minecraft mc = Minecraft.getInstance();
         //? if >=26.1 {
-        if (mc.player != null) mc.player.sendOverlayMessage(ModernScreens.text(message));
-        //?} else {
-        /*mc.gui.setOverlayMessage(ModernScreens.text(message), false);
+        if (mc.player != null) mc.player.sendOverlayMessage(Component.literal(message));
+        //?} elif >=1.19 {
+        /*mc.gui.setOverlayMessage(Component.literal(message), false);
+        *///?} else {
+        /*mc.gui.setOverlayMessage(new net.minecraft.network.chat.TextComponent(message), false);
         *///?}
     }
 

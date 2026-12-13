@@ -2,7 +2,7 @@ package dev.volumemixer.modern.harness;
 
 import net.minecraft.client.Minecraft;
 //? if >=1.19 {
-import dev.volumemixer.modern.ModernScreens;
+import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -34,11 +34,11 @@ final class HarnessWorlds {
             return;
         }
         //? if >=1.20.5 {
-        mc.createWorldOpenFlows().openWorld(name, () -> ModernScreens.setScreen(null));
+        mc.createWorldOpenFlows().openWorld(name, () -> SettingsMenu.show(null));
         //?} elif >=1.20.3 {
-        /*mc.createWorldOpenFlows().checkForBackupAndLoad(name, () -> ModernScreens.setScreen(null));
+        /*mc.createWorldOpenFlows().checkForBackupAndLoad(name, () -> SettingsMenu.show(null));
         *///?} elif >=1.19 {
-        /*mc.createWorldOpenFlows().loadLevel(ModernScreens.currentScreen(), name);
+        /*mc.createWorldOpenFlows().loadLevel(SettingsMenu.current(), name);
         *///?} else {
         /*mc.loadLevel(name);
         *///?}
@@ -59,7 +59,7 @@ final class HarnessWorlds {
         //? if >=1.20.3 {
         mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(42L, false, false),
                 registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-                ModernScreens.currentScreen());
+                SettingsMenu.current());
         //?} elif >=1.19.3 {
         /*mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(42L, false, false),
                 registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions());

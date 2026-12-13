@@ -55,14 +55,14 @@ Press `F9` in a game to open the settings menu. It also opens from the mods list
 All mods with this menu share the key and the first page, which turns each of them on and off. When Volume Mixer is off, all sounds play as the game sets them. Your settings stay.
 
 - **Main:** All sounds, then what you hear most: footsteps, hits, explosions, note blocks, doors and so on.
-- **Recent:** The last 100 different sounds, also the muted ones. Open the page again to update it.
+- **Recent:** The last 100 different sounds, also the muted ones. Open the menu again to update it.
 - **All:** Every sound, under Blocks, Mobs, Items, Music, Ambience and Other. Each of them and each group in them has its own level. Click one to open it. The sounds of other mods are under Other.
 - **Changes:** Everything that you changed, with `Reset` for each row and `Reset all`.
 - **Keys:** A key that turns the mod on and off. None is set at first. Backspace takes a key away.
 
 The filter on All searches every sound. The words can be parts of the name, the id or the subtitle, in any order. The first row of the results sets them all.
 
-Each row has a slider and `Mute`. Click the number to type it. Click the name of a sound to play it. `Mixed` means that some sounds in the row play at another level. A slider for many sounds does not change the own levels in it. `Mute` silences them all, and they have their levels back when you take it off.
+Each row has a slider and `Mute`. Click the number to type it. Click the name of a sound to play it. `Mixed` means that some sounds in the row play at another level. A slider for many sounds does not change the own levels in it. `Mute` silences them all, and they have their levels back when you take it off. You can then unmute one of them, such as a single sound of a muted family. A later mute of a larger group ends that, so the sound is silent again.
 
 The keyboard works too: Tab goes from part to part, the arrows move and change a slider, Space mutes, Enter plays a sound or opens a group, Delete resets, Ctrl+Z is Undo.
 

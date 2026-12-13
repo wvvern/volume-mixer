@@ -7,6 +7,7 @@ import org.lwjgl.opengl.Display;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Locale;
 
 // Puts input into the event queues of the X11 window of LWJGL 2.
 final class HarnessInput {
@@ -15,8 +16,12 @@ final class HarnessInput {
 
     private HarnessInput() {}
 
-    static void key(int lwjglCode, boolean down) {
-        keyEvent(lwjglCode, down, 0, false);
+    // LWJGL 2 names most keys like the ids of newer versions.
+    static void key(String id, boolean down) {
+        String name = id.substring(id.lastIndexOf("keyboard.") + "keyboard.".length()).toUpperCase(Locale.ROOT);
+        int code = Keyboard.getKeyIndex(name.equals("ENTER") ? "RETURN" : name.equals("BACKSPACE") ? "BACK" : name);
+        if (code == Keyboard.KEY_NONE) throw new IllegalArgumentException("no key of LWJGL 2: " + id);
+        keyEvent(code, down, 0, false);
     }
 
     // LWJGL 2 gives a typed character as the press of no key. Minecraft.dispatchKeypresses of 1.8.9 reads the character of such a

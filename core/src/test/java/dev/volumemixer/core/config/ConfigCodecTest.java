@@ -140,7 +140,7 @@ class ConfigCodecTest {
     }
 
     private static Config change(Config config, String key, UnaryOperator<Level> change) {
-        return config.withLevels(config.levels.with(Collections.singleton(key), change));
+        return config.withLevels(TestLevels.with(config.levels, Collections.singleton(key), change));
     }
 
     @Test
@@ -167,7 +167,7 @@ class ConfigCodecTest {
         Config read = ConfigCodec.decode("{ \"enabled\": 1,"
                 + " \"levels\": { \"c\": 50, \"d\": { \"volume\": 150 }, \"e.*\": { \"pitch\": 2 } } }", ignored -> {});
         Config edited = change(read.withEnabled(false).withEnabled(true), "d", level -> level.withVolume(5));
-        edited = change(change(edited, "d", level -> level.withVolume(100)), "c", level -> level.withMuted(true));
+        edited = change(edited.withLevels(edited.levels.without(Collections.singleton("d"))), "c", level -> level.withMuted(true));
         assertEquals(new HashSet<String>(Arrays.asList("c", "e.*")), edited.levels.keys());
         assertNotSaved(edited, "\"enabled\": 1", "150", "\"c\": 50");
         assertNotSaved(change(edited, "e.f", level -> level.withVolume(7)), "\"e.f\": { \"volume\": 7, \"muted\": false, \"pitch\"");

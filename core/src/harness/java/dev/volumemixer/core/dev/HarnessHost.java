@@ -1,6 +1,5 @@
 package dev.volumemixer.core.dev;
 
-import dev.volumemixer.core.Keys;
 import dev.volumemixer.settingsui.harness.MenuGame;
 
 import java.util.function.Consumer;
@@ -20,7 +19,8 @@ public interface HarnessHost {
 
     void mouseButton(int guiX, int guiY, boolean down);
 
-    void key(Keys.Key key, boolean down);
+    // id: such as "key.keyboard.f6".
+    void key(String id, boolean down);
 
     // False when the window takes no text now.
     boolean character(char c);

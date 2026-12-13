@@ -1,6 +1,5 @@
 package dev.volumemixer.core.dev;
 
-import dev.volumemixer.core.Keys;
 import dev.volumemixer.settingsui.harness.MenuGame;
 
 import java.util.ArrayDeque;
@@ -48,8 +47,8 @@ final class FakeHost implements HarnessHost {
     }
 
     @Override
-    public void key(Keys.Key key, boolean down) {
-        calls.add(key.minecraftName + (down ? " down" : " up"));
+    public void key(String id, boolean down) {
+        calls.add(id + (down ? " down" : " up"));
     }
 
     @Override

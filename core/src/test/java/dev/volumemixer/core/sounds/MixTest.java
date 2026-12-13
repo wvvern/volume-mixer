@@ -3,6 +3,7 @@ package dev.volumemixer.core.sounds;
 import dev.volumemixer.core.config.Level;
 import dev.volumemixer.core.config.Levels;
 import dev.volumemixer.core.config.SoundSets;
+import dev.volumemixer.core.config.TestLevels;
 import dev.volumemixer.core.sounds.Mix.State;
 import org.junit.jupiter.api.Test;
 
@@ -47,7 +48,7 @@ class MixTest {
     }
 
     private void set(int volume, String... keys) {
-        levels = levels.with(Arrays.asList(keys), level -> level.withVolume(volume));
+        levels = TestLevels.with(levels, Arrays.asList(keys), level -> level.withVolume(volume));
     }
 
     private void assertPlays(String sound, int volume) {
@@ -131,6 +132,29 @@ class MixTest {
     }
 
     @Test
+    void aRowWhoseSoundsAllHaveTheirOwnLevelStillMoves() {
+        for (String key : new String[]{"#footsteps", "block.sand.*", "#page.blocks", "*"}) {
+            levels = Levels.NONE;
+            for (String sound : CATALOG.sounds(key)) volume(sound, 20);
+            volume(key, 70);
+            assertState(key, 70, false, false, true);
+            for (String sound : CATALOG.sounds(key)) assertPlays(sound, 20);
+            volume(key, 100);
+            assertState(key, 20, false, false, false);
+        }
+    }
+
+    @Test
+    void aWiderMuteEndsTheExceptionsInside() {
+        mute("#footsteps");
+        unmute("block.wool.step");
+        mute("*");
+        unmute("*");
+        assertSilent("block.wool.step", "block.sand.step");
+        assertChanges("#footsteps");
+    }
+
+    @Test
     void aSoundCanPlayWhileItsFamilyIsMuted() {
         volume("block.sand.step", 30);
         mute("#footsteps");
@@ -190,7 +214,7 @@ class MixTest {
 
     @Test
     void whenAllSoundsAreMutedOneByOneTheRowTakesTheMutesOff() {
-        levels = Levels.NONE.with(CATALOG.sounds("#footsteps"), level -> level.withMuted(true));
+        levels = TestLevels.with(Levels.NONE, CATALOG.sounds("#footsteps"), level -> level.withMuted(true));
         assertState("#footsteps", 100, true, false, false);
         unmute("#footsteps");
         assertEquals(Levels.NONE, levels);
@@ -202,8 +226,8 @@ class MixTest {
 
     @Test
     void aMutedGroupOfAnOldFileStillLetsItsSoundsPlay() {
-        levels = Levels.NONE.with(Collections.singleton("block.*"), level -> level.withMuted(true))
-                .with(Collections.singleton("block.wool.step"), level -> level.withMuted(false));
+        levels = TestLevels.with(Levels.NONE, Collections.singleton("block.*"), level -> level.withMuted(true));
+        levels = TestLevels.with(levels, Collections.singleton("block.wool.step"), level -> level.withMuted(false));
         assertPlays("block.wool.step", 100);
         assertSilent("block.wool.break");
         mute("block.*");

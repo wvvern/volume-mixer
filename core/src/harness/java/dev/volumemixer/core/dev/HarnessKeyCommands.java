@@ -10,7 +10,7 @@ final class HarnessKeyCommands {
     }
 
     void tap(String keyName) {
-        Keys.Key key = Keys.byName(keyName);
+        String key = Keys.idOf(keyName);
         if (key == null) throw new IllegalArgumentException("unknown key: " + keyName);
         host.key(key, true);
         host.key(key, false);
@@ -19,7 +19,7 @@ final class HarnessKeyCommands {
     void type(String text) {
         int dropped = 0;
         for (char c : text.toCharArray()) {
-            Keys.Key key = c < 128 && Character.isLetterOrDigit(c) ? Keys.byName(String.valueOf(c)) : null;
+            String key = c < 128 && Character.isLetterOrDigit(c) ? Keys.idOf(String.valueOf(c)) : null;
             if (key != null) host.key(key, true);
             if (!host.character(c)) dropped++;
             if (key != null) host.key(key, false);
