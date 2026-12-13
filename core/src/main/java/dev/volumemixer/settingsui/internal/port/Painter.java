@@ -140,7 +140,7 @@ public final class Painter implements Canvas {
         clip -= EDGES;
     }
 
-    @Override
+    /** The menu's own letters. Capitals start at y, the baseline is y + 7, the line is 9 high. Color codes of the game, bold and reset apply. */
     public void text(String text, float x, float y, int argb) {
         run(text, pixelX(x), pixelY(y), argb, true);
     }

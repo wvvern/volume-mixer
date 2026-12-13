@@ -125,7 +125,7 @@ public final class Gallery implements InstalledMod {
                 Place.of(word("Sky"), "sky").gap(),
                 Place.of(word("World"), "world"),
                 Place.of(word("Font"), "font").wrong(),
-                Place.action(word("+ Add a font"), () -> menu.say(Text.of("Added"))),
+                Place.of(word("+ Add a font"), "add").quiet(),
                 Place.of(word("Sounds"), "sounds").gap(),
                 Place.of(word("All"), "all"),
                 Place.changes().gap(),
@@ -150,6 +150,8 @@ public final class Gallery implements InstalledMod {
                     return world();
                 case "font":
                     return font(path.size() > 1);
+                case "add":
+                    return Gallery.page(Row.filter(word("Filter"), filter).id("filter"), Row.note(word("No fonts")));
                 case "sounds":
                     return sounds();
                 case "all":
@@ -336,7 +338,7 @@ public final class Gallery implements InstalledMod {
             public void draw(Canvas canvas, float width, float height) {
                 canvas.image("wall", WALL, 0, 0, width, height);
                 canvas.fill(4, height - 14, 51, height - 3, 0x90000000);
-                canvas.text("Picture", 6, height - 12, WHITE);
+                canvas.gameText("Picture", 6, height - 12, WHITE, true);
             }
         };
     }
