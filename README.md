@@ -11,10 +11,11 @@ It works with every sound of the game, of other mods, of resource packs and of s
 ## Features
 
 - **A volume for each sound:** From 0% to 100% of what the game plays, with a mute button that keeps the volume.
-- **Groups:** Set `entity.zombie` once for all its sounds, then one of them apart. The nearest setting counts alone.
-- **Search:** Find sounds by their id or by their subtitle (1.8.9 has no subtitles), and set all results at once, such as every `step`.
-- **Heard:** A list of the last sounds that played, the newest first, to find the one that you just heard.
-- **Preview:** Play a sound from the list at its level.
+- **One slider for many sounds:** All footsteps, note blocks, explosions or villagers, all mobs, or everything of one mod. A sound with its own level keeps it.
+- **Filter:** Find sounds by their name, their id or their subtitle, and set all results at once, such as every `step`.
+- **Recent:** A list of the last sounds that played, the newest first, to find the one that you just heard.
+- **Play:** Hear a sound of the list at its level.
+- **Undo:** Every change can be taken back.
 - **At once:** A change counts for the sounds that play right now. An edit of `config.json` on disk loads within a second.
 - **No loader API needed:** Fabric API is not required.
 
@@ -49,17 +50,22 @@ The 1.8.9 and 1.12.2 jars are for Forge and carry their own Mixin. In all there 
 
 ## Usage
 
-Press `F10` to open the settings screen. You can also open it from the mods list: Mod Menu on Fabric, and the Config button of the mod on Forge and NeoForge.
+Press `F9` in a game to open the settings menu. It also opens from the mods list: Mod Menu on Fabric, and the Config button of the mod on Forge and NeoForge. The key is in the controls of the game as "Mod settings".
 
-- **Enabled:** Off, and all sounds play as the game sets them. Your settings stay.
-- **All:** Every sound as a tree of groups. Click a group to open it. `+3` beside a group means that 3 entries inside have their own level.
-- **Changed:** The sounds and groups with their own level. `Reset all` removes every entry after a second click.
-- **Heard:** The last 100 different sounds, also the muted ones. Click the tab again to update it. Click a name on the pages Changed and Heard to show it in the tree.
-- **Search:** The words can be parts of the id or of the subtitle, in any order. The first row sets every result. A group of which only a part was found is a plain heading.
+All mods with this menu share the key and the first page, which turns each of them on and off. When Volume Mixer is off, all sounds play as the game sets them. Your settings stay.
 
-Each row has a slider, a mute button and, when it has its own level, a button that resets it. A sound also has a button that plays it. The keyboard works too: Tab and Up or Down move, Left and Right change a slider, Enter presses a button. The search takes what you type as soon as the screen opens. Esc in the search empties it; otherwise Esc closes the screen.
+- **Main:** All sounds, then what you hear most: footsteps, hits, explosions, note blocks, doors and so on.
+- **Recent:** The last 100 different sounds, also the muted ones. Open the page again to update it.
+- **All:** Every sound, in groups. Click a group to open it.
+- **Blocks, Mobs, Items, Music, Ambience, Other:** The same for one kind. The sounds of other mods are on the page Other.
+- **Changes:** Everything that you changed, with `Reset` for each row and `Reset all`.
+- **Keys:** A key that turns the mod on and off. None is set at first. Backspace takes a key away.
 
-The key that opens the settings, and an optional key that switches the mod on and off, are set in the config file (`keys`). By default only `F10` is bound. Both keys do nothing while a screen is open.
+The filter searches all sounds from every page that has it. The words can be parts of the name, the id or the subtitle, in any order. The first row of the results sets them all.
+
+Each row has a slider and `Mute`. Click the number to type it. Click the name of a sound to play it. `Mixed` means that some sounds in the row play at another level. A slider for many sounds does not change the own levels in it. `Mute` silences them all, and they have their levels back when you take it off.
+
+The keyboard works too: Tab goes from part to part, the arrows move and change a slider, Space mutes, Enter plays a sound or opens a group, Delete resets, Ctrl+Z is Undo.
 
 ## Configuration
 
@@ -73,13 +79,13 @@ Settings are stored in `config/volumemixer/config.json`. Changes on disk are che
     "entity.zombie.*": { "volume": 40, "muted": false },
     "entity.zombie.ambient": { "volume": 100, "muted": true }
   },
-  "keys": { "settings": "F10", "toggle": "NONE" }
+  "keys": { "toggle": "F6" }
 }
 ```
 
 - `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a page of the menu, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own volume of a sound counts first, then its family, its groups, its page, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
 - `volume`: a whole number from 0 to 100. `muted`: true or false. A missing field takes its default, 100 and false. With `"forced": true`, a mute also counts for the sounds of the group or family that have an own level, and `"muted": false` lets a sound play although its family is muted; the volume can then be missing.
-- `keys`: a key name such as `F10`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`.
+- `keys`: `toggle` turns the mod on and off. A key name such as `F6`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`.
 
 ## Known limitations
 
@@ -88,6 +94,8 @@ Settings are stored in `config/volumemixer/config.json`. Changes on disk are che
 - Up to 1.21.5, the game stops the sounds that are at 0 when you move one of its own volume sliders. A song that you muted while it played does not come back after that.
 - Subtitles of muted sounds stay as each Minecraft version handles silent sounds: 1.12.2 and 1.21.6 and later show them, 1.16.5 to 1.21.5 do not.
 - Volume Mixer does not make a sound louder than the game plays it.
+- A sound of another mod is in a row of the page Main, such as Footsteps, only when its id is like those of the game. Every sound is on the page All.
+- 1.8.9 has no subtitles. Its sounds have names from a table in the mod.
 - Development and the automated tests run on Linux.
 
 ## Development
@@ -97,3 +105,5 @@ See [docs/](docs/) for architecture notes, build instructions and the test harne
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

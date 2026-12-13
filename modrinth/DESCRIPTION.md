@@ -7,15 +7,22 @@ It works with every sound of the game, of other mods, of resource packs and of s
 ## Features
 
 - **A volume for each sound:** From 0% to 100% of what the game plays, with a mute button that keeps the volume.
-- **Groups:** Set `entity.zombie` once for all its sounds, then one of them apart.
-- **Search:** Find sounds by their id or by their subtitle (1.8.9 has no subtitles), and set all results at once.
-- **Heard:** A list of the last sounds that played, to find the one that you just heard.
-- **Preview:** Play a sound from the list at its level.
+- **One slider for many sounds:** All footsteps, note blocks, explosions or villagers, all mobs, or everything of one mod. A sound with its own level keeps it.
+- **Filter:** Find sounds by their name, their id or their subtitle, and set all results at once.
+- **Recent:** A list of the last sounds that played, to find the one that you just heard.
+- **Play:** Hear a sound of the list at its level.
+- **Undo:** Every change can be taken back.
 - **At once:** A change counts for the sounds that play right now.
 
 ## Usage
 
-Press `F10` to open the settings screen, or open it from Mod Menu or the mods list of Forge and NeoForge. The key can be changed in `config/volumemixer/config.json`.
+Press `F9` in a game to open the settings menu, or open it from Mod Menu or the mods list of Forge and NeoForge. The key is in the controls of the game as "Mod settings".
+
+- **Main:** All sounds, footsteps, hits, explosions, note blocks, doors and more, each with one slider.
+- **Recent:** The last 100 different sounds.
+- **All, Blocks, Mobs, Items, Music, Ambience, Other:** Every sound, in groups.
+- **Changes:** Everything that you changed, with `Reset all`.
+- **Keys:** A key that turns the mod on and off.
 
 ## Supported Versions
 
@@ -33,7 +40,11 @@ Fabric API is not required. On Quilt, use the Fabric jar.
 - Volume Mixer does not make a sound louder than the game plays it.
 - When you unmute a song or a loop that was muted from its start, it comes back when the game starts it again.
 - Up to 1.21.5, the game ends a muted song or loop when you move one of its own volume sliders.
+- A sound of another mod is in a row of the page Main, such as Footsteps, only when its id is like those of the game. Every sound is on the page All.
+- 1.8.9 has no subtitles. Its sounds have names from a table in the mod.
 
 ## Source & License
 
 Source code, the full documentation and the issue tracker are on [GitHub](https://github.com/wvvern/volume-mixer). Licensed under Apache 2.0.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

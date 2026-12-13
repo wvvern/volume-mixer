@@ -62,7 +62,18 @@ A `Level` is a volume from 0 to 100 and a mute switch. `Levels` maps keys to lev
 - A file that is not JSON, nests deeper than 64 levels or is over 16 MiB does not load: the settings in memory stay (defaults at start), and the next save first copies it to `config.invalid.json`. Copies never replace each other (`-2`, `-3`). Without its copy the file is not saved over, and the settings screen says "Not saved", as after every save that fails. The JSON reader accepts `//` comments and a byte order mark.
 - Key names (`settings`, `toggle`) come from `Keys`; `NONE` turns a key off. The defaults are `F10` and `NONE`.
 
+## Settings menu
+
+- `settingsui/` is a copy of the library settings-ui, which draws the menu and handles the mouse, the keyboard, Undo and the shared key. Its `tools/sync.py` writes the copy and `settings-ui.lock`. Do not edit the copy: the lint compares it with the lock file. To update it, run `python3 <settings-ui>/tools/sync.py . <commit>`.
+- `menu/SoundMenu` is the mod on the home page, `menu/SoundPages` its pages. The pages describe their rows again after every change; all state is in `Config`. Long lists make a row only when it is drawn.
+- Every change goes through `VolumeMixer.store()`, so that Undo knows it. The store saves at the end of a click or drag. A save that fails shows "Not saved", and the next change tries again.
+- `Catalog` is built once when the menu opens, and Recent keeps its order until then, so that no row moves under the pointer.
+- The words are in `assets/volumemixer/lang/en_us.json`. Names of sounds are not: they are the subtitle in the language of the player, or English from `sounds/names.json`.
+- `SoundPagesTest` uses the menu without a game and writes a picture of each page to `core/build/pictures/`.
+
 ## Settings screen
+
+The screen of the first release. The settings menu replaces it.
 
 - `SoundTree` is built once when the screen opens, from `Platform.soundIds()`: every sound that the loaded resource packs, the game and its mods define. A mod can play a sound that is not in this list; its level counts all the same, and the hooks add it to the heard sounds. A group in which only one child has something to show gives its row to that child.
 - `SoundBrowser` has the three pages. The rows of Changed and Heard stay as they were when the page opened, so that no row moves under the pointer. Changed lists again when its levels change from outside the screen.
