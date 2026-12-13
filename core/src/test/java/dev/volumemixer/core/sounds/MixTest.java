@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
@@ -66,8 +67,8 @@ class MixTest {
         return mix().state(key);
     }
 
-    private void assertChanges(String... keys) {
-        assertEquals(Arrays.asList(keys), mix().changes());
+    private void assertEntries(String... keys) {
+        assertEquals(new HashSet<String>(Arrays.asList(keys)), levels.keys());
     }
 
     private void assertState(String key, int volume, boolean muted, boolean mixed, boolean changed) {
@@ -84,7 +85,7 @@ class MixTest {
     @Test
     void aMutedFamilyIsOneChangeAlsoForLaterSounds() {
         mute("#footsteps");
-        assertChanges("#footsteps");
+        assertEntries("#footsteps");
         assertState("#footsteps", 100, true, false, true);
         assertState("block.wool.*", 100, false, true, false);
         assertSilent("create:block.saw.step", "block.of_a_later_version.step");
@@ -122,7 +123,7 @@ class MixTest {
             assertPlays("block.sand.step", 70);
             assertState(key, 70, false, true, true);
             reset(key);
-            assertChanges("block.wool.step");
+            assertEntries("block.wool.step");
         }
         volume("*", 50);
         volume("#footsteps", 60);
@@ -191,13 +192,13 @@ class MixTest {
         assertPlays("block.wool.step", 100);
         assertPlays("block.sand.step", 30);
         assertSilent("block.stone.step");
-        assertChanges("#footsteps", "block.sand.step", "block.wool.step");
+        assertEntries("#footsteps", "block.sand.step", "block.wool.step");
         assertState("#footsteps", 100, false, true, true);
         mute("#footsteps");
-        assertChanges("#footsteps", "block.sand.step");
+        assertEntries("#footsteps", "block.sand.step");
         assertSilent("block.wool.step", "block.sand.step");
         unmute("#footsteps");
-        assertChanges("block.sand.step");
+        assertEntries("block.sand.step");
     }
 
     @Test
@@ -251,7 +252,7 @@ class MixTest {
         volume("#footsteps", 50);
         unmute("block.wool.step");
         assertPlays("block.wool.step", 50);
-        assertChanges("#footsteps");
+        assertEntries("#footsteps");
     }
 
     @Test
@@ -279,7 +280,7 @@ class MixTest {
     @Test
     void aPageIsOneChangeAlthoughItsSoundsHaveNoCommonGroup() {
         mute("#page.items");
-        assertChanges("#page.items");
+        assertEntries("#page.items");
         assertSilent("entity.arrow.shoot", "item.of_a_later_version.use");
         assertPlays("entity.player.hurt", 100);
     }
@@ -288,7 +289,7 @@ class MixTest {
     void allResultsOfAFilterChangeTogether() {
         List<String> found = CATALOG.find("sand");
         levels = mix().volume(found, 40);
-        assertChanges("block.sand.break", "block.sand.fall", "block.sand.step");
+        assertEntries("block.sand.break", "block.sand.fall", "block.sand.step");
         State state = mix().state(found);
         assertTrue(state.level.volume == 40 && state.changed && !state.mixed);
         assertTrue(mix().state(CATALOG.find("block")).mixed);
@@ -299,7 +300,7 @@ class MixTest {
     @Test
     void entriesOfOtherVersionsStayAndCount() {
         set(20, "step.cloth", "mob.bat.idle", "mob.bat.*", "#set.of.a.later.version");
-        assertChanges("#set.of.a.later.version", "mob.bat.*", "mob.bat.idle", "step.cloth");
+        assertEntries("#set.of.a.later.version", "mob.bat.*", "mob.bat.idle", "step.cloth");
         mute("#footsteps");
         assertSilent("step.cloth");
         unmute("#footsteps");

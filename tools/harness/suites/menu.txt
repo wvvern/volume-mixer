@@ -1,4 +1,4 @@
-# The settings menu as a player uses it, in a world: the shared key, every page at five sizes, changes, Undo, and the keyboard.
+# The settings menu as a player uses it, in a world: the shared key, every page at five sizes, Undo, and the keyboard.
 wait 100
 world VolumeMixerTest
 waitworld
@@ -43,11 +43,6 @@ menu part #hits#track = Hits, slider, 30%
 menu open recent
 wait 5
 screenshot 03-recent
-menu open changes
-wait 5
-menu part place/3 = Changes 2, page, open
-menu part #hits#track = Hits, slider, 30%
-screenshot 04-changes
 menu click undo
 wait 5
 menu at main
@@ -67,10 +62,10 @@ key DOWN
 wait 5
 key LEFT
 wait 5
-screenshot 05-keyboard
+screenshot 04-keyboard
 key SPACE
 wait 5
-screenshot 06-keyboard-mute
+screenshot 05-keyboard-mute
 key DELETE
 wait 5
 # The key that turns the mod on and off.
@@ -78,10 +73,10 @@ menu open keys
 wait 5
 menu click volumemixer.toggle
 wait 5
-screenshot 07-press-a-key
+screenshot 06-press-a-key
 menu press F6
 wait 20
-screenshot 08-key
+screenshot 07-key
 # On 1.8.9 the game has an own use for F6.
 menu click volumemixer.toggle
 wait 5
@@ -95,7 +90,7 @@ wait 20
 menu screen none
 menu press j
 wait 20
-screenshot 09-off
+screenshot 08-off
 menu press j
 wait 20
 # Another key for the menu, as the controls of the game change it.
@@ -109,5 +104,5 @@ wait 20
 menu screen MenuScreen
 menu controls
 wait 10
-screenshot 10-controls
+screenshot 09-controls
 quit

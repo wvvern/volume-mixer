@@ -12,7 +12,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -182,18 +181,4 @@ public final class Mix {
 
     // The entries inside the key stay.
     public Levels reset(Collection<String> keys) { return levels.without(keys); }
-
-    // Every own entry: that for all sounds, the families, each with its sounds that differ, the pages, and the rest.
-    public List<String> changes() {
-        Set<String> left = new LinkedHashSet<String>(levels.keys()), changes = new LinkedHashSet<String>();
-        if (left.remove(SoundId.ALL)) changes.add(SoundId.ALL);
-        for (String family : SoundSets.FAMILIES) {
-            if (!left.contains(family)) continue;
-            changes.add(family);
-            for (String own : left) if (isSoundIn(own, family)) changes.add(own);
-        }
-        for (String page : SoundSets.PAGES) if (left.contains(page)) changes.add(page);
-        changes.addAll(left);
-        return new ArrayList<String>(changes);
-    }
 }

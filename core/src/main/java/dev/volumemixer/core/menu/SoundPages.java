@@ -39,8 +39,6 @@ final class SoundPages implements Pages {
     private List<String> found = Collections.emptyList();
     private String previewed;
     private final Map<List<String>, Mute> mutes;
-    // A row of the page Changes stays after the player used it there, also when its entry is gone, until the next change.
-    private String usedChange;
 
     SoundPages(VolumeMixer mod, Menu menu, Map<List<String>, Mute> mutes) {
         this.mod = mod;
@@ -60,8 +58,7 @@ final class SoundPages implements Pages {
     public List<Place> places() {
         List<Place> places = new ArrayList<Place>();
         for (String place : new String[]{MAIN, RECENT, ALL}) places.add(Place.of(word(place), place));
-        places.add(Place.changes().gap());
-        places.add(Place.of(word(KEYS), KEYS));
+        places.add(Place.of(word(KEYS), KEYS).gap());
         return places;
     }
 
@@ -97,7 +94,7 @@ final class SoundPages implements Pages {
         return Page.of(field, Row.list(rows.size(), index -> {
             Catalog.Row at = rows.get(index);
             Text name = SoundSets.isSet(at.key) ? word("page." + withoutMark(at.key)) : Text.data(at.name);
-            Row row = row(at.key, name, false).depth(at.depth);
+            Row row = row(at.key, name).depth(at.depth);
             return at.folds ? row.opens(at.open, () -> fold(at.key)) : row;
         }));
     }
@@ -113,7 +110,7 @@ final class SoundPages implements Pages {
     private Page results(Row field, List<String> sounds) {
         if (sounds.isEmpty()) return Page.of(field, Row.note(word("no_sound")));
         Page page = Page.of(field.enter(() -> menu.start(sounds.size() > 1 ? RESULTS : sounds.get(0))));
-        if (sounds.size() > 1) page.add(level(word("results", sounds.size()), sounds, null).id(RESULTS));
+        if (sounds.size() > 1) page.add(level(word("results", sounds.size()), sounds).id(RESULTS));
         return page.add(list(sounds).section());
     }
 
@@ -132,10 +129,10 @@ final class SoundPages implements Pages {
         return Text.data(SoundSets.isSet(key) ? key : catalog.name(key));
     }
 
-    private Row row(String key) { return row(key, name(key), false); }
+    private Row row(String key) { return row(key, name(key)); }
 
-    private Row row(String key, Text name, boolean amongChanges) {
-        Row row = level(name, Collections.singletonList(key), amongChanges ? key : null).id(key);
+    private Row row(String key, Text name) {
+        Row row = level(name, Collections.singletonList(key)).id(key);
         if (SoundSets.isSet(key) || key.equals(SoundId.ALL)) return row;
         row.detail(key);
         if (SoundId.isGroup(key) || !catalog.has(key)) return row;
@@ -148,12 +145,12 @@ final class SoundPages implements Pages {
         mod.platform().preview(sound);
     }
 
-    private Row level(Text name, List<String> keys, String usedChange) {
+    private Row level(Text name, List<String> keys) {
         Mix.State state = keys.size() == 1 ? mix().state(keys.get(0)) : mix().state(keys);
-        Value<Integer> volume = value(() -> state.level.volume, next -> mix().volume(keys, next), usedChange);
-        Value<Boolean> muted = value(() -> state.level.muted, next -> muted(keys, next), usedChange);
+        Value<Integer> volume = value(() -> state.level.volume, next -> mix().volume(keys, next));
+        Value<Boolean> muted = value(() -> state.level.muted, next -> muted(keys, next));
         return Row.slider(name, volume, 0, 100).shown(Text::percent).mixed(state.mixed).mute(muted)
-                .changed(state.changed, () -> set(mix().reset(keys), null));
+                .changed(state.changed, () -> set(mix().reset(keys)));
     }
 
     // Without a change in between, the click after a mute gives back all that was before it: the sounds that played although the row
@@ -178,25 +175,15 @@ final class SoundPages implements Pages {
 
     private Mix mix() { return new Mix(catalog, mod.config().levels); }
 
-    private <T> Value<T> value(Supplier<T> get, Function<T, Levels> change, String usedChange) {
+    private <T> Value<T> value(Supplier<T> get, Function<T, Levels> change) {
         return new Value<T>() {
             @Override public T get() { return get.get(); }
 
-            @Override public void set(T next) { SoundPages.this.set(change.apply(next), usedChange); }
+            @Override public void set(T next) { SoundPages.this.set(change.apply(next)); }
         };
     }
 
-    private void set(Levels levels, String usedChange) {
-        this.usedChange = usedChange;
+    private void set(Levels levels) {
         mod.store().edit(config -> config.withLevels(levels));
-    }
-
-    @Override
-    public List<Row> changes(List<Row> all) {
-        List<String> keys = mix().changes();
-        if (usedChange != null && !keys.contains(usedChange)) keys.add(usedChange);
-        List<Row> rows = new ArrayList<Row>();
-        for (String key : keys) rows.add(row(key, name(key), true));
-        return rows;
     }
 }

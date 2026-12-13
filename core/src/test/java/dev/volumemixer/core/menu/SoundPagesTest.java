@@ -154,25 +154,6 @@ class SoundPagesTest {
     }
 
     @Test
-    void theChangesAreListedAndResetAllIsOneStep() {
-        show("main");
-        typeVolume("*", 50);
-        typeVolume("#footsteps", 20);
-        menu.click("place/3");
-        assertTrue(has("*#track") && has("#footsteps#track"));
-        menu.click("#footsteps#word");
-        assertEquals(50, volume(STONE));
-        menu.click("undo");
-        assertEquals(20, volume(STONE));
-        menu.click("place/3").click("reset_all/0");
-        assertEquals(100, volume(STONE));
-        assertTrue(mod.config().levels.keys().isEmpty());
-        menu.click("undo");
-        assertEquals(20, volume(STONE));
-        assertEquals(50, volume(CAVE));
-    }
-
-    @Test
     void aRowShowsItsLevelAlsoWhenAllItsSoundsHaveAnother() {
         show("main");
         for (String sound : Arrays.asList(STONE, WOOL)) mod.apply(mod.config().withLevels(TestLevels.with(mod.config().levels,
@@ -209,29 +190,6 @@ class SoundPagesTest {
         assertEquals(before, mod.config().levels);
         assertFalse(level(WOOL).muted);
         assertTrue(level(STONE).muted);
-    }
-
-    @Test
-    void aRowOfChangesStaysWhileItIsUsedThere() {
-        show("main");
-        typeVolume("#footsteps", 50);
-        typeVolume("#footsteps", 60);
-        typeVolume("#footsteps", 100);
-        assertTrue(mod.config().levels.keys().isEmpty());
-        menu.click("place/3");
-        assertFalse(has("#footsteps#track"), "nothing is changed any more");
-        show("main");
-        typeVolume("#footsteps", 50);
-        menu.click("place/3");
-        typeVolume("#footsteps", 100);
-        assertTrue(has("#footsteps#track"));
-        assertEquals("Changes, page, open", menu.menu().parts().get("place/3"), "the row is back at 100, so it does not count");
-        show("main");
-        assertEquals("Changes, page", menu.menu().parts().get("place/3"));
-        typeVolume("#hits", 50);
-        assertEquals("Changes 1, page", menu.menu().parts().get("place/3"));
-        menu.click("place/3");
-        assertFalse(has("#footsteps#track"));
     }
 
     @Test
@@ -278,10 +236,6 @@ class SoundPagesTest {
         show("all");
         menu.click("#page.mobs").click("entity.zombie.*");
         check("open", width, problems);
-        show("main");
-        typeVolume("*", 50);
-        menu.click("#footsteps#mute").click("place/3");
-        check("changes", width, problems);
         show("all");
         menu.click("filter/0").type("block");
         check("results", width, problems);

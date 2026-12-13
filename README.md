@@ -57,7 +57,6 @@ All mods with this menu share the key and the first page, which turns each of th
 - **Main:** All sounds, then what you hear most: footsteps, hits, explosions, note blocks, doors and so on.
 - **Recent:** The last 100 different sounds, also the muted ones. Open the menu again to update it.
 - **All:** Every sound, under Blocks, Mobs, Items, Music, Ambience and Other. Each of them and each group in them has its own level. Click one to open it. The sounds of other mods are under Other.
-- **Changes:** Everything that you changed, with `Reset` for each row and `Reset all`.
 - **Keys:** A key that turns the mod on and off. None is set at first. Backspace takes a key away.
 
 The filter on All searches every sound. The words can be parts of the name, the id or the subtitle, in any order. The first row of the results sets them all.

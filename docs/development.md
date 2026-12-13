@@ -100,7 +100,7 @@ Suites in `tools/harness/suites/`:
 |-------|----------------|
 | `boot` | The smallest run: title screen, settings menu, quit. Needs no world. |
 | `sounds` | The volume that OpenAL gets for a sound: at its start, while it plays, for a group, muted, and with the mod off; also with changes made in the menu, and Undo. |
-| `menu` | The settings menu as a player uses it: the shared key, every page at five sizes, the tree on All, Recent, Changes, Undo, the keyboard alone, and other keys. |
+| `menu` | The settings menu as a player uses it: the shared key, every page at five sizes, the tree on All, Recent, Undo, the keyboard alone, and other keys. |
 | `gains` | The gain of a source at 50%, at 0% and back at 100%, for a sound loaded whole, a short one and a stream, from the start and while it plays. |
 | `mod-list` | Forge and NeoForge from 1.16.5 on: the mod list, the entry of the mod and its Config button. The dev run shows no icon there, because the resources of `core/` are in another mod file. |
 | `legacy-extra` | 1.8.9 and 1.12.2 only: the mod list of Forge and its Config button, and the settings menu under the real mouse. |
