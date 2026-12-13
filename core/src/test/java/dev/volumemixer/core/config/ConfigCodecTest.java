@@ -97,6 +97,18 @@ class ConfigCodecTest {
     }
 
     @Test
+    void aForcedMuteNeedsNoVolume() {
+        Config config = decode("{ \"levels\": { \"#footsteps\": { \"muted\": true, \"forced\": true }, \"step.cloth\": { \"volume\": 40 },"
+                + " \"step.sand\": { \"volume\": 30, \"muted\": false, \"forced\": true } } }");
+        assertEquals(new Level(40, true), config.levels.of("step.cloth"));
+        assertEquals(new Level(30, false), config.levels.of("step.sand"));
+        assertEquals(new Level(100, true), config.levels.of("step.wood"));
+        assertSaved(config, "\"#footsteps\": { \"muted\": true, \"forced\": true }", "\"step.cloth\": { \"volume\": 40, \"muted\": false }");
+        assertEquals(config, decode(ConfigCodec.encode(config)));
+        assertProblems("{ \"levels\": { \"a\": { \"forced\": 1 } } }", "levels.a.forced: expected true or false");
+    }
+
+    @Test
     void theDefaultsWriteEveryKeyInOrder() {
         assertEquals("{\n"
                 + "  \"enabled\": true,\n"

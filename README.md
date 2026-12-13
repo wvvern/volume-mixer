@@ -77,8 +77,8 @@ Settings are stored in `config/volumemixer/config.json`. Changes on disk are che
 }
 ```
 
-- `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a page of the menu, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own level of a sound counts first, then its family, its groups, its page, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
-- `volume`: a whole number from 0 to 100. `muted`: true or false. A missing field takes its default, 100 and false.
+- `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a page of the menu, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own volume of a sound counts first, then its family, its groups, its page, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
+- `volume`: a whole number from 0 to 100. `muted`: true or false. A missing field takes its default, 100 and false. With `"forced": true`, a mute also counts for the sounds of the group or family that have an own level, and `"muted": false` lets a sound play although its family is muted; the volume can then be missing.
 - `keys`: a key name such as `F10`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`.
 
 ## Known limitations

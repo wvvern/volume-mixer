@@ -15,7 +15,7 @@ public final class ConfigCodec {
     static final String FORMAT_KEY = "format";
     private static final List<String> ROOT_KEYS = Arrays.asList(FORMAT_KEY, "enabled", "levels", "keys");
     private static final List<String> KEY_KEYS = Arrays.asList("settings", "toggle");
-    private static final List<String> LEVEL_KEYS = Arrays.asList("volume", "muted");
+    private static final List<String> LEVEL_KEYS = Arrays.asList("volume", "muted", "forced");
     private static final String KEY_HINT = "expected a sound such as \"entity.zombie.hurt\" or a group such as \"entity.zombie.*\","
             + " \"create:*\" or \"*\", without \"minecraft:\"";
 
@@ -57,7 +57,7 @@ public final class ConfigCodec {
     }
 
     private static Levels levels(Fields json) {
-        Map<String, Level> levels = new LinkedHashMap<String, Level>();
+        Map<String, Entry> levels = new LinkedHashMap<String, Entry>();
         for (Object name : json.values.keySet()) {
             String key = (String) name;
             if (!SoundId.isKey(key)) {
@@ -67,7 +67,8 @@ public final class ConfigCodec {
             Fields level = json.object(key);
             if (json.kept.containsKey(key)) continue;
             level.keepUnknown(LEVEL_KEYS);
-            levels.put(key, new Level(volume(level), level.bool("muted", Level.FULL.muted)));
+            boolean muted = level.bool("muted", Level.FULL.muted), forced = level.bool("forced", false);
+            levels.put(key, Entry.of(forced && !level.values.containsKey("volume") ? null : volume(level), muted, forced));
             if (!level.kept.isEmpty()) json.kept.put(key, level.kept);
         }
         return new Levels(levels, json.kept);
@@ -75,11 +76,13 @@ public final class ConfigCodec {
 
     private static Map<String, Object> levels(Levels levels) {
         Map<String, Object> json = new LinkedHashMap<String, Object>();
-        for (String key : levels.keys()) {
-            Level level = levels.of(key);
+        for (Map.Entry<String, Entry> own : levels.entries().entrySet()) {
+            String key = own.getKey();
+            Entry level = own.getValue();
             Map<Object, Object> entry = new LinkedHashMap<Object, Object>();
-            entry.put("volume", level.volume);
+            if (level.volume != null) entry.put("volume", level.volume);
             entry.put("muted", level.muted);
+            if (level.forced) entry.put("forced", true);
             if (levels.kept.containsKey(key)) entry.putAll((Map<?, ?>) levels.kept.get(key));
             json.put(key, entry);
         }
