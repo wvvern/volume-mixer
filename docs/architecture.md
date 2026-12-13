@@ -37,9 +37,11 @@ The harness calls the mod, and the mod never names the harness. A release jar ha
 
 ## Levels
 
-A `Level` is a volume from 0 to 100 and a mute switch. `Levels` maps keys to levels. A key is the short id of a sound (without `minecraft:`) or a group: `entity.zombie.*`, `create:*`, or `*`.
+A `Level` is a volume from 0 to 100 and a mute switch. `Levels` maps keys to levels. A key is the short id of a sound (without `minecraft:`) a group: `entity.zombie.*`, `create:*`, or `*`, or a set: a family such as `#footsteps`, or a page of the menu such as `#page.blocks`.
 
 - The nearest entry counts alone; levels are not multiplied. `SoundId.wider` gives the next larger group: `entity.zombie.hurt`, `entity.zombie.hurt.*`, `entity.zombie.*`, `entity.*`, `*`, and for a mod its `name:*` before `*`.
+- `SoundSets` reads the sets from `sound-sets.json`, as patterns for the names since 1.9 and for those of 1.8.9. Both always count, because they match no name of the other time, and a server pack can have old names. A sound that a later version adds is in its sets without a change of the settings. `SoundSets.around` gives the keys of a sound in the order in which they count: the sound, its family, its groups, its page, `*`.
+- The key of a set did not raise the format number: the first release takes it for a sound that its game does not have, so it plays the family at the level of its groups and keeps the entry.
 - `Levels.with` drops an entry that gives a changed key the level that the key has without it. It leaves the other entries alone, so an entry can stay that changes nothing at the moment.
 - A muted sound has the gain 0. The mod never cancels a sound, because the game skips a silent one itself, and a sound that plays can come back.
 - Nothing goes above 100. The game limits the gain of a source to 1 on every version, so more would do nothing for most sounds.

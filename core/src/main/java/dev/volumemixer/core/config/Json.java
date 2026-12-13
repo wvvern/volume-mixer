@@ -1,6 +1,11 @@
 package dev.volumemixer.core.config;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -9,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-final class Json {
+public final class Json {
     private static final String HEX_DIGITS = "0123456789ABCDEF";
     private static final String BYTE_ORDER_MARK = "\uFEFF";
     private static final int MAX_DEPTH = 64;
@@ -20,6 +25,19 @@ final class Json {
 
     private Json(String text) {
         this.text = text;
+    }
+
+    // An object in a file beside the class, in the jar.
+    public static Map<?, ?> resource(Class<?> owner, String name) {
+        try (InputStream in = owner.getResourceAsStream(name)) {
+            if (in == null) throw new IllegalStateException(name + " is missing in the jar");
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] part = new byte[1 << 13];
+            for (int length = in.read(part); length >= 0; length = in.read(part)) bytes.write(part, 0, length);
+            return (Map<?, ?>) parse(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     static Object parse(String text) {

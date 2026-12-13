@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 
-// The own levels of sounds and groups. The entry nearest to a sound counts alone: levels are not multiplied.
+// The own levels of sounds, groups and sets. The entry nearest to a sound counts alone: levels are not multiplied.
 public final class Levels {
     public static final Levels NONE = new Levels(Collections.emptyMap());
 
@@ -33,6 +33,10 @@ public final class Levels {
 
     // The key whose entry gives the level, or null when no entry does.
     public String source(String key) {
+        if (!SoundId.isGroup(key) && !SoundSets.isSet(key)) {
+            for (String around : SoundSets.around(key)) if (own.containsKey(around)) return around;
+            return null;
+        }
         String at = key;
         while (at != null && !own.containsKey(at)) at = SoundId.wider(at);
         return at;

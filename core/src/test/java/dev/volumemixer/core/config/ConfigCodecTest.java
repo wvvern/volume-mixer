@@ -80,6 +80,22 @@ class ConfigCodecTest {
         assertEquals(EXAMPLE, ConfigCodec.encode(example()));
     }
 
+    // The first release reads the keys of sets as sounds that its game does not have: it keeps them and still knows format 1.
+    @Test
+    void aSetIsAKeyAsAnyOther() {
+        String json = "{\n  \"enabled\": true,\n  \"levels\": {\n"
+                + "    \"#footsteps\": { \"volume\": 100, \"muted\": true },\n"
+                + "    \"#page.items\": { \"volume\": 50, \"muted\": false },\n"
+                + "    \"#set.of.a.later.version\": { \"volume\": 100, \"muted\": true },\n"
+                + "    \"step.cloth\": { \"volume\": 100, \"muted\": false }\n"
+                + "  },\n  \"keys\": { \"settings\": \"F10\", \"toggle\": \"NONE\" }\n}\n";
+        Config config = decode(json);
+        assertEquals(json, ConfigCodec.encode(config));
+        assertEquals(1, config.format());
+        assertEquals(0f, config.levels.of("step.sand").gain());
+        assertEquals(1f, config.levels.of("step.cloth").gain());
+    }
+
     @Test
     void theDefaultsWriteEveryKeyInOrder() {
         assertEquals("{\n"

@@ -1,0 +1,110 @@
+// Regular expressions, searched in a short id. "new" is for the names since 1.9, "old" for those of 1.8.9. Both always count.
+// The names of the sets are in the settings files and never change.
+{
+  "pagesInTheMenu": ["blocks", "mobs", "items", "music", "ambience", "other"],
+  // The first that matches wins. A sound that none matches, and each sound of a mod, is in "other".
+  "pages": {
+    "music": {
+      "new": ["^music(_disc)?\\.", "^record\\."],
+      "old": ["^records\\."]
+    },
+    "ambience": {
+      "new": ["^(ambient|weather)\\.", "^entity\\.lightning(_bolt)?\\."],
+      "old": []
+    },
+    "blocks": {
+      "new": ["^block\\.", "^entity\\.tnt\\.", "^entity\\.generic\\.explode$"],
+      "old": [
+        "^(dig|step|tile|note|portal|liquid)\\.",
+        "^fire\\.fire$",
+        "^game\\.tnt\\.",
+        "^random\\.(anvil_|chest|door_|click|wood_click|explode|fizz)"
+      ]
+    },
+    "items": {
+      "new": [
+        "^item\\.",
+        "^entity\\.generic\\.(eat|drink)$",
+        "^entity\\.(arrow|armor_?stand|boat|cushion|egg|ender_?eye|ender_?pearl|experience_(bottle|orb)|firework(_rocket)?|(fishing_)?bobber|item|(glow_)?item_?frame|leash_?knot|lingering_?potion|minecart|painting|snowball|splash_potion|wind_charge)\\."
+      ],
+      "old": [
+        "^(fireworks|minecart)\\.",
+        "^fire\\.ignite$",
+        "^game\\.potion\\.",
+        "^random\\.(bow|bowhit|successful_hit|break|drink|eat|orb|pop|splash)$"
+      ]
+    },
+    "mobs": {
+      "new": ["^entity\\."],
+      "old": ["^(mob|game|creeper)\\.", "^random\\.(burp|levelup)$"]
+    }
+  },
+  // In the order of the menu. A sound is in one family at most. In a family, a sound of a mod counts by its id without the name of the mod.
+  "families": {
+    "footsteps": {
+      "new": ["^block\\..*\\.(step|fall)$"],
+      "old": ["^step\\."]
+    },
+    "building": {
+      "new": ["^block\\..*\\.(break|break_leave|place|place_in_water|hit|shatter)$", "^item\\.(crop|nether_wart)\\.plant$"],
+      "old": ["^dig\\."]
+    },
+    "hits": {
+      "new": [
+        "^entity\\.player\\.(attack\\.\\w+|hurt\\w*|death)$",
+        "^entity\\.arrow\\.hit(_player)?$",
+        "^item\\.(crossbow|mace|spear|spear_wood|trident)\\.(attack|hit|hit_ground|smash_\\w+)$",
+        "^item\\.shield\\.block$",
+        "^enchant\\.thorns\\.hit$"
+      ],
+      "old": ["^game\\.player\\.(hurt|die)$", "^random\\.(bowhit|successful_hit)$"]
+    },
+    "explosions": {
+      "new": ["^entity\\.\\w+\\.explode$", "^block\\.end_gateway\\.spawn$"],
+      "old": ["^random\\.explode$"]
+    },
+    "pickups": {
+      "new": ["^entity\\.(item|experience_orb)\\.pickup$", "^entity\\.player\\.levelup$"],
+      "old": ["^random\\.(pop|orb|levelup)$"]
+    },
+    "notes": {
+      "new": ["^block\\.note(_block)?\\."],
+      "old": ["^note\\."]
+    },
+    "doors": {
+      "new": ["^block\\.(\\w*door|\\w*fence_gate|(copper_|ender_?)?chest|copper_chest_\\w+|barrel|shulker_box)\\.(open|close|locked)$"],
+      "old": ["^random\\.(door_open|door_close|chestopen|chestclosed)$"]
+    },
+    "redstone": {
+      "new": [
+        "^block\\.(piston|lever|comparator|dispenser|tripwire|crafter|redstone_torch|\\w*button|\\w*pressure_?plate)\\.(?!break|place|step|hit|fall)",
+        "^block\\.copper_bulb\\.turn_"
+      ],
+      "old": ["^tile\\.piston\\.", "^random\\.(click|wood_click)$"]
+    },
+    "anvils": {
+      "new": ["^block\\.anvil\\.(use|land|destroy)$"],
+      "old": ["^random\\.anvil_"]
+    },
+    "portals": {
+      "new": ["^block\\.(portal|end_portal|end_portal_frame)\\."],
+      "old": ["^portal\\."]
+    },
+    "villagers": {
+      "new": ["^entity\\.(villager|wandering_trader)\\."],
+      "old": ["^mob\\.villager\\."]
+    },
+    "bosses": {
+      "new": ["^entity\\.(ender_?dragon|wither)\\."],
+      "old": ["^mob\\.(enderdragon|wither)\\."]
+    },
+    "rain": {
+      "new": ["^weather\\.(rain|thunder)(\\.|$)", "^entity\\.lightning(_bolt)?\\."],
+      "old": ["^ambient\\.weather\\."]
+    },
+    "music": {
+      "new": ["^music\\."],
+      "old": []
+    }
+  }
+}

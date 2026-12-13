@@ -47,6 +47,18 @@ class LevelsTest {
     }
 
     @Test
+    void aFamilyCountsBeforeTheGroupsAndAPageAfterThem() {
+        Levels levels = mute(set(set(set(Levels.NONE, "*", 90), "#page.blocks", 70), "block.wool.*", 30), "#footsteps", true);
+        assertEquals("#footsteps", levels.source("block.wool.step"));
+        assertEquals("#footsteps", levels.source("block.of_a_later_version.step"));
+        assertEquals("#footsteps", levels.source("create:block.saw.step"));
+        assertEquals("block.wool.*", levels.source("block.wool.break"));
+        assertEquals("#page.blocks", levels.source("block.sand.break"));
+        assertEquals("*", levels.source("entity.zombie.step"));
+        assertEquals(55, set(levels, "block.wool.step", 55).of("block.wool.step").volume);
+    }
+
+    @Test
     void aGroupHasTheSoundOfItsOwnNameInIt() {
         Levels levels = set(Levels.NONE, "weather.rain.*", 10);
         assertEquals(10, levels.of("weather.rain").volume);
