@@ -35,6 +35,7 @@
   "volumemixer.ui.say.chosen_tab": "%s, tab, open",
   "volumemixer.ui.say.closed": "%s, closed",
   "volumemixer.ui.say.color": "%s, color, %s",
+  "volumemixer.ui.say.empty_field": "%s, text",
   "volumemixer.ui.say.field": "%s, text, %s",
   "volumemixer.ui.say.key": "%s, key, %s",
   "volumemixer.ui.say.link": "%s, %s, button",
