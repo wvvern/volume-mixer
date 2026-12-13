@@ -256,9 +256,12 @@ public final class Painter implements Canvas {
         parts.add(part);
     }
 
-    private int pixelX(float x) { return Math.round((originX + x) * scale); }
+    private int pixelX(float x) { return pixel((originX + x) * scale); }
 
-    private int pixelY(float y) { return Math.round((originY + y) * scale); }
+    private int pixelY(float y) { return pixel((originY + y) * scale); }
+
+    /** The middle between two pixels goes to the next one, also when adding up thin lines ended a little before it. Else parts have gaps. */
+    private static int pixel(float at) { return Math.round(at + 0.01f); }
 
     private void use(String next) {
         if (next.equals(texture)) return;

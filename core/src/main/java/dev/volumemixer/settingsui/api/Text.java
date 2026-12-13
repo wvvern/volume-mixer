@@ -34,6 +34,9 @@ public final class Text {
 
     public static Text degrees(double number) { return of("volumemixer.ui.degrees", plain(number)); }
 
+    /** With a plus sign above 0. */
+    public static Text signedDegrees(double number) { return of("volumemixer.ui.degrees", (number > 0 ? "+" : "") + plain(number)); }
+
     /** A number, with a plus sign above 0. */
     public static Text signed(double number) { return data((number > 0 ? "+" : "") + plain(number)); }
 

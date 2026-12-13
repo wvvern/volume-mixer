@@ -93,7 +93,10 @@ public interface Row {
     /** Shares its line with another half where there is room. */
     Row half();
 
-    /** Tells the menu itself that the player changed it, for rows without a value. reset brings the old state back. */
+    /**
+     * Tells the menu itself that the player changed it, for rows without a value. reset brings the old state back. Names in columns then show all
+     * of them on the page Changes: for a long list, make them unlisted and add a link with the value to Pages.changes.
+     */
     Row changed(boolean changed, Runnable reset);
 
     /** Is not listed on the page Changes, because the mod lists it there in another form. */

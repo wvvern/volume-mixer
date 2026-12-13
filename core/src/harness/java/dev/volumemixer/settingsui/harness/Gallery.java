@@ -31,6 +31,8 @@ public final class Gallery implements InstalledMod {
     private static final List<String> STYLES = Arrays.asList("Vanilla", "Tint", "Flat", "One color", "Hide");
     private static final List<String> FONTS = Arrays.asList("Inter", "Noto Serif", "A font with a very long name Semibold Condensed", "Iosevka",
         "Rubik");
+    /** Names that are longer than any place for them. */
+    static final List<String> LONG = Arrays.asList(FONTS.get(2), "a-profile-with-a-long-name");
     private static final int SOUNDS = 1900, WHITE = 0xFFFFFFFF;
     private static final List<String> FAMILIES = Arrays.asList("Footsteps", "Breaking, placing", "Hits", "Explosions", "Pickups, experience",
         "Note blocks", "Doors, chests", "Pistons, buttons", "Anvils", "Portals", "Villagers", "Dragon, Wither", "Rain, thunder", "Music");
@@ -314,7 +316,8 @@ public final class Gallery implements InstalledMod {
             for (int i = 0; i < SOUNDS; i++) if (("sound " + i).contains(filter.get())) found.add(i);
             return Gallery.page(Row.filter(word("Filter"), filter).id("filter"), Row.list(found.size(), index -> {
                 int sound = found.get(index);
-                Row row = level("Sound " + sound, 100).detail("entity.example.sound_" + sound);
+                String name = "Sound " + sound + (sound % 7 == 3 ? ": on a line of its own" : "");
+                Row row = level(name, 100).detail("entity.example.sound_" + sound);
                 if (sound % 5 == 0) return row.opens(sound == 0, () -> menu.say(Text.of("Opens")));
                 return row.depth(1).action(word(plays ? "Stop" : "Play"), plays, () -> plays = !plays);
             }).section());

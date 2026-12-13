@@ -63,11 +63,19 @@ public final class History<S> implements Store<S> {
         if (next.equals(before)) return;
         settings.show(next);
         last = settings.now();
+        unsaved = true;
+        if (!last.equals(next)) {
+            // The mod did not take it, because of a change from outside. A step back would write over that.
+            past.clear();
+            undone.clear();
+            hasStep = false;
+            if (!inGesture) end();
+            return;
+        }
         if (!hasStep) past.push(new Step<>(before, path));
         if (past.size() > STEPS) past.removeLast();
         undone.clear();
         hasStep = true;
-        unsaved = true;
         if (!inGesture) end();
     }
 

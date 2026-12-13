@@ -148,9 +148,7 @@ final class Keyboard {
     private void focus(int index) {
         RowData row = state.order.get(index).row();
         state.focus = state.reveal = row.id;
-        state.sub = 0;
-        if (row.kind != Kind.CELLS) return;
-        for (int i = 0; i < row.count; i++) if (((CellData) row.cells.apply(i)).chosen) state.sub = i;
+        state.sub = Math.max(0, row.chosenCell());
     }
 
     private void move(int by) {

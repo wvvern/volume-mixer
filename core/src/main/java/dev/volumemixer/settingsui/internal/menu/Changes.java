@@ -56,8 +56,7 @@ final class Changes {
             if (place.path.isEmpty() || place.isChanges() || !seen.add(place.path)) continue;
             PageData page = (PageData) pages.page(place.path);
             if (page == null) continue;
-            Text name = page.tabs.isEmpty() || page.tabs.get(0).name.equals(place.name) ? place.name : in(place.name, page.tabs.get(0).name);
-            add(found, name, place.path, page);
+            add(found, place.name, place.path, page);
             for (PageData.Tab tab : page.tabs) {
                 PageData other = seen.add(tab.path) ? (PageData) pages.page(tab.path) : null;
                 if (other != null) add(found, in(place.name, tab.name), tab.path, other);

@@ -67,7 +67,7 @@ public final class RowData implements Row {
     public int count;
     public IntFunction<Cell> cells;
     public IntFunction<Row> list;
-    // A row of a list: all of them have the same height.
+    // A row of a list: as it was when the list was measured.
     public Boolean stacked;
     public int columns = 1;
     public float columnWidth;
@@ -292,6 +292,12 @@ public final class RowData implements Row {
     public Row shown(DoubleFunction<Text> words) {
         shown = words;
         return this;
+    }
+
+    /** The chosen one of names in columns, or -1. */
+    public int chosenCell() {
+        for (int i = 0; kind == Kind.CELLS && i < count; i++) if (((CellData) cells.apply(i)).chosen) return i;
+        return -1;
     }
 
     @Override

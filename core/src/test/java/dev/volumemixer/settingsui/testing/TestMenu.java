@@ -188,5 +188,5 @@ public final class TestMenu implements Game {
 
     @Override public void say(String text) { said.add(text); }
 
-    @Override public void typing(boolean wanted) { typing = wanted; }
+    @Override public void typing(float[] place) { typing = place != null; }
 }

@@ -6,7 +6,10 @@ public interface Settings<S> {
     /** The settings as they are. After a change that did not come through the store, such as an edit of the file, Undo starts again. */
     S now();
 
-    /** Takes new settings. This comes with every move of a slider. */
+    /**
+     * Takes new settings, so that now gives them. This comes with every move of a slider. When now gives others, because the file was edited in
+     * the meantime, Undo starts again.
+     */
     void show(S next);
 
     /** The player finished a change: the time to save it. False: it could not be saved. The menu then says so until it can. */

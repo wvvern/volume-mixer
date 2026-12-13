@@ -60,6 +60,6 @@ public interface Game {
     /** Reads it to a player who has the narrator on. */
     void say(String text);
 
-    /** Whether letters are wanted now. Newer versions only send them then. */
-    void typing(boolean wanted);
+    /** The place that takes letters now, as left, top, right, bottom in GUI units, or null. Newer versions only send letters then. */
+    void typing(float[] place);
 }

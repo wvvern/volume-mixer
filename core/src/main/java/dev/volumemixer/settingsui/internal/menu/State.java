@@ -53,6 +53,12 @@ final class State {
         }
     }
 
+    /** For the rows of the long list on the page: whether the name has a line of its own. */
+    boolean[] stacked;
+    float stackedWidth;
+    /** A press or a key came, which can change the rows of a list. */
+    boolean hadInput;
+
     // Made by each build.
     final List<Label> labels = new ArrayList<>();
     final List<Hit> hits = new ArrayList<>();
@@ -118,6 +124,7 @@ final class State {
         edit = null;
         color = start = startWith = focus = reveal = revealTop = null;
         waiting = null;
+        stacked = null;
         sub = 0;
         sideAt = -1;
     }

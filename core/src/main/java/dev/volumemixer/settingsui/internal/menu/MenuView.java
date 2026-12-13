@@ -52,6 +52,7 @@ public final class MenuView implements Game.View, Menu {
     private float scroll, mostScroll;
     private boolean changed = true, isGone;
     int changeCount;
+    private int frames;
     private long blink;
     private String said = "";
 
@@ -115,6 +116,7 @@ public final class MenuView implements Game.View, Menu {
 
     @Override
     public void draw(Surface surface, float mouseX, float mouseY) {
+        frames++;
         float width = (float) surface.width() / surface.scale(), height = (float) surface.height() / surface.scale();
         long now = now(), phase = state.edit == null ? 0 : now / BLINK;
         boolean noticeEnds = state.notice != null && now >= state.noticeUntil;
@@ -149,12 +151,18 @@ public final class MenuView implements Game.View, Menu {
         host.painter.end();
         state.start = state.startWith = null;
         if (wasStarting) changed = true;
-        host.game.typing(state.edit != null || state.byKey && takesLetters(state.focused()));
+        host.game.typing(takesLetters());
         narrate(mouseX, mouseY);
     }
 
-    /** Where typing begins a text without Enter before it. */
-    private static boolean takesLetters(RowData row) { return row != null && (row.kind == Kind.COLOR || row.kind == Kind.SLIDER); }
+    /** The open field, or the row where typing opens one. */
+    private float[] takesLetters() {
+        RowData row = state.byKey ? state.focused() : null;
+        boolean starts = row != null && (row.kind == Kind.COLOR || row.kind == Kind.SLIDER);
+        Hit hit = state.edit != null ? state.hit(state.edit.id) : null;
+        if (hit != null) return new float[] {hit.x, hit.y, hit.x + hit.w, hit.y + hit.h};
+        return state.edit != null || starts ? new float[] {sizes.left, sizes.top, sizes.right, sizes.bottom} : null;
+    }
 
     /** Asks the mod for the places and the open page. */
     private void ask() {
@@ -227,12 +235,23 @@ public final class MenuView implements Game.View, Menu {
         }
         float over = end - room;
         mostScroll = over <= 0 ? 0 : stopFrom(over);
-        scroll = memory.scroll.getOrDefault(pathKey(), 0f);
+        boolean isNew = !memory.scroll.containsKey(pathKey());
+        scroll = isNew ? 0 : memory.scroll.get(pathKey());
+        int sub = state.sub;
         Spot shown = spot(spots, state.reveal), first = spot(spots, state.revealTop);
+        if (isNew && shown == null) {
+            // A page opens where the chosen name is.
+            for (Spot spot : spots) {
+                int chosen = spot.isOfList() ? -1 : spot.row().chosenCell();
+                if (chosen < 0 || shown != null) continue;
+                shown = spot;
+                sub = chosen;
+            }
+        }
         if (shown != null) {
             float top = shown.y - 4, bottom = shown.y + Math.min(shown.h, room - 12) + 6, before = scroll;
             if (!shown.isOfList() && shown.row().kind == Kind.CELLS) {
-                top = shown.y + state.sub / rows.columns(shown.row(), width) * (Sizes.CONTROL + 2) - 4;
+                top = shown.y + sub / rows.columns(shown.row(), width) * (Sizes.CONTROL + 2) - 4;
                 bottom = top + Sizes.CONTROL + 10;
             }
             scroll = scroll > top ? Math.max(0, top) : scroll < bottom - room ? bottom - room : scroll;
@@ -277,6 +296,7 @@ public final class MenuView implements Game.View, Menu {
     @Override
     public void press(float x, float y) {
         if (sizes == null) return;
+        state.hadInput = true;
         Hit hit = null;
         for (Hit each : state.hits) if (each.has(x, y)) hit = each;
         state.byKey = false;
@@ -326,6 +346,7 @@ public final class MenuView implements Game.View, Menu {
     public boolean key(String key, boolean ctrl, boolean shift) {
         if (sizes == null || state.down) return true;
         boolean used = new Keyboard(this).key(key, ctrl, shift);
+        state.hadInput = true;
         changed = true;
         return used;
     }
@@ -334,6 +355,7 @@ public final class MenuView implements Game.View, Menu {
     public void type(String text) {
         if (sizes == null || state.down) return;
         new Keyboard(this).type(text);
+        state.hadInput = true;
         changed = true;
     }
 
@@ -355,7 +377,9 @@ public final class MenuView implements Game.View, Menu {
     void undo(boolean redo) {
         takeEdit();
         run(() -> {
-            if (redo ? store.redo() : store.undo()) go(store.path());
+            if (!(redo ? store.redo() : store.undo())) return;
+            // A step from outside of the menu, such as a key of the mod, has no page.
+            if (isHome || !store.path().isEmpty()) go(store.path());
         });
     }
 
@@ -380,7 +404,7 @@ public final class MenuView implements Game.View, Menu {
         if (isGone) return;
         isGone = true;
         takeEdit();
-        host.game.typing(false);
+        host.game.typing(null);
         run(store::left);
     }
 
@@ -417,6 +441,17 @@ public final class MenuView implements Game.View, Menu {
     public String focus() { return state.byKey ? focusedHit() : null; }
 
     public List<String> path() { return memory.path; }
+
+    /** The places, and the tabs of the open page. */
+    public List<List<String>> paths() {
+        List<List<String>> paths = new ArrayList<>();
+        for (PlaceData place : places) if (place.action == null) paths.add(place.path);
+        for (PageData.Tab tab : page.tabs) paths.add(tab.path);
+        return paths;
+    }
+
+    /** How often it was drawn. */
+    public int frames() { return frames; }
 
     /** Opens a page, as a click on the way to it would. */
     public void open(List<String> path) { go(path); }

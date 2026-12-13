@@ -105,9 +105,12 @@ final class Rows {
             }
             if (!spots.isEmpty()) y += row.section ? sizes.section : row.close ? 2 : sizes.gap;
             if (row.kind == Kind.LIST) {
-                boolean stacked = sizes.tiny && row.count > 0 && ((RowData) row.list.apply(0)).mute != null;
-                float h = stacked ? CONTROL + 11 : CONTROL;
-                for (int i = 0; i < row.count; i++, y += h + sizes.gap) spots.add(new Spot(row, i, stacked, y, w, h));
+                boolean[] stacked = stacked(row, w);
+                for (int i = 0; i < row.count; i++) {
+                    float h = stacked[i] ? CONTROL + 11 : CONTROL;
+                    spots.add(new Spot(row, i, stacked[i], y, w, h));
+                    y += h + sizes.gap;
+                }
                 y -= sizes.gap;
                 continue;
             }
@@ -119,6 +122,20 @@ final class Rows {
             y += spot.h;
         }
         return spots;
+    }
+
+    /** Which rows of a long list need two lines. This asks for all of them, so it happens only after an input. */
+    private boolean[] stacked(RowData list, float w) {
+        boolean[] known = state.stacked;
+        if (known != null && known.length == list.count && state.stackedWidth == w && (!state.hadInput || state.down)) return known;
+        boolean[] stacked = new boolean[list.count];
+        for (int i = 0; i < stacked.length; i++) {
+            RowData row = (RowData) list.list.apply(i);
+            stacked[i] = row.mute != null && isStacked(row, w);
+        }
+        state.stackedWidth = w;
+        state.hadInput = false;
+        return state.stacked = stacked;
     }
 
     int columns(RowData row, float w) {
@@ -636,7 +653,9 @@ final class Rows {
         Role role = !clash.isEmpty() ? Role.ALERT : key != null && !waits ? Role.TEXT : Role.QUIET;
         ui.text(word, controlX + 3, y, wide - 6, CONTROL, role, 0.5f);
         if (clash.isEmpty()) return;
-        ui.text(Text.of("volumemixer.ui.also", String.join(", ", clash)).get(), controlX, y + CONTROL + 2, controlWidth, 9, Role.ALERT);
+        String also = Text.of("volumemixer.ui.also", String.join(", ", clash)).get();
+        boolean isLong = ui.width(also) > controlWidth;
+        ui.text(also, isLong ? x : controlX, y + CONTROL + 2, isLong ? w : controlWidth, 9, Role.ALERT);
     }
 
     private String keyWords(RowData row) {
