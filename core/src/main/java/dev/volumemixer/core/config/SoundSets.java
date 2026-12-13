@@ -9,7 +9,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
-// The sets of sounds that the menu shows as one thing: a family such as "#footsteps" and a page such as "#page.blocks".
+// The sets of sounds that the menu shows as one thing: a family such as "#footsteps" and a page such as "#page.blocks",
+// which is a row of the first level on the page "All".
 // Patterns define them, so the sounds of a later version or of a mod are in their sets at once.
 public final class SoundSets {
     private static final String MARK = "#", PAGE_MARK = "#page.";

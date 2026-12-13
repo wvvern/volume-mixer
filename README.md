@@ -56,12 +56,11 @@ All mods with this menu share the key and the first page, which turns each of th
 
 - **Main:** All sounds, then what you hear most: footsteps, hits, explosions, note blocks, doors and so on.
 - **Recent:** The last 100 different sounds, also the muted ones. Open the page again to update it.
-- **All:** Every sound, in groups. Click a group to open it.
-- **Blocks, Mobs, Items, Music, Ambience, Other:** The same for one kind. The sounds of other mods are on the page Other.
+- **All:** Every sound, under Blocks, Mobs, Items, Music, Ambience and Other. Each of them and each group in them has its own level. Click one to open it. The sounds of other mods are under Other.
 - **Changes:** Everything that you changed, with `Reset` for each row and `Reset all`.
 - **Keys:** A key that turns the mod on and off. None is set at first. Backspace takes a key away.
 
-The filter searches all sounds from every page that has it. The words can be parts of the name, the id or the subtitle, in any order. The first row of the results sets them all.
+The filter on All searches every sound. The words can be parts of the name, the id or the subtitle, in any order. The first row of the results sets them all.
 
 Each row has a slider and `Mute`. Click the number to type it. Click the name of a sound to play it. `Mixed` means that some sounds in the row play at another level. A slider for many sounds does not change the own levels in it. `Mute` silences them all, and they have their levels back when you take it off.
 
@@ -83,7 +82,7 @@ Settings are stored in `config/volumemixer/config.json`. Changes on disk are che
 }
 ```
 
-- `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a page of the menu, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own volume of a sound counts first, then its family, its groups, its page, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
+- `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a part of the page All, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own volume of a sound counts first, then its family, its groups, its part of the page All, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
 - `volume`: a whole number from 0 to 100. `muted`: true or false. A missing field takes its default, 100 and false. With `"forced": true`, a mute also counts for the sounds of the group or family that have an own level, and `"muted": false` lets a sound play although its family is muted; the volume can then be missing.
 - `keys`: `toggle` turns the mod on and off. A key name such as `F6`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`.
 

@@ -20,7 +20,7 @@ Press `F9` in a game to open the settings menu, or open it from Mod Menu or the 
 
 - **Main:** All sounds, footsteps, hits, explosions, note blocks, doors and more, each with one slider.
 - **Recent:** The last 100 different sounds.
-- **All, Blocks, Mobs, Items, Music, Ambience, Other:** Every sound, in groups.
+- **All:** Every sound, in groups: blocks, mobs, items, music, ambience and other.
 - **Changes:** Everything that you changed, with `Reset all`.
 - **Keys:** A key that turns the mod on and off.
 
