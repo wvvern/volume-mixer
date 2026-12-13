@@ -149,9 +149,12 @@ public final class MenuView implements Game.View, Menu {
         host.painter.end();
         state.start = state.startWith = null;
         if (wasStarting) changed = true;
-        host.game.typing(state.edit != null || state.byKey && state.focused() != null && state.focused().kind == Kind.COLOR);
+        host.game.typing(state.edit != null || state.byKey && takesLetters(state.focused()));
         narrate(mouseX, mouseY);
     }
+
+    /** Where typing begins a text without Enter before it. */
+    private static boolean takesLetters(RowData row) { return row != null && (row.kind == Kind.COLOR || row.kind == Kind.SLIDER); }
 
     /** Asks the mod for the places and the open page. */
     private void ask() {

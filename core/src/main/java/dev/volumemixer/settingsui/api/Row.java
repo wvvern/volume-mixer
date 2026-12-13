@@ -65,7 +65,8 @@ public interface Row {
 
     /**
      * Very many rows, such as all sounds. The menu asks only for the rows in view, so their number and what a filter leaves come from the mod.
-     * Each row has one control: a slider, a toggle or a link. The page Changes does not look at them, see Pages.changes.
+     * Each is a slider, a toggle or a link, with all that such a row can have: mute, action, opens, depth, detail. Not for half rows, and not
+     * for rows that contain others. The page Changes does not look at them, see Pages.changes.
      */
     static Row list(int count, IntFunction<Row> rows) { return RowData.list(count, rows); }
 

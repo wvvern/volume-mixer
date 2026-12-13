@@ -60,8 +60,8 @@ final class Keyboard {
             return;
         }
         RowData row = state.byKey ? state.focused() : null;
-        if (row == null || row.kind != Kind.COLOR || !text.matches("[#0-9a-fA-F]")) return;
-        state.start = row.id + Rows.HEX;
+        if (row == null || !text.matches(row.kind == Kind.COLOR ? "[#0-9a-fA-F]" : row.kind == Kind.SLIDER ? "[-0-9]" : "x{9}")) return;
+        state.start = row.id + (row.kind == Kind.COLOR ? Rows.HEX : Rows.NUMBER);
         state.startWith = text;
     }
 

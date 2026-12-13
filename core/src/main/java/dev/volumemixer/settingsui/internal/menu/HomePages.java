@@ -26,8 +26,10 @@ import java.util.Objects;
 final class HomePages implements Pages, Settings<HomePages.Home> {
     private static final int OPAQUE = 0xFF000000, RGB = 0xFFFFFF;
     private static final List<Preset> PRESETS = Arrays.asList(
-        new Preset("volumemixer.ui.theme.default", Look.DEFAULT.ground, Look.DEFAULT.accent), new Preset("volumemixer.ui.theme.black", 0x000000, 0x4D8EFF),
-        new Preset("volumemixer.ui.theme.gray", 0x1C1C1C, 0xC8C8C8), new Preset("volumemixer.ui.theme.brown", 0x1C1713, 0xE0A050),
+        new Preset("volumemixer.ui.theme.default", Look.DEFAULT.ground, Look.DEFAULT.accent),
+        new Preset("volumemixer.ui.theme.black", 0x000000, 0x4D8EFF),
+        new Preset("volumemixer.ui.theme.gray", 0x1C1C1C, 0xC8C8C8),
+        new Preset("volumemixer.ui.theme.brown", 0x1C1713, 0xE0A050),
         new Preset("volumemixer.ui.theme.light", 0xF2F4F7, 0x1F5FCC));
 
     private static final class Preset {
