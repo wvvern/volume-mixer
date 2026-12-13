@@ -36,15 +36,15 @@ modern: run execute at @p run playsound minecraft:entity.villager.ambient neutra
 modern: wait 20
 modern: expect heard entity.villager.ambient
 modern: expect silent entity.villager.ambient
-# The menu changes what plays at once. The family Music holds no discs, so "All sounds" is the row for them.
+# The menu changes what plays at once. Discs are in the group Music.
 level music_disc.* reset
 settings open
 wait 20
 expect open
-menu click *#mute
+menu click #page.music/1
 wait 10
 expect volume music_disc.blocks 0
-menu click *#mute
+menu click #page.music/1
 wait 10
 expect volume music_disc.blocks 100
 menu click undo
@@ -58,15 +58,17 @@ wait 10
 # A mute of all footsteps, then one sound that plays all the same.
 settings open
 wait 20
-menu click #footsteps#mute
+menu click #page.blocks
+wait 5
+menu click #footsteps/1
 wait 5
 menu open all
 wait 5
-menu click filter/0
+menu click volumemixer.search/0
 wait 5
 type wool
 wait 5
-menu click block.wool.step#mute
+menu click block.wool.step/1
 wait 5
 screenshot 01-only-wool
 settings close

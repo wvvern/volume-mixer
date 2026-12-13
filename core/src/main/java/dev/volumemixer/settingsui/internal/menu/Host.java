@@ -3,11 +3,10 @@ package dev.volumemixer.settingsui.internal.menu;
 
 import dev.volumemixer.settingsui.api.InstalledMod;
 import dev.volumemixer.settingsui.api.Text;
+import dev.volumemixer.settingsui.internal.draw.Painter;
 import dev.volumemixer.settingsui.internal.meet.Family;
 import dev.volumemixer.settingsui.internal.meet.Meeting;
-import dev.volumemixer.settingsui.internal.page.RowData;
 import dev.volumemixer.settingsui.internal.port.Game;
-import dev.volumemixer.settingsui.internal.port.Painter;
 import dev.volumemixer.settingsui.internal.text.Words;
 import dev.volumemixer.settingsui.internal.theme.Looks;
 
@@ -19,7 +18,7 @@ import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
 
 /** The library in one mod: what stays when a menu closes. */
-public final class Host implements Rows.Uses {
+public final class Host {
     private static final int LOOK_EVERY = 20;
 
     final Game game;
@@ -27,7 +26,7 @@ public final class Host implements Rows.Uses {
     final Meeting meeting;
     final Painter painter = new Painter();
     final LongSupplier clock;
-    /** The view whose picture the painter has. */
+    /** The menu whose picture the painter has, or null. */
     MenuView shows;
     private final InstalledMod mod;
     private final BiConsumer<String, Throwable> log;
@@ -55,6 +54,8 @@ public final class Host implements Rows.Uses {
 
     public void keyPressed() { meeting.openHome(); }
 
+    Text name() { return mod.name(); }
+
     public Game game() { return game; }
 
     /** The menu that was shown last, or null. */
@@ -71,7 +72,6 @@ public final class Host implements Rows.Uses {
 
     private void openHome() {
         looks.reload();
-        homeMemory.path = null;
         game.show(new MenuView(this, home::in, homeMemory, null));
     }
 
@@ -84,17 +84,14 @@ public final class Host implements Rows.Uses {
         if (logged.add(what + problem)) log.accept(what, problem);
     }
 
-    @Override
-    public List<String> of(RowData row, String key) {
-        boolean isMenuKey = row.use == null;
+    /** What a key does in the game besides its use here. use: null for the key of the menu. */
+    List<String> usesOf(String key, String use) {
         List<String> uses = new ArrayList<>(meeting.usesOf(key));
-        if (!isMenuKey) {
-            uses.remove(row.use.get());
+        if (use != null) {
+            uses.remove(use);
             if (key.equals(game.menuKey())) uses.add(0, Text.of("volumemixer.ui.menu_key").get());
         }
         uses.addAll(game.usesOf(key));
         return uses;
     }
-
-    @Override public String name(String key) { return game.nameOf(key); }
 }

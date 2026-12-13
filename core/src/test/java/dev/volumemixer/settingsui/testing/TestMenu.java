@@ -2,14 +2,12 @@
 package dev.volumemixer.settingsui.testing;
 
 import dev.volumemixer.settingsui.api.InstalledMod;
-import dev.volumemixer.settingsui.harness.Gallery;
 import dev.volumemixer.settingsui.internal.meet.Meeting;
 import dev.volumemixer.settingsui.internal.menu.Host;
 import dev.volumemixer.settingsui.internal.menu.MenuView;
 import dev.volumemixer.settingsui.internal.port.Game;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -33,27 +31,14 @@ public final class TestMenu implements Game {
     public long time = 1000;
     private final Map<Object, Object> place = new HashMap<>();
     private final Path folder;
-    private final int width, height, scale;
-    private PixelSurface surface;
+    private final PixelSurface surface;
     private View view;
     private float mouseX = -1, mouseY = -1;
 
-    /** The example mod in a window of so many pixels, with a scale of its own for the menu. */
-    public TestMenu(Path folder, int width, int height, int scale, int menuScale) throws IOException {
-        this(folder, width / scale, height / scale, scale, new Gallery("lamps", "Lamps"));
-        surface = new PixelSurface(width, height, scale);
-        Path file = folder.resolve("settings-ui/wvvern.json");
-        Files.createDirectories(file.getParent());
-        Files.write(file, ("{\"scale\": " + menuScale + "}").getBytes(StandardCharsets.UTF_8));
-    }
-
-    /** width and height: in GUI units. */
+    /** width and height: of the window in real pixels. scale: of the game, which the menu does not follow. */
     public TestMenu(Path folder, int width, int height, int scale, InstalledMod... mods) {
         this.folder = folder;
-        this.width = width;
-        this.height = height;
-        this.scale = scale;
-        surface = new PixelSurface(width * scale, height * scale, scale);
+        surface = new PixelSurface(width, height, scale);
         for (InstalledMod mod : mods) {
             Meeting meeting = new Meeting(place, this::log);
             hosts.put(mod.id(), new Host(mod, meeting, this, () -> time * 1_000_000, this::log));
@@ -116,6 +101,12 @@ public final class TestMenu implements Game {
         return frame();
     }
 
+    public TestMenu pressRight(String id) {
+        move(id);
+        view.pressRight(mouseX, mouseY);
+        return frame();
+    }
+
     public TestMenu drag(float x, float y) {
         mouseX = x;
         mouseY = y;
@@ -128,7 +119,7 @@ public final class TestMenu implements Game {
         return frame();
     }
 
-    public TestMenu wheel(int rows) {
+    public TestMenu wheel(float rows) {
         view.wheel(rows);
         return frame();
     }
@@ -152,16 +143,17 @@ public final class TestMenu implements Game {
     public List<String> calls() { return surface.calls; }
 
     /** The pictures that the game holds now. */
-    public long pictures() { return surface.textures().stream().filter(name -> name.startsWith("image/")).count(); }
+    public long pictures() { return surface.textures().stream().filter(name -> name.startsWith("image")).count(); }
 
     public void failToFreePictures() { surface.failsToFree = true; }
 
     public int pixel(int x, int y) { return surface.pixels[y * surface.width + x]; }
 
-    public void save(String name) throws IOException {
+    public TestMenu save(String name) throws IOException {
         Path file = Paths.get("build/pictures/" + name + ".png");
         Files.createDirectories(file.getParent());
         Files.write(file, surface.png());
+        return this;
     }
 
     @Override public Path configFolder() { return folder; }

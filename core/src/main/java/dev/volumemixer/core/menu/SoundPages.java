@@ -1,12 +1,15 @@
 package dev.volumemixer.core.menu;
 
 import dev.volumemixer.core.VolumeMixer;
+import dev.volumemixer.core.config.Level;
 import dev.volumemixer.core.config.Levels;
-import dev.volumemixer.core.config.SoundId;
 import dev.volumemixer.core.config.SoundSets;
 import dev.volumemixer.core.sounds.Catalog;
 import dev.volumemixer.core.sounds.Mix;
-import dev.volumemixer.settingsui.api.Menu;
+import dev.volumemixer.settingsui.api.Block;
+import dev.volumemixer.settingsui.api.Button;
+import dev.volumemixer.settingsui.api.Control;
+import dev.volumemixer.settingsui.api.Icon;
 import dev.volumemixer.settingsui.api.Page;
 import dev.volumemixer.settingsui.api.Pages;
 import dev.volumemixer.settingsui.api.Place;
@@ -16,50 +19,55 @@ import dev.volumemixer.settingsui.api.Text;
 import dev.volumemixer.settingsui.api.Value;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Supplier;
+import java.util.Random;
 
 final class SoundPages implements Pages {
-    private static final String MAIN = "main", RECENT = "recent", ALL = "all", KEYS = "keys", FILTER = "filter", RESULTS = "results";
-    private static final String PAGE_MARK = "#page.", FAMILY_MARK = "#";
+    private static final String MAIN = "main", RECENT = "recent", ALL = "all", KEYS = "keys";
+    private static final Map<String, Icon> ICONS = new HashMap<String, Icon>();
+
+    static {
+        ICONS.put("#page.blocks", Icon.BOX);
+        ICONS.put("#page.mobs", Icon.GHOST);
+        ICONS.put("#page.items", Icon.SWORD);
+        ICONS.put("#page.music", Icon.MUSIC);
+        ICONS.put("#page.ambience", Icon.CLOUD);
+        ICONS.put("#page.other", Icon.BELL);
+    }
 
     private final VolumeMixer mod;
-    private final Menu menu;
+    private final Map<String, Mute> mutes;
     private final Catalog catalog;
     // No row moves under the pointer while the menu is open.
     private final List<String> heard;
-    private final Value<String> filter = Value.of("");
-    private final Set<String> openGroups = new HashSet<String>();
-    private String foundFor = "";
-    private List<String> found = Collections.emptyList();
+    private final Value<String> search = Value.of("");
+    private final Random random = new Random();
+    private String foundFor;
+    private List<String> found;
+    // A sound, or the family that a sound was played of.
     private String previewed;
-    private final Map<List<String>, Mute> mutes;
 
-    SoundPages(VolumeMixer mod, Menu menu, Map<List<String>, Mute> mutes) {
+    SoundPages(VolumeMixer mod, Map<String, Mute> mutes) {
         this.mod = mod;
-        this.menu = menu;
         this.mutes = mutes;
         this.catalog = new Catalog(mod.platform().soundIds(), mod.platform()::subtitle);
         this.heard = mod.recentlyHeard().newestFirst();
     }
 
-    private static Text word(String key, Object... args) { return SoundMenu.word(key, args); }
+    private static Text word(String key) { return SoundMenu.word(key); }
 
-    private static String withoutMark(String page) { return page.substring(PAGE_MARK.length()); }
+    // "set.footsteps" for "#footsteps".
+    private static Text nameOfSet(String set) { return word("set." + set.substring(1)); }
 
     @Override public Store<?> store() { return mod.store(); }
 
     @Override
     public List<Place> places() {
-        List<Place> places = new ArrayList<Place>();
-        for (String place : new String[]{MAIN, RECENT, ALL}) places.add(Place.of(word(place), place));
-        places.add(Place.of(word(KEYS), KEYS).gap());
-        return places;
+        return Arrays.asList(Place.of(word(MAIN), Icon.SLIDERS, MAIN), Place.of(word(RECENT), Icon.CLOCK, RECENT),
+                Place.of(word(ALL), Icon.LIST, ALL), Place.of(word(KEYS), Icon.KEYBOARD, KEYS).gap());
     }
 
     @Override
@@ -68,100 +76,94 @@ final class SoundPages implements Pages {
             case MAIN:
                 return main();
             case RECENT:
-                return heard.isEmpty() ? Page.of(Row.note(word("no_sound"))) : Page.of(list(heard));
+                return Page.of(sounds(heard, "nothing_heard"));
             case ALL:
-                return all();
+                return Page.of(sounds(found(), "nothing_found")).top(Block.bar(Control.search(word("search"), search)));
             case KEYS:
-                return Page.of(Row.key(word("toggle"), SoundMenu.USE_OF_THE_KEY, SoundMenu.toggleKey(mod)));
+                return Page.of(Block.card(Row.of(word("toggle"), Control.key(SoundMenu.USE_OF_THE_KEY, SoundMenu.toggleKey(mod)))));
             default:
                 return null;
         }
     }
 
     private Page main() {
-        Page page = Page.of(row(SoundId.ALL));
-        for (String family : SoundSets.FAMILIES) {
-            Row row = row(family);
-            page.add(family.equals(SoundSets.FAMILIES.get(0)) ? row.section() : row);
+        List<Block> kinds = new ArrayList<Block>();
+        for (String kind : SoundSets.KINDS) {
+            List<Row> families = new ArrayList<Row>();
+            for (String family : SoundSets.families(kind)) families.add(row(family, nameOfSet(family), play(family, catalog.sounds(family))));
+            kinds.add(Block.card(row(kind, nameOfSet(kind)).icon(ICONS.get(kind)).inside(families.toArray(new Row[0]))));
         }
-        return page;
+        return Page.of(kinds);
     }
 
-    private Page all() {
-        Row field = Row.filter(word("filter"), filter).id(FILTER);
-        if (!filter.get().trim().isEmpty()) return results(field, find(filter.get()));
-        List<Catalog.Row> rows = catalog.rows(openGroups);
-        return Page.of(field, Row.list(rows.size(), index -> {
-            Catalog.Row at = rows.get(index);
-            Text name = SoundSets.isSet(at.key) ? word("page." + withoutMark(at.key)) : Text.data(at.name);
-            Row row = row(at.key, name).depth(at.depth);
-            return at.folds ? row.opens(at.open, () -> fold(at.key)) : row;
-        }));
-    }
-
-    private List<String> find(String text) {
-        if (!text.equals(foundFor)) {
-            found = catalog.find(text);
-            foundFor = text;
+    private List<String> found() {
+        if (!search.get().equals(foundFor)) {
+            foundFor = search.get();
+            found = catalog.find(foundFor);
         }
         return found;
     }
 
-    private Page results(Row field, List<String> sounds) {
-        if (sounds.isEmpty()) return Page.of(field, Row.note(word("no_sound")));
-        Page page = Page.of(field.enter(() -> menu.start(sounds.size() > 1 ? RESULTS : sounds.get(0))));
-        if (sounds.size() > 1) page.add(level(word("results", sounds.size()), sounds).id(RESULTS));
-        return page.add(list(sounds).section());
+    private Block sounds(List<String> sounds, String without) {
+        return sounds.isEmpty() ? Block.empty(word(without)) : Block.rows(sounds.size(), index -> sound(sounds.get(index)));
     }
 
-    private Row list(List<String> sounds) {
-        return Row.list(sounds.size(), index -> row(sounds.get(index)));
+    private Row sound(String sound) {
+        return row(sound, Text.data(catalog.name(sound)), play(sound, catalog.sounds(sound))).detail(sound);
     }
 
-    private void fold(String group) {
-        if (!openGroups.remove(group)) openGroups.add(group);
+    private Row row(String key, Text name, Button... play) {
+        Level level = mix().level(key);
+        boolean silent = gain(level) == 0;
+        Button mute = silent ? Button.of(word("unmute"), () -> set(unmuted(key, level))).small(Icon.MUTE).red()
+                : Button.of(word("mute"), () -> set(muted(key))).small(Icon.VOLUME);
+        List<Control> controls = new ArrayList<Control>(Arrays.asList(Control.slider(volume(key), 0, Level.MAX, Text::percent), mute));
+        controls.addAll(Arrays.asList(play));
+        Row row = Row.of(name, controls.toArray(new Control[0])).id(key);
+        return silent ? row.quiet() : row;
     }
 
-    private Text name(String key) {
-        if (key.equals(SoundId.ALL)) return word("all_sounds");
-        if (SoundSets.FAMILIES.contains(key)) return word("family." + key.substring(FAMILY_MARK.length()));
-        if (SoundSets.PAGES.contains(key)) return word("all." + withoutMark(key));
-        return Text.data(SoundSets.isSet(key) ? key : catalog.name(key));
+    private static int gain(Level level) { return level.muted ? 0 : level.volume; }
+
+    private Value<Integer> volume(String key) {
+        return new Value<Integer>() {
+            @Override public Integer get() { return gain(mix().level(key)); }
+
+            @Override public void set(Integer next) { SoundPages.this.set(mix().volume(key, next)); }
+
+            @Override public Integer base() { return gain(mix().levelAround(key)); }
+        };
     }
 
-    private Row row(String key) { return row(key, name(key)); }
-
-    private Row row(String key, Text name) {
-        Row row = level(name, Collections.singletonList(key)).id(key);
-        if (SoundSets.isSet(key) || key.equals(SoundId.ALL)) return row;
-        row.detail(key);
-        if (SoundId.isGroup(key) || !catalog.has(key)) return row;
-        boolean plays = key.equals(previewed) && mod.platform().previewing();
-        return plays || mod.gainOf(key) > 0 ? row.action(word(plays ? "stop" : "play"), plays, () -> preview(plays ? null : key)) : row;
+    // One of the sounds that are not silent. A second click ends it, because a song is long.
+    private Button play(String key, List<String> sounds) {
+        if (key.equals(previewed) && mod.platform().previewing()) return Button.of(word("stop"), () -> preview(null, null)).small(Icon.PLAY);
+        boolean silent = sounds.isEmpty() || gain(mix().level(key)) == 0;
+        return Button.of(word("play"), silent ? null : () -> preview(key, any(sounds))).small(Icon.PLAY);
     }
 
-    private void preview(String sound) {
-        previewed = sound;
+    private String any(List<String> sounds) {
+        List<String> playing = new ArrayList<String>();
+        for (String sound : sounds) if (mod.gainOf(sound) > 0) playing.add(sound);
+        return playing.isEmpty() ? null : playing.get(random.nextInt(playing.size()));
+    }
+
+    private void preview(String key, String sound) {
+        previewed = key;
         mod.platform().preview(sound);
     }
 
-    private Row level(Text name, List<String> keys) {
-        Mix.State state = keys.size() == 1 ? mix().state(keys.get(0)) : mix().state(keys);
-        Value<Integer> volume = value(() -> state.level.volume, next -> mix().volume(keys, next));
-        Value<Boolean> muted = value(() -> state.level.muted, next -> muted(keys, next));
-        return Row.slider(name, volume, 0, 100).shown(Text::percent).mixed(state.mixed).mute(muted)
-                .changed(state.changed, () -> set(mix().reset(keys)));
+    private Levels muted(String key) {
+        Levels now = mod.config().levels, next = mix().muted(key, true);
+        mutes.put(key, new Mute(now, next));
+        return next;
     }
 
-    // Without a change in between, the click after a mute gives back all that was before it: the sounds that played although the row
-    // was muted, and which results of a filter were muted.
-    private Levels muted(List<String> keys, boolean muted) {
-        Levels now = mod.config().levels;
-        Mute last = mutes.get(keys);
-        if (!muted && last != null && now.equals(last.after)) return last.before;
-        Levels next = mix().muted(keys, muted);
-        if (muted) mutes.put(keys, new Mute(now, next));
-        return next;
+    // Without a change in between, all is as before the mute, also the sounds that played although the row was muted.
+    private Levels unmuted(String key, Level level) {
+        Mute last = mutes.get(key);
+        if (last != null && mod.config().levels.equals(last.after)) return last.before;
+        return level.volume == 0 ? mix().volume(key, Level.MAX) : mix().muted(key, false);
     }
 
     static final class Mute {
@@ -175,15 +177,5 @@ final class SoundPages implements Pages {
 
     private Mix mix() { return new Mix(catalog, mod.config().levels); }
 
-    private <T> Value<T> value(Supplier<T> get, Function<T, Levels> change) {
-        return new Value<T>() {
-            @Override public T get() { return get.get(); }
-
-            @Override public void set(T next) { SoundPages.this.set(change.apply(next)); }
-        };
-    }
-
-    private void set(Levels levels) {
-        mod.store().edit(config -> config.withLevels(levels));
-    }
+    private void set(Levels levels) { mod.store().edit(config -> config.withLevels(levels)); }
 }

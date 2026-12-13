@@ -6,7 +6,6 @@ import dev.volumemixer.core.config.Level;
 import dev.volumemixer.core.config.Levels;
 import dev.volumemixer.core.config.SoundSets;
 import dev.volumemixer.core.config.TestLevels;
-import dev.volumemixer.core.sounds.Mix.State;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -36,19 +35,19 @@ class MixTest {
     }
 
     private void mute(String... keys) {
-        levels = mix().muted(Arrays.asList(keys), true);
+        for (String key : keys) levels = mix().muted(key, true);
     }
 
     private void unmute(String... keys) {
-        levels = mix().muted(Arrays.asList(keys), false);
+        for (String key : keys) levels = mix().muted(key, false);
     }
 
     private void volume(String key, int volume) {
-        levels = mix().volume(Collections.singleton(key), volume);
+        levels = mix().volume(key, volume);
     }
 
     private void reset(String key) {
-        levels = mix().reset(Collections.singleton(key));
+        levels = levels.without(Collections.singleton(key));
     }
 
     private void set(int volume, String... keys) {
@@ -63,19 +62,12 @@ class MixTest {
         for (String sound : sounds) assertTrue(levels.of(sound).muted, sound);
     }
 
-    private State state(String key) {
-        return mix().state(key);
-    }
-
     private void assertEntries(String... keys) {
         assertEquals(new HashSet<String>(Arrays.asList(keys)), levels.keys());
     }
 
-    private void assertState(String key, int volume, boolean muted, boolean mixed, boolean changed) {
-        State state = state(key);
-        assertEquals(Level.FULL.withVolume(volume).withMuted(muted), state.level, key);
-        assertEquals(mixed, state.mixed, key + " is mixed");
-        assertEquals(changed, state.changed, key + " is changed");
+    private void assertLevel(String key, int volume, boolean muted) {
+        assertEquals(Level.FULL.withVolume(volume).withMuted(muted), mix().level(key), key);
     }
 
     private static Levels saved(Levels levels) {
@@ -83,11 +75,11 @@ class MixTest {
     }
 
     @Test
-    void aMutedFamilyIsOneChangeAlsoForLaterSounds() {
+    void aMutedFamilyIsOneEntryAlsoForLaterSounds() {
         mute("#footsteps");
         assertEntries("#footsteps");
-        assertState("#footsteps", 100, true, false, true);
-        assertState("block.wool.*", 100, false, true, false);
+        assertLevel("#footsteps", 100, true);
+        assertLevel("block.wool.*", 100, false);
         assertSilent("create:block.saw.step", "block.of_a_later_version.step");
         assertPlays("entity.zombie.step", 100);
         unmute("#footsteps");
@@ -105,7 +97,7 @@ class MixTest {
                 Levels before = levels;
                 mute(key);
                 for (String sound : CATALOG.sounds(key)) assertSilent(sound);
-                assertTrue(state(key).level.muted, key);
+                assertTrue(mix().level(key).muted, key);
                 assertEquals(before.has(key) ? before.keys().size() : before.keys().size() + 1, levels.keys().size(), "the mute is one entry");
                 unmute(key);
                 assertEquals(before, levels, key);
@@ -121,7 +113,7 @@ class MixTest {
             volume(key, 70);
             assertPlays("block.wool.step", 40);
             assertPlays("block.sand.step", 70);
-            assertState(key, 70, false, true, true);
+            assertLevel(key, 70, false);
             reset(key);
             assertEntries("block.wool.step");
         }
@@ -136,7 +128,7 @@ class MixTest {
     void theKnobShowsTheLevelOfTheRowAlsoWhenMostSoundsHaveTheirOwn() {
         volume("#footsteps", 70);
         for (String sound : CATALOG.sounds("#footsteps")) volume(sound, 20);
-        assertState("#footsteps", 70, false, false, true);
+        assertLevel("#footsteps", 70, false);
     }
 
     @Test
@@ -145,12 +137,10 @@ class MixTest {
             levels = Levels.NONE;
             for (String sound : CATALOG.sounds(key)) volume(sound, 20);
             volume(key, 70);
-            assertState(key, 70, false, false, true);
+            assertLevel(key, 70, false);
             for (String sound : CATALOG.sounds(key)) assertPlays(sound, 20);
             volume(key, 100);
-            assertState(key, 100, false, false, true);
-            reset(key);
-            assertState(key, 20, false, false, false);
+            assertLevel(key, 100, false);
         }
     }
 
@@ -193,7 +183,7 @@ class MixTest {
         assertPlays("block.sand.step", 30);
         assertSilent("block.stone.step");
         assertEntries("#footsteps", "block.sand.step", "block.wool.step");
-        assertState("#footsteps", 100, false, true, true);
+        assertLevel("#footsteps", 100, false);
         mute("#footsteps");
         assertEntries("#footsteps", "block.sand.step");
         assertSilent("block.wool.step", "block.sand.step");
@@ -238,7 +228,7 @@ class MixTest {
         volume("entity.player.*", 0);
         volume("entity.zombie.*", 0);
         volume("entity.*", 100);
-        assertState("entity.*", 100, false, true, true);
+        assertLevel("entity.*", 100, false);
         reset("entity.player.*");
         reset("entity.zombie.*");
         volume("entity.*", 50);
@@ -258,11 +248,11 @@ class MixTest {
     @Test
     void whenAllSoundsAreMutedOneByOneTheRowTakesTheMutesOff() {
         for (String sound : CATALOG.sounds("#footsteps")) mute(sound);
-        assertState("#footsteps", 100, true, false, false);
+        assertLevel("#footsteps", 100, true);
         unmute("#footsteps");
         assertEquals(Levels.NONE, levels);
-        for (String page : SoundSets.PAGES) mute(page);
-        assertTrue(state("*").level.muted);
+        for (String kind : SoundSets.KINDS) mute(kind);
+        assertTrue(mix().level("*").muted);
         unmute("*");
         assertEquals(Levels.NONE, levels);
     }
@@ -278,23 +268,11 @@ class MixTest {
     }
 
     @Test
-    void aPageIsOneChangeAlthoughItsSoundsHaveNoCommonGroup() {
+    void aKindIsOneEntryAlthoughItsSoundsHaveNoCommonGroup() {
         mute("#page.items");
         assertEntries("#page.items");
         assertSilent("entity.arrow.shoot", "item.of_a_later_version.use");
-        assertPlays("entity.player.hurt", 100);
-    }
-
-    @Test
-    void allResultsOfAFilterChangeTogether() {
-        List<String> found = CATALOG.find("sand");
-        levels = mix().volume(found, 40);
-        assertEntries("block.sand.break", "block.sand.fall", "block.sand.step");
-        State state = mix().state(found);
-        assertTrue(state.level.volume == 40 && state.changed && !state.mixed);
-        assertTrue(mix().state(CATALOG.find("block")).mixed);
-        levels = mix().reset(found);
-        assertEquals(Levels.NONE, levels);
+        assertPlays("entity.zombie.hurt", 100);
     }
 
     @Test
@@ -305,7 +283,7 @@ class MixTest {
         assertSilent("step.cloth");
         unmute("#footsteps");
         assertPlays("step.cloth", 20);
-        assertState("mob.bat.*", 20, false, false, true);
+        assertLevel("mob.bat.*", 20, false);
         volume("mob.bat.*", 30);
         assertFalse(levels.entry("mob.bat.*").muted);
     }
@@ -320,11 +298,11 @@ class MixTest {
             String key = keys.get(random.nextInt(keys.size()));
             int volume = random.nextInt(4) * 33;
             Levels before = levels;
-            boolean wasMuted = state(key).level.muted;
+            boolean wasMuted = mix().level(key).muted;
             // A row that is muted except for some sounds is no such row: there the click ends the exceptions.
             if (!wasMuted && !(before.has(key) && before.entry(key).muted)) {
                 mute(key);
-                assertTrue(state(key).level.muted, key);
+                assertTrue(mix().level(key).muted, key);
                 if (step % 2 == 0) levels = saved(levels);
                 unmute(key);
                 assertEquals(before, levels, key + " is as before its mute");
@@ -346,7 +324,7 @@ class MixTest {
                 if (action == 1) assertTrue(now.muted, sound + " in " + key);
                 if (action == 2 && !was.muted) assertFalse(now.muted, sound + " in " + key);
             }
-            if (action == 2) assertFalse(state(key).level.muted, key);
+            if (action == 2) assertFalse(mix().level(key).muted, key);
         }
     }
 }

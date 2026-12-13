@@ -1,6 +1,5 @@
 package dev.volumemixer.core.config;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -42,14 +41,7 @@ public final class Levels {
     }
 
     public Level of(String key) {
-        return level(around(key), own);
-    }
-
-    private static List<String> around(String key) {
-        if (!SoundId.isGroup(key) && !SoundSets.isSet(key)) return SoundSets.around(key);
-        List<String> keys = new ArrayList<String>();
-        for (String at = key; at != null; at = SoundId.wider(at)) keys.add(at);
-        return keys;
+        return level(SoundSets.around(key), own);
     }
 
     // The keys go from the nearest to the widest. The nearest volume counts, and each mute that the sound is no exception to.
@@ -75,7 +67,7 @@ public final class Levels {
     // The muted keys around this one.
     static Set<String> mutesAround(String key, Map<String, Entry> entries) {
         Set<String> mutes = new HashSet<String>();
-        for (String at : around(key)) if (!at.equals(key) && isMuted(at, entries)) mutes.add(at);
+        for (String at : SoundSets.around(key)) if (!at.equals(key) && isMuted(at, entries)) mutes.add(at);
         return mutes;
     }
 

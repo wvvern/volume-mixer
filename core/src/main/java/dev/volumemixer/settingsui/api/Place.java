@@ -3,24 +3,13 @@ package dev.volumemixer.settingsui.api;
 
 import dev.volumemixer.settingsui.internal.page.PlaceData;
 
-/** A word in the list at the side. */
+/** An entry of the list at the side. */
 public interface Place {
-    static Place of(Text name, String... path) {
-        return new PlaceData(name, path);
-    }
+    static Place of(Text name, Icon icon, String... path) { return new PlaceData(name, icon, path); }
 
-    /** The page with everything that the player changed. The menu makes it, and shows the number of changes beside the word. */
-    static Place changes() {
-        return PlaceData.changes();
-    }
-
-    /** More room above. */
+    /** A line above: here begins a group. */
     Place gap();
 
-    Place swatch(Swatch swatch);
-
-    Place quiet();
-
-    /** Something is wrong with it. */
-    Place wrong();
+    /** The one that opens at first, in place of the one at the top. */
+    Place first();
 }

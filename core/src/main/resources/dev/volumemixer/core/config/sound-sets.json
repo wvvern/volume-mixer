@@ -1,63 +1,28 @@
-// Regular expressions, searched in a short id. "new" is for the names since 1.9, "old" for those of 1.8.9. Both always count.
-// The names of the sets are in the settings files and never change.
+// The sets of sounds on the page Main: the kinds, and the families in each of them. Their names are in the settings files and never change.
+// The patterns are regular expressions, searched in a short id. "new" is for the names since 1.9, "old" for those of 1.8.9. Both always count.
 {
-  "pagesInTheMenu": ["blocks", "mobs", "items", "music", "ambience", "other"],
-  // The first that matches wins. A sound that none matches, and each sound of a mod, is in "other".
-  "pages": {
-    "music": {
-      "new": ["^music(_disc)?\\.", "^record\\."],
-      "old": ["^records\\."]
-    },
-    "ambience": {
-      "new": ["^(ambient|weather)\\.", "^entity\\.lightning(_bolt)?\\."],
-      "old": []
-    },
-    "blocks": {
-      "new": ["^block\\.", "^entity\\.tnt\\.", "^entity\\.generic\\.explode$"],
-      "old": [
-        "^(dig|step|tile|note|portal|liquid)\\.",
-        "^fire\\.fire$",
-        "^game\\.tnt\\.",
-        "^random\\.(anvil_|chest|door_|click|wood_click|explode|fizz)"
-      ]
-    },
-    "items": {
-      "new": [
-        "^item\\.",
-        "^entity\\.generic\\.(eat|drink)$",
-        "^entity\\.(arrow|armor_?stand|boat|cushion|egg|ender_?eye|ender_?pearl|experience_(bottle|orb)|firework(_rocket)?|(fishing_)?bobber|item|(glow_)?item_?frame|leash_?knot|lingering_?potion|minecart|painting|snowball|splash_potion|wind_charge)\\."
-      ],
-      "old": [
-        "^(fireworks|minecart)\\.",
-        "^fire\\.ignite$",
-        "^game\\.potion\\.",
-        "^random\\.(bow|bowhit|successful_hit|break|drink|eat|orb|pop|splash)$"
-      ]
-    },
-    "mobs": {
-      "new": ["^entity\\."],
-      "old": ["^(mob|game|creeper)\\.", "^random\\.(burp|levelup)$"]
-    }
+  // In the order of the menu.
+  "menu": {
+    "blocks": ["footsteps", "building", "doors", "redstone", "anvils"],
+    "mobs": ["monsters", "animals", "villagers", "bosses"],
+    "items": ["hits", "bows", "eating", "pickups"],
+    "music": ["music", "menu_music", "discs"],
+    "ambience": ["rain", "caves", "water", "portals"],
+    "other": ["explosions", "notes", "clicks"]
   },
-  // In the order of the menu. A sound is in one family at most. In a family, a sound of a mod counts by its id without the name of the mod.
+  // The first that matches wins, so a sound is in one family at most. The sound of a mod counts by its id without the name of the mod.
   "families": {
     "footsteps": {
       "new": ["^block\\..*\\.(step|fall)$"],
       "old": ["^step\\."]
     },
+    "water": {
+      "new": ["^ambient\\.underwater\\.", "^block\\.(water|bubble_column)\\.", "^entity\\.(generic|player|hostile)\\.(splash|swim)(\\.|$)"],
+      "old": ["^liquid\\.water$", "^random\\.splash$", "^game\\.\\w+\\.swim(\\.|$)"]
+    },
     "building": {
       "new": ["^block\\..*\\.(break|break_leave|place|place_in_water|hit|shatter)$", "^item\\.(crop|nether_wart)\\.plant$"],
       "old": ["^dig\\."]
-    },
-    "hits": {
-      "new": [
-        "^entity\\.player\\.(attack\\.\\w+|hurt\\w*|death)$",
-        "^entity\\.arrow\\.hit(_player)?$",
-        "^item\\.(crossbow|mace|spear|spear_wood|trident)\\.(attack|hit|hit_ground|smash_\\w+)$",
-        "^item\\.shield\\.block$",
-        "^enchant\\.thorns\\.hit$"
-      ],
-      "old": ["^game\\.player\\.(hurt|die)$", "^random\\.(bowhit|successful_hit)$"]
     },
     "explosions": {
       "new": ["^entity\\.\\w+\\.explode$", "^block\\.end_gateway\\.spawn$"],
@@ -66,6 +31,18 @@
     "pickups": {
       "new": ["^entity\\.(item|experience_orb)\\.pickup$", "^entity\\.player\\.levelup$"],
       "old": ["^random\\.(pop|orb|levelup)$"]
+    },
+    "eating": {
+      "new": ["^entity\\.generic\\.(eat|drink)$", "^entity\\.player\\.burp$", "^item\\.honey_bottle\\.drink$"],
+      "old": ["^random\\.(eat|drink|burp)$"]
+    },
+    "bows": {
+      "new": ["^entity\\.arrow\\.", "^item\\.crossbow\\."],
+      "old": ["^random\\.(bow|bowhit|successful_hit)$"]
+    },
+    "hits": {
+      "new": ["^entity\\.player\\.(attack\\.\\w+|hurt\\w*|death)$", "^item\\.(mace|spear|spear_wood|trident|shield)\\.", "^enchant\\.thorns\\.hit$"],
+      "old": ["^game\\.player\\.(hurt|die)$"]
     },
     "notes": {
       "new": ["^block\\.note(_block)?\\."],
@@ -77,7 +54,7 @@
     },
     "redstone": {
       "new": [
-        "^block\\.(piston|lever|comparator|dispenser|tripwire|crafter|redstone_torch|\\w*button|\\w*pressure_?plate)\\.(?!break|place|step|hit|fall)",
+        "^block\\.(piston|lever|comparator|dispenser|tripwire|crafter|redstone_torch|\\w*button|\\w*pressure_?plate)\\.",
         "^block\\.copper_bulb\\.turn_"
       ],
       "old": ["^tile\\.piston\\.", "^random\\.(click|wood_click)$"]
@@ -98,13 +75,72 @@
       "new": ["^entity\\.(ender_?dragon|wither)\\."],
       "old": ["^mob\\.(enderdragon|wither)\\."]
     },
+    "monsters": {
+      "new": [
+        "^entity\\.(blaze|bogged|breeze|camel_husk|creaking|creeper|drowned|elder_guardian|enderm[ae]n|endermite|evocation_\\w+|evoker(_fangs)?)\\.",
+        "^entity\\.(ghast|guardian|hoglin|hostile|husk|illusion\\w*|(small_)?magma_?cube|parched|phantom|piglin(_brute)?|pillager|ravager)\\.",
+        "^entity\\.(shulker(_bullet)?|silverfish|skeleton|(small_)?slime|spider|stray|vex|vindicat\\w+|warden|witch|wither_skeleton|zoglin)\\.",
+        "^entity\\.(zombie(_nautilus|_pig|_villager)?|zombified_piglin)\\."
+      ],
+      "old": [
+        "^mob\\.(blaze|creeper|endermen|ghast|guardian|magmacube|silverfish|skeleton|slime|spider|zombie|zombiepig)\\.",
+        "^(creeper|game\\.hostile)\\."
+      ]
+    },
+    "animals": {
+      "new": [
+        "^entity\\.(armadillo|axolotl|baby_\\w+|bat|bee|camel|cat(_royal)?|chicken(_picky)?|cod|cow(_moody)?|dolphin|donkey|fish|fox|frog)\\.",
+        "^entity\\.(ghastling|goat|happy_ghast|horse|llama|mooshroom|mule|nautilus|ocelot|panda|parrot|pig(_big|_mini)?|polar_bear|puffer_fish)\\.",
+        "^entity\\.(rabbit|salmon|sheep|skeleton_horse|sniffer|(glow_)?squid|strider|tadpole|tropical_fish|turtle|wolf(_\\w+)?|zombie_horse)\\."
+      ],
+      "old": ["^mob\\.(bat|cat|chicken|cow|horse|pig|rabbit|sheep|wolf)\\.", "^game\\.neutral\\."]
+    },
     "rain": {
       "new": ["^weather\\.(rain|thunder)(\\.|$)", "^entity\\.lightning(_bolt)?\\."],
       "old": ["^ambient\\.weather\\."]
     },
+    "caves": {
+      "new": ["^ambient\\.cave$"],
+      "old": ["^ambient\\.cave\\."]
+    },
+    "menu_music": {
+      "new": ["^music\\.menu$"],
+      "old": []
+    },
     "music": {
       "new": ["^music\\."],
       "old": []
+    },
+    "discs": {
+      "new": ["^(music_disc|record)\\."],
+      "old": ["^records\\."]
+    },
+    "clicks": {
+      "new": ["^ui\\."],
+      "old": ["^gui\\."]
+    }
+  },
+  // For a sound that is in no family. The first that matches wins. A sound that none matches, and each sound of a mod, is in "other".
+  "kinds": {
+    "ambience": {
+      "new": ["^(ambient|weather)\\."],
+      "old": []
+    },
+    "blocks": {
+      "new": ["^block\\.", "^entity\\.tnt\\."],
+      "old": ["^(tile|liquid)\\.", "^fire\\.fire$", "^game\\.tnt\\.", "^random\\.fizz$"]
+    },
+    "items": {
+      "new": [
+        "^item\\.",
+        "^entity\\.(armor_?stand|boat|cushion|egg|ender_?eye|ender_?pearl|experience_(bottle|orb)|firework(_rocket)?|(fishing_)?bobber|item)\\.",
+        "^entity\\.((glow_)?item_?frame|leash_?knot|lingering_?potion|minecart|painting|snowball|splash_potion|wind_charge)\\."
+      ],
+      "old": ["^(fireworks|minecart)\\.", "^fire\\.ignite$", "^game\\.potion\\.", "^random\\.break$"]
+    },
+    "mobs": {
+      "new": ["^entity\\."],
+      "old": ["^(mob|game)\\."]
     }
   }
 }

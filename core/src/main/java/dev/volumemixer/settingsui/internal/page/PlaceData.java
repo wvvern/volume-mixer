@@ -1,8 +1,8 @@
 // From settings-ui (Apache License 2.0), renamed by its sync tool. Do not edit: the next sync replaces this file.
 package dev.volumemixer.settingsui.internal.page;
 
+import dev.volumemixer.settingsui.api.Icon;
 import dev.volumemixer.settingsui.api.Place;
-import dev.volumemixer.settingsui.api.Swatch;
 import dev.volumemixer.settingsui.api.Text;
 
 import java.util.Arrays;
@@ -10,23 +10,16 @@ import java.util.Collections;
 import java.util.List;
 
 public final class PlaceData implements Place {
-    public static final List<String> CHANGES = Collections.singletonList("changes");
-
     public final Text name;
+    public final Icon icon;
     public final List<String> path;
-    public boolean gap, quiet, wrong;
-    public Swatch swatch;
+    public boolean gap, first;
 
-    public PlaceData(Text name, String[] path) {
+    public PlaceData(Text name, Icon icon, String[] path) {
         this.name = name;
+        this.icon = icon;
         this.path = Collections.unmodifiableList(Arrays.asList(path));
     }
-
-    public static Place changes() {
-        return new PlaceData(Text.of("volumemixer.ui.changes"), CHANGES.toArray(new String[0]));
-    }
-
-    public boolean isChanges() { return path.equals(CHANGES); }
 
     @Override
     public Place gap() {
@@ -35,20 +28,8 @@ public final class PlaceData implements Place {
     }
 
     @Override
-    public Place swatch(Swatch color) {
-        swatch = color;
-        return this;
-    }
-
-    @Override
-    public Place quiet() {
-        quiet = true;
-        return this;
-    }
-
-    @Override
-    public Place wrong() {
-        wrong = true;
+    public Place first() {
+        first = true;
         return this;
     }
 }

@@ -1,4 +1,4 @@
-# The settings menu as a player uses it, in a world: the shared key, every page at five sizes, Undo, and the keyboard.
+# The settings menu as a player uses it, in a world: the shared key, every page at four sizes, Undo, and the keyboard.
 wait 100
 world VolumeMixerTest
 waitworld
@@ -23,66 +23,67 @@ wait 10
 # The size of the player from here on.
 settings open
 wait 20
-menu open all
+menu at main
+menu click #page.blocks
 wait 5
-menu click #page.music
+menu click #footsteps/1
 wait 5
-screenshot 01-all
+menu part #footsteps/0 = Footsteps, slider, 0%
+screenshot 02-main
+menu click #page.mobs/0
+wait 5
+menu part #page.mobs/0 = Mobs, slider, 50%
+menu click place/recent
+wait 5
+menu at recent
+screenshot 03-recent
+menu click place/all
+wait 5
+menu at all
+screenshot 04-all
+menu click volumemixer.search/0
+wait 5
+type thunder
+wait 5
+screenshot 05-search
+menu click undo
+wait 5
 menu open main
 wait 5
-menu click #footsteps#mute
-wait 5
-menu part #footsteps#track = Footsteps, slider, Muted
-screenshot 02-muted
-menu click #hits#n
-wait 5
-type 30
-key ENTER
-wait 5
-menu part #hits#track = Hits, slider, 30%
-menu open recent
-wait 5
-screenshot 03-recent
+menu part #page.mobs/0 = Mobs, slider, 100%
 menu click undo
 wait 5
-menu at main
-menu part #hits#track = Hits, slider, 100%
-menu click undo
-wait 5
-menu part #footsteps#track = Footsteps, slider, 100%
-# The keyboard alone: to the page, down, a step to the left, Mute, Reset.
-settings close
-wait 10
-settings open
-wait 10
-key TAB
-key TAB
-wait 5
-key DOWN
+menu part #footsteps/0 = Footsteps, slider, 100%
+# The keyboard: a step of the slider, then on to Mute and Enter.
+menu click #page.blocks/0
 wait 5
 key LEFT
 wait 5
-screenshot 04-keyboard
-key SPACE
+menu part #page.blocks/0 = Blocks, slider, 49%
+key TAB
 wait 5
-screenshot 05-keyboard-mute
-key DELETE
+screenshot 06-keyboard
+key ENTER
 wait 5
+menu part #page.blocks/0 = Blocks, slider, 0%
+key ENTER
+wait 5
+menu part #page.blocks/0 = Blocks, slider, 49%
 # The key that turns the mod on and off.
 menu open keys
 wait 5
-menu click volumemixer.toggle
+menu click volumemixer.toggle/0
 wait 5
-screenshot 06-press-a-key
+screenshot 07-press-a-key
 menu press F6
 wait 20
-screenshot 07-key
+screenshot 08-key
 # On 1.8.9 the game has an own use for F6.
-menu click volumemixer.toggle
+menu click volumemixer.toggle/0
 wait 5
 menu press j
 wait 5
-menu part volumemixer.toggle = On, off, key, J
+menu part volumemixer.toggle/0 = Turn Volume Mixer on and off, key, J
 menu press Escape
 wait 20
 menu press Escape
@@ -90,7 +91,7 @@ wait 20
 menu screen none
 menu press j
 wait 20
-screenshot 08-off
+screenshot 09-off
 menu press j
 wait 20
 # Another key for the menu, as the controls of the game change it.
@@ -104,5 +105,5 @@ wait 20
 menu screen MenuScreen
 menu controls
 wait 10
-screenshot 09-controls
+screenshot 10-controls
 quit

@@ -1,16 +1,16 @@
 # Volume Mixer
 
-Volume Mixer is a client-side mod that sets the volume of each sound on its own. Turn down the sound that annoys you, mute it, or do the same for a whole group: all zombies, all footsteps, or everything of one mod.
+Volume Mixer is a client-side mod that sets the volume of each sound on its own. Turn down the sound that annoys you, mute it, or do the same for a whole group, such as all footsteps, all monsters or the music.
 
 It works with every sound of the game, of other mods, of resource packs and of servers.
 
 ## Features
 
 - **A volume for each sound:** From 0% to 100% of what the game plays, with a mute button that keeps the volume.
-- **One slider for many sounds:** All footsteps, note blocks, explosions or villagers, all mobs, or everything of one mod. A sound with its own level keeps it.
-- **Filter:** Find sounds by their name, their id or their subtitle, and set all results at once.
+- **One slider for many sounds:** All blocks, mobs, items or music, and parts of them, such as footsteps, note blocks, explosions or villagers. A sound with its own level keeps it.
+- **Search:** Find sounds by their name, their id or their subtitle.
 - **Recent:** A list of the last sounds that played, to find the one that you just heard.
-- **Play:** Hear a sound of the list at its level.
+- **Play:** Hear a sound at its level, or one of a family.
 - **Undo:** Every change can be taken back.
 - **At once:** A change counts for the sounds that play right now.
 
@@ -18,9 +18,9 @@ It works with every sound of the game, of other mods, of resource packs and of s
 
 Press `F9` in a game to open the settings menu, or open it from Mod Menu or the mods list of Forge and NeoForge. The key is in the controls of the game as "Mod settings".
 
-- **Main:** All sounds, footsteps, hits, explosions, note blocks, doors and more, each with one slider.
+- **Main:** Blocks, Mobs, Items, Music, Ambience and Other. Each opens to its families, such as Footsteps, Monsters or Rain and thunder.
 - **Recent:** The last 100 different sounds.
-- **All:** Every sound, in groups: blocks, mobs, items, music, ambience and other.
+- **All sounds:** Every sound, with a search.
 - **Keys:** A key that turns the mod on and off.
 
 ## Supported Versions
@@ -39,7 +39,7 @@ Fabric API is not required. On Quilt, use the Fabric jar.
 - Volume Mixer does not make a sound louder than the game plays it.
 - When you unmute a song or a loop that was muted from its start, it comes back when the game starts it again.
 - Up to 1.21.5, the game ends a muted song or loop when you move one of its own volume sliders.
-- A sound of another mod is in a row of the page Main, such as Footsteps, only when its id is like those of the game. Every sound is on the page All.
+- A sound of another mod is in a family, such as Footsteps, only when its id is like those of the game. Else it is in Other. Every sound is on the page All sounds.
 - 1.8.9 has no subtitles. Its sounds have names from a table in the mod.
 
 ## Source & License

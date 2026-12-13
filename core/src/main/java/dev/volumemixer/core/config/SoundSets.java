@@ -3,34 +3,44 @@ package dev.volumemixer.core.config;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
-// The sets of sounds that the menu shows as one thing: a family such as "#footsteps" and a page such as "#page.blocks",
-// which is a row of the first level on the page "All".
+// The sets of sounds that the page Main shows as one thing: a kind such as "#page.blocks", and in it families such as "#footsteps".
 // Patterns define them, so the sounds of a later version or of a mod are in their sets at once.
 public final class SoundSets {
-    private static final String MARK = "#", PAGE_MARK = "#page.";
+    private static final String MARK = "#", KIND_MARK = "#page.";
     private static final int MOST_REMEMBERED = 1 << 13;
 
-    private static final Map<String, Pattern> PAGE_PATTERNS, FAMILY_PATTERNS;
     // In the order of the menu.
-    public static final List<String> PAGES, FAMILIES;
-    public static final String OTHER = PAGE_MARK + "other";
+    public static final List<String> KINDS;
+    private static final Map<String, List<String>> FAMILIES = new HashMap<String, List<String>>();
+    private static final Map<String, String> KIND_OF_FAMILY = new HashMap<String, String>();
+    private static final Map<String, Pattern> KIND_PATTERNS, FAMILY_PATTERNS;
+    private static final String OTHER = KIND_MARK + "other";
 
     private static final Map<String, List<String>> AROUND = new ConcurrentHashMap<String, List<String>>();
 
     static {
         Map<?, ?> sets = Json.resource(SoundSets.class, "sound-sets.json");
-        PAGE_PATTERNS = patterns(PAGE_MARK, (Map<?, ?>) sets.get("pages"));
+        KIND_PATTERNS = patterns(KIND_MARK, (Map<?, ?>) sets.get("kinds"));
         FAMILY_PATTERNS = patterns(MARK, (Map<?, ?>) sets.get("families"));
-        List<String> pages = new ArrayList<String>();
-        for (Object page : (List<?>) sets.get("pagesInTheMenu")) pages.add(PAGE_MARK + page);
-        PAGES = Collections.unmodifiableList(pages);
-        FAMILIES = Collections.unmodifiableList(new ArrayList<String>(FAMILY_PATTERNS.keySet()));
+        List<String> kinds = new ArrayList<String>();
+        for (Map.Entry<?, ?> shown : ((Map<?, ?>) sets.get("menu")).entrySet()) {
+            String kind = KIND_MARK + shown.getKey();
+            List<String> families = new ArrayList<String>();
+            for (Object family : (List<?>) shown.getValue()) {
+                families.add(MARK + family);
+                KIND_OF_FAMILY.put(MARK + family, kind);
+            }
+            kinds.add(kind);
+            FAMILIES.put(kind, Collections.unmodifiableList(families));
+        }
+        KINDS = Collections.unmodifiableList(kinds);
     }
 
     private SoundSets() {}
@@ -51,14 +61,18 @@ public final class SoundSets {
         return key.startsWith(MARK);
     }
 
+    public static List<String> families(String kind) { return FAMILIES.get(kind); }
+
     // Null when the sound is in no family.
-    public static String family(String sound) {
+    static String family(String sound) {
         return firstMatch(FAMILY_PATTERNS, sound.substring(sound.indexOf(':') + 1));
     }
 
-    public static String page(String sound) {
-        String page = sound.indexOf(':') >= 0 ? null : firstMatch(PAGE_PATTERNS, sound);
-        return page == null ? OTHER : page;
+    static String kind(String sound) {
+        String family = family(sound);
+        if (family != null) return KIND_OF_FAMILY.get(family);
+        String kind = sound.indexOf(':') >= 0 ? null : firstMatch(KIND_PATTERNS, sound);
+        return kind == null ? OTHER : kind;
     }
 
     private static String firstMatch(Map<String, Pattern> patterns, String sound) {
@@ -66,20 +80,32 @@ public final class SoundSets {
         return null;
     }
 
-    // The keys whose level can count for a sound, from the one that wins: itself, its family, its groups, its page, all sounds.
-    public static List<String> around(String sound) {
-        List<String> keys = AROUND.get(sound);
+    // The keys whose level can count for a key, from the one that wins. For a sound: itself, its family, its groups, its kind, all sounds.
+    public static List<String> around(String key) {
+        List<String> keys = AROUND.get(key);
         if (keys != null) return keys;
         keys = new ArrayList<String>();
+        if (isSet(key)) {
+            keys.add(key);
+            if (KIND_OF_FAMILY.containsKey(key)) keys.add(KIND_OF_FAMILY.get(key));
+            keys.add(SoundId.ALL);
+        } else if (SoundId.isGroup(key)) {
+            for (String at = key; at != null; at = SoundId.wider(at)) keys.add(at);
+        } else {
+            addAroundSound(key, keys);
+        }
+        // A server can send any id.
+        if (AROUND.size() >= MOST_REMEMBERED) AROUND.clear();
+        AROUND.put(key, Collections.unmodifiableList(keys));
+        return keys;
+    }
+
+    private static void addAroundSound(String sound, List<String> keys) {
         keys.add(sound);
         String family = family(sound);
         if (family != null) keys.add(family);
         for (String group = SoundId.wider(sound); !group.equals(SoundId.ALL); group = SoundId.wider(group)) keys.add(group);
-        keys.add(page(sound));
+        keys.add(kind(sound));
         keys.add(SoundId.ALL);
-        // A server can send any id.
-        if (AROUND.size() >= MOST_REMEMBERED) AROUND.clear();
-        AROUND.put(sound, Collections.unmodifiableList(keys));
-        return keys;
     }
 }

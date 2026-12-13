@@ -7,36 +7,17 @@ import dev.volumemixer.core.config.SoundId;
 import dev.volumemixer.core.config.SoundSets;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
-// What the menu shows of the levels, and how it changes them. A key is a sound, a group, a family, a page or "*".
+// What the menu shows of the levels, and how it changes them. A key is a sound, a group, a family, a kind or "*".
 // A volume or a mute is an entry of its key alone. The entries inside stay as they are, so all is as before when a mute is taken off.
 // A sound that is unmuted in a muted family is an exception to the mute of that family alone, so any other mute still silences it.
 public final class Mix {
-    // What a row shows for all its sounds together.
-    public static final class State {
-        // The volume is that of the sounds without an own one. Muted means that no sound of the row plays.
-        public final Level level;
-        // The sounds do not all play at this level.
-        public final boolean mixed;
-        // The key has an entry to reset.
-        public final boolean changed;
-
-        private State(Level level, boolean mixed, boolean changed) {
-            this.level = level;
-            this.mixed = mixed;
-            this.changed = changed;
-        }
-    }
-
     private final Catalog catalog;
     private final Levels levels;
 
@@ -49,59 +30,38 @@ public final class Mix {
         return !SoundId.isGroup(key) && !SoundSets.isSet(key);
     }
 
-    private static boolean isSoundIn(String key, String set) {
-        return isSound(key) && SoundSets.around(key).contains(set);
-    }
-
     // The sounds of the game in the key. A sound is there also when this game does not have it.
     private List<String> sounds(String key) {
         return isSound(key) ? Collections.singletonList(key) : catalog.sounds(key);
     }
 
-    public State state(String key) {
-        Entry own = levels.entry(key);
-        State state = state(Collections.singletonList(key));
-        return own == null || own.volume == null ? state : new State(state.level.withVolume(own.volume), state.mixed, state.changed);
+    // The volume is that of the sounds without an own one. Muted means that no sound of the key plays.
+    public Level level(String key) {
+        Level level = levels.of(key);
+        if (sounds(key).isEmpty()) return level;
+        for (String sound : sounds(key)) if (!levels.of(sound).muted) return level.withMuted(false);
+        return level.withMuted(true);
     }
 
-    // For several keys, such as all results of a filter.
-    public State state(Collection<String> keys) {
-        Map<Level, Integer> counts = new LinkedHashMap<Level, Integer>();
-        boolean changed = false;
-        for (String key : keys) {
-            changed |= levels.has(key);
-            if (sounds(key).isEmpty()) counts.merge(levels.of(key), 1, Integer::sum);
-            for (String sound : sounds(key)) counts.merge(levels.of(sound), 1, Integer::sum);
-        }
-        Level most = Level.FULL;
-        int count = 0;
-        boolean allMuted = !counts.isEmpty();
-        for (Map.Entry<Level, Integer> level : counts.entrySet()) {
-            allMuted &= level.getKey().muted;
-            if (level.getValue() < count || level.getValue() == count && level.getKey().volume <= most.volume) continue;
-            most = level.getKey();
-            count = level.getValue();
-        }
-        return new State(most.withMuted(allMuted), counts.size() > 1 && !allMuted, changed);
+    // The level that the key has without an own entry.
+    public Level levelAround(String key) {
+        List<String> around = SoundSets.around(key);
+        return Levels.level(around.subList(1, around.size()), levels.entries());
     }
 
     // It counts for the sounds without an own volume, and takes the mute off the key.
-    public Levels volume(Collection<String> keys, int volume) {
+    public Levels volume(String key, int volume) {
         Map<String, Entry> next = levels.entries();
-        for (String key : keys) {
-            change(key, next, entry -> entry.withVolume(volume).withMuted(false));
-            if (isSilentAround(key, next)) exceptFromMutesAround(key, next);
-            dropVolumeThatChangesNothing(key, next);
-        }
+        change(key, next, entry -> entry.withVolume(volume).withMuted(false));
+        if (isSilentAround(key, next)) exceptFromMutesAround(key, next);
+        dropVolumeThatChangesNothing(key, next);
         return levels.withEntries(next);
     }
 
-    public Levels muted(Collection<String> keys, boolean muted) {
+    public Levels muted(String key, boolean muted) {
         Map<String, Entry> next = levels.entries();
-        for (String key : keys) {
-            if (muted) mute(key, next);
-            else unmute(key, next);
-        }
+        if (muted) mute(key, next);
+        else unmute(key, next);
         return levels.withEntries(next);
     }
 
@@ -158,9 +118,8 @@ public final class Mix {
     }
 
     private boolean isInside(String own, String key) {
-        if (own.equals(key) || key.equals(SoundId.ALL) || isSoundIn(own, key)) return true;
+        if (own.equals(key) || key.equals(SoundId.ALL) || SoundSets.around(own).contains(key)) return true;
         if (isSound(own) || isSound(key)) return false;
-        for (String at = own; at != null; at = SoundId.wider(at)) if (at.equals(key)) return true;
         List<String> sounds = catalog.sounds(own);
         return !sounds.isEmpty() && catalog.sounds(key).containsAll(sounds);
     }
@@ -170,15 +129,11 @@ public final class Mix {
         int volume = entries.get(key).volume;
         for (String sound : sounds(key)) {
             // Without the own levels inside the key, because the slider of the row shows that of the key also when every sound has its own.
-            List<String> around = SoundSets.around(sound);
-            if (Levels.level(around.subList(around.indexOf(key) + 1, around.size()), entries).volume != volume) return;
+            List<String> wider = SoundSets.around(sound);
+            if (Levels.level(wider.subList(wider.indexOf(key) + 1, wider.size()), entries).volume != volume) return;
         }
-        Map<String, Entry> without = new HashMap<String, Entry>(entries);
-        change(key, without, entry -> entry.withVolume(null));
-        // Without it the row can show the level of most sounds in it, and the slider would jump there.
-        if (new Mix(catalog, levels.withEntries(without)).state(key).level.volume == volume) change(key, entries, entry -> entry.withVolume(null));
+        // A group between a family and its kind counts for the sounds, but the row of the family shows the volume of its kind.
+        List<String> around = SoundSets.around(key);
+        if (Levels.level(around.subList(1, around.size()), entries).volume == volume) change(key, entries, entry -> entry.withVolume(null));
     }
-
-    // The entries inside the key stay.
-    public Levels reset(Collection<String> keys) { return levels.without(keys); }
 }

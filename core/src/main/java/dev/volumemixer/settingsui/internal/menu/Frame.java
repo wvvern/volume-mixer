@@ -2,294 +2,143 @@
 package dev.volumemixer.settingsui.internal.menu;
 
 import dev.volumemixer.settingsui.api.Button;
-import dev.volumemixer.settingsui.api.Canvas.Role;
+import dev.volumemixer.settingsui.api.Icon;
+import dev.volumemixer.settingsui.api.Popup;
 import dev.volumemixer.settingsui.api.Text;
-import dev.volumemixer.settingsui.internal.menu.State.Hit;
-import dev.volumemixer.settingsui.internal.menu.State.Region;
-import dev.volumemixer.settingsui.internal.page.PageData;
+import dev.volumemixer.settingsui.internal.draw.Weight;
+import dev.volumemixer.settingsui.internal.draw.Writer;
 import dev.volumemixer.settingsui.internal.page.PlaceData;
-import dev.volumemixer.settingsui.internal.page.RowData;
-import dev.volumemixer.settingsui.internal.page.RowData.Kind;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-/** Draws one picture of the menu. */
+/** The window: its ground, the bar at the top with the way back, and the list at the side. */
 final class Frame {
-    private static final int CONTROL = Sizes.CONTROL, DONE = 44;
-    private static final List<Kind> NO_FOCUS = Arrays.asList(Kind.HEADING, Kind.NOTE, Kind.FACT);
+    private static final float BEFORE_BUTTON = 10, BEFORE_TRAIL = 16, BUTTON_GAP = 4, PART_X = 7, PART_GAP = 2, ARROW = 14, SIDE_PADDING = 8;
+    private static final int DARK = 0x4D000000, SOFT = 0x33000000;
 
     private final MenuView view;
     private final Ui ui;
-    private final Sizes sizes;
-    private final State state;
-    private final PageData page;
-    private final Rows rows;
-    /** The end of the page, where the line of the bottom is. */
-    private final float bottom;
-    private final Set<String> drawn = new HashSet<>();
+    private final Popovers over;
+    private final Sizes s;
 
-    Frame(MenuView view, Ui ui) {
+    Frame(MenuView view, Ui ui, Popovers over) {
         this.view = view;
         this.ui = ui;
-        sizes = view.sizes;
-        state = view.state;
-        page = view.page;
-        rows = view.rows;
-        bottom = sizes.bottom - sizes.foot;
+        this.over = over;
+        this.s = ui.sizes;
     }
 
-    void draw() {
-        ui.large(sizes.left, sizes.top, sizes.menuWidth(), sizes.menuHeight(), ui.color(Role.GROUND));
-        page();
-        state.topIds.clear();
-        head();
-        if (view.hasArrow()) arrow();
-        if (!view.places.isEmpty()) places();
-        state.footIds.clear();
-        foot();
-        ringAroundButton();
+    /** shown: from 0 to 1, how dark it is behind the window while it opens. */
+    void draw(float shown) {
+        ui.c.fill(0, 0, s.width, s.height, Math.round((DARK >>> 24) * shown) << 24);
+        ui.c.shapes.shadow(s.x, s.y, s.w, s.h, Sizes.ROUND_WINDOW, 12, 32, -8, ui.theme.shade);
+        ui.c.shapes.shadow(s.x, s.y, s.w, s.h, Sizes.ROUND_WINDOW, 2, 6, 0, SOFT);
+        ui.c.shapes.round(s.x, s.y, s.w, s.h, Sizes.ROUND_WINDOW, ui.theme.ground);
+        bar();
+        if (s.side > 0) side();
+        ui.c.shapes.border(s.x, s.y, s.w, s.h, Sizes.ROUND_WINDOW, ui.c.thin(), ui.theme.edge, ui.theme.top);
     }
 
-    private void page() {
-        boolean hasHead = page.tabs.size() > 1 || page.title != null || page.titleField != null || page.ordered || page.removable;
-        boolean isWide = !page.beside.isEmpty() && !sizes.tiny;
-        List<RowData> shown = new ArrayList<>(page.rows);
-        if (!isWide && !page.beside.isEmpty()) {
-            if (!shown.isEmpty()) shown.get(0).section = true;
-            shown.addAll(0, page.beside);
+    private void bar() {
+        float y = s.y + 1, inside = s.bar - 1, top = y + (inside - Sizes.SMALL_BUTTON) / 2, end = s.x + s.w - 1 - BEFORE_BUTTON - Sizes.SMALL_BUTTON;
+        ui.c.line(s.innerX(), y + inside, s.innerW(), ui.theme.line);
+        float x = s.innerX() + BEFORE_TRAIL;
+        if (!view.isHome()) {
+            float left = s.innerX() + BEFORE_BUTTON;
+            ui.iconButton("back", Icon.LEFT, Text.of("volumemixer.ui.back").get(), left, top, ui.theme.quiet, view::back);
+            x = left + Sizes.SMALL_BUTTON + BUTTON_GAP;
         }
-        float columnWidth = isWide ? Math.round(sizes.body * (sizes.big ? 0.32f : 0.36f)) : sizes.body;
-        List<Spot> spots = rows.layout(view.flat(shown), columnWidth);
-        Spot last = spots.isEmpty() ? null : spots.get(spots.size() - 1);
-        float x = sizes.x, right = x + sizes.body, high = last == null ? 0 : last.y + last.h, y;
-        if (!view.isHome()) y = sizes.top + (hasHead ? sizes.head + (sizes.low ? 6 : 9) : 9);
-        else if (view.hasArrow()) y = sizes.top + sizes.head + 4;
-        else y = sizes.top + Math.max(8, Math.round((sizes.menuHeight() - sizes.foot - high) / 2));
-        List<Spot> beside = new ArrayList<>();
-        if (page.drawing != null) y = picture(isWide, isWide ? x + columnWidth + 14 : x, y, right, beside);
-        order(spots, columnWidth);
-        order(beside, right - x);
-        float room = bottom - 2 - y, scroll = view.scroll(spots, columnWidth, room);
-        ui.area(y - 3, bottom - 1);
-        ui.c.clip(sizes.left, y - 3, sizes.right, bottom - 1);
-        for (Spot spot : spots) {
-            float top = y + spot.y - scroll;
-            if (top + spot.h > y - 3 && top <= bottom) draw(spot, x, top);
-        }
-        ui.c.unclip();
-        if (view.mostScroll() > 0) scrollBar(isWide ? x + columnWidth + 4 : sizes.right - 6, y, room, high, scroll);
-        ui.area(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY);
+        float undo = end - BUTTON_GAP - Sizes.SMALL_BUTTON, room = undo - BUTTON_GAP - x;
+        if (view.isHome()) part("trail", Text.of("volumemixer.ui.mods"), true, null, x, y, room, inside);
+        else if (s.tiny) places(x, y, inside, room);
+        else trail(x, y, room, inside);
+        ui.iconButton("undo", Icon.UNDO, Text.of("volumemixer.ui.undo").get(), undo, top, ui.theme.quiet, view.store.canUndo() ? () -> view.undo(false)
+            : null);
+        ui.iconButton("close", Icon.X, Text.of("volumemixer.ui.close").get(), end, top, ui.theme.quiet, view::close);
     }
 
-    /** The rows that the keyboard reaches. The opacity of an open color is one of its own. */
-    private void order(List<Spot> spots, float w) {
-        for (Spot spot : spots) {
-            if (!spot.isOfList() && isDeaf(spot.row())) continue;
-            state.order.add(spot);
-            if (spot.isOfList() || !spot.row().opacity || !spot.row().id.equals(state.color)) continue;
-            state.order.add(new Spot(Colors.alphaOf(spot.row()), 0, spot.y + spot.h - CONTROL, w, CONTROL, spot.column));
-        }
+    private void trail(float left, float y, float room, float h) {
+        PlaceData place = view.openPlace();
+        Text title = view.page.title;
+        float x = part("mods", Text.of("volumemixer.ui.mods"), false, view::home, left, y, room, h);
+        x = part("trail", view.host.name(), false, null, arrow(x, y, h), y, left + room - x, h);
+        if (place == null) return;
+        x = arrow(x, y, h);
+        x = part("trail/place", place.name, title == null, title == null ? null : () -> view.go(place.path), x, y, left + room - x, h);
+        if (title != null) part("trail/title", title, true, null, arrow(x, y, h), y, left + room - x - ARROW - 2 * PART_GAP, h);
     }
 
-    private static boolean isDeaf(RowData row) {
-        return NO_FOCUS.contains(row.kind) || row.kind == Kind.PROBLEM && row.buttons.isEmpty();
+    private float arrow(float x, float y, float h) {
+        ui.icon(Icon.RIGHT, x, y, h, ARROW, ui.theme.faint);
+        return x + ARROW + PART_GAP;
     }
 
-    /** Returns where the rows begin. beside: gets the rows under the picture. */
-    private float picture(boolean isWide, float x, float y, float right, List<Spot> beside) {
-        float w = right - x, h = page.drawing.height(w, sizes.menuHeight());
-        // A page with an open color needs the room.
-        if (state.color != null && sizes.menuHeight() < 400 && !isWide) h = Math.min(48, h);
-        float height = h;
-        if (page.pointer != null) {
-            State.Point go = (px, py) -> page.pointer.at(within((px - x) / w), within((py - y) / height));
-            ui.hit("picture", x, y, w, h, go).drag = go;
+    /** Returns where the next one begins. */
+    private float part(String id, Text name, boolean isLast, Runnable click, float x, float y, float room, float h) {
+        Weight weight = isLast ? Weight.TITLE : Weight.TEXT;
+        float words = Math.min(ui.width(name, weight) + 1, Math.max(0, room - 2 * PART_X)), w = words + 2 * PART_X - 1, high = Writer.LINE + 10;
+        boolean isOver = false;
+        if (click != null) {
+            Hit hit = ui.hit(id, x, y + (h - high) / 2, w, high, click);
+            hit.spoken = Ui.say("button", name.get());
+            isOver = ui.over(hit);
+            if (isOver) ui.c.shapes.round(x, hit.y, w, high, Sizes.ROUND, ui.theme.control);
         }
-        try {
-            ui.c.draw(page.drawing, x, y, w, height);
-        } catch (Exception | LinkageError failed) {
-            view.host.failed("A picture of the settings menu failed", failed);
-        }
-        if (!isWide) return y + h + (sizes.low || sizes.tiny ? 7 : 10);
-        for (Spot spot : rows.layout(view.flat(page.beside), w)) {
-            float top = y + h + sizes.gap + 2 + spot.y;
-            beside.add(spot);
-            draw(spot, x, top);
-        }
-        return y;
+        ui.text(name, weight, x + PART_X, y, words, h, isLast || isOver ? ui.theme.ink : ui.theme.quiet);
+        return x + w + PART_GAP;
     }
 
-    private void draw(Spot spot, float x, float top) {
-        RowData row = spot.row();
-        // The keyboard would never leave the first of them.
-        if (!isDeaf(row) && !drawn.add(row.id)) view.host.failed("Two rows with the id \"" + row.id + "\" on the page " + view.path(), null);
-        rows.draw(row, x + spot.x, top, spot.w, spot.h, spot.column);
-    }
-
-    private static float within(float share) { return Math.max(0, Math.min(1, share)); }
-
-    private void scrollBar(float x, float y, float room, float high, float scroll) {
-        float span = room - 1, knob = Math.max(CONTROL, Math.round(span * room / (high + 2)));
-        State.Point go = (px, py) -> view.scrollTo(within((py - y - knob / 2) / (span - knob)) * view.mostScroll());
-        Hit hit = ui.hit("scroll", x - 2, y, 7, span, go);
-        hit.drag = go;
-        float top = y + (span - knob) * scroll / view.mostScroll();
-        ui.soft(x, y, 2, span, ui.color(Role.RAISED));
-        ui.soft(x, top, 2, knob, ui.color(ui.over(hit) ? Role.TEXT : Role.QUIET));
-    }
-
-    private void head() {
-        float y = sizes.top + (sizes.head - CONTROL) / 2 + 1, x = sizes.x, end = x + sizes.body;
-        List<String> tools = new ArrayList<>();
-        if (page.removable) end = tool("tool/remove", "volumemixer.ui.remove", Ui.Sign.REMOVE, end, y, page.remove, tools);
-        if (page.ordered) {
-            end = tool("tool/down", "volumemixer.ui.down", Ui.Sign.DOWN, end, y, page.down, tools);
-            end = tool("tool/up", "volumemixer.ui.up", Ui.Sign.UP, end, y, page.up, tools);
+    /** In place of the trail and the list at the side, where there is no room for them. */
+    private void places(float x, float y, float h, float room) {
+        PlaceData open = view.openPlace();
+        Text name = open == null ? view.host.name() : open.name;
+        float w = Math.min(room, ui.buttonWidth(name, null, true));
+        List<Button> entries = new ArrayList<>();
+        for (PlaceData place : view.places) {
+            Button entry = Button.of(place.name, () -> view.go(place.path)).icon(place.icon).chosen(place == open);
+            entries.add(place.gap ? entry.gap() : entry);
         }
-        if (page.tabs.size() > 1 && page.back == null) tabs(x, y, end);
-        else if (page.titleField != null) {
-            float left = x + (sizes.tiny ? 34 : sizes.name);
-            String name = Text.of("volumemixer.ui.name").get();
-            ui.text(name, x, y, sizes.name, CONTROL, Role.TEXT);
-            Edit.Field field = new Edit.Field(page.titleField.get(), name, false, text -> {
-                if (!page.titleValid.test(text)) return false;
-                page.titleField.set(text);
-                return true;
-            });
-            ui.field("name", name, field, left, y, end - left - 4, CONTROL, view.now() / 500 % 2 == 0);
-            state.topIds.add("name");
-        } else if (page.title != null) ui.text(page.title, x, y, end - x, CONTROL, Role.TEXT);
-        state.topIds.addAll(tools);
+        over.offer("places", () -> over.popup(Popup.menu(entries)));
+        ui.button("places", null, name, true, false, x, y + (h - Sizes.CONTROL) / 2, w, () -> view.toggleOver("places"));
     }
 
-    private float tool(String id, String key, Ui.Sign sign, float end, float y, Runnable action, List<String> ids) {
-        Hit hit = ui.button(id, Text.of(key).get(), sign, end - CONTROL, y, action);
-        if (ui.over(hit)) ui.tip(Text.of(key).get(), hit.x, y, CONTROL);
-        if (action != null) ids.add(0, id);
-        return end - CONTROL - 2;
+    private void side() {
+        float x = s.innerX(), y = s.pageY(), h = s.pageH(), right = x + s.side;
+        float[] before = ui.area(x, y, s.side, h);
+        // Its lower left corner is that of the window.
+        ui.c.shapes.round(x, y - Sizes.ROUND_WINDOW, s.side + Sizes.ROUND_WINDOW, h + Sizes.ROUND_WINDOW, Sizes.ROUND_WINDOW - 1, ui.theme.side);
+        ui.c.upright(right - 1, y, h, ui.theme.line);
+        float content = 2 * SIDE_PADDING - s.placeGap;
+        for (PlaceData place : view.places) content += (hasLine(place) ? 2 * BUTTON_GAP + 1 + s.placeGap : 0) + s.place + s.placeGap;
+        float at = y + SIDE_PADDING - view.sideScroll(h, Math.max(0, content - h));
+        PlaceData open = view.openPlace();
+        for (PlaceData place : view.places) {
+            if (hasLine(place)) {
+                ui.c.line(x, at + BUTTON_GAP, s.side - 1, ui.theme.line);
+                at += 2 * BUTTON_GAP + 1 + s.placeGap;
+            }
+            entry(place, place == open, open == null && hasNothingAbove(place), x + SIDE_PADDING, at, s.side - 2 * SIDE_PADDING - 1);
+            at += s.place + s.placeGap;
+        }
+        ui.leave(before);
     }
 
-    private void tabs(float x, float y, float end) {
-        int n = page.tabs.size();
-        String[] names = new String[n];
-        float sum = 0;
-        for (int i = 0; i < n; i++) {
-            PageData.Tab tab = page.tabs.get(i);
-            names[i] = tab.name.get() + (tab.count > 0 ? " " + tab.count : "");
-            sum += ui.width(names[i]);
-        }
-        if (sum + 8 * (n - 1) > end - x) {
-            sum = 0;
-            for (int i = 0; i < n; i++) sum += ui.width(names[i] = page.tabs.get(i).name.get());
-        }
-        float gap = Math.max(4, Math.min(14, (float) Math.floor((end - x - sum) / (n - 1)))), left = x;
-        ui.line(x, sizes.top + sizes.head, sizes.body);
-        state.tabAt = openTab();
-        for (int i = 0; i < n; i++) {
-            List<String> path = page.tabs.get(i).path;
-            float w = ui.width(names[i]);
-            boolean on = i == state.tabAt;
-            Hit hit = ui.hit("tab/" + i, left - gap / 2, sizes.top, w + gap, sizes.head + 1, (px, py) -> view.go(path));
-            hit.spoken = Ui.say(on ? "chosen_tab" : "tab", names[i]);
-            ui.text(names[i], left, y, w + 1, CONTROL, on || ui.over(hit) ? Role.TEXT : Role.QUIET);
-            if (on) ui.fill(left, sizes.top + sizes.head - 1, w, 1.5f, Role.ACCENT);
-            state.topIds.add(hit.id);
-            left += w + gap;
-        }
-    }
+    private boolean hasNothingAbove(PlaceData place) { return view.places.get(0) == place; }
 
-    private int openTab() {
-        int best = 0;
-        for (int i = 0; i < page.tabs.size(); i++) {
-            List<String> path = page.tabs.get(i).path;
-            boolean longer = path.size() > page.tabs.get(best).path.size() || best == 0;
-            if (MenuView.beginsWith(view.memory.path, path) && longer) best = i;
-        }
-        return best;
-    }
+    private boolean hasLine(PlaceData place) { return place.gap && !hasNothingAbove(place); }
 
-    private void arrow() {
-        float w = view.isHome() ? 26 : 28;
-        Hit hit = ui.hit("back", sizes.left, sizes.top, w, sizes.head, (px, py) -> view.up());
-        hit.spoken = Ui.say("button", Text.of("volumemixer.ui.back").get());
-        boolean hot = ui.over(hit);
-        ui.large(sizes.left, sizes.top, w, sizes.head, ui.color(hot ? Role.HOVER : Role.RAISED));
-        ui.backArrow(sizes.left, sizes.top, w, sizes.head, ui.color(hot ? Role.TEXT : Role.QUIET));
-    }
-
-    private void places() {
-        List<PlaceData> places = view.places;
-        int gaps = 0;
-        boolean swatches = false;
-        for (PlaceData place : places) {
-            if (place.gap) gaps++;
-            swatches |= place.swatch != null;
-        }
-        float y = sizes.top + sizes.head + 3, gap = sizes.big ? 11 : sizes.low ? 5 : 8;
-        float h = Math.min(sizes.big ? 18 : 16, (float) Math.floor((bottom - y - 2 - gaps * gap) / places.size()));
-        int open = view.openPlace(), focused = state.byKey && state.region == Region.SIDE ? open : -1;
-        for (int i = 0; i < places.size(); i++) {
-            PlaceData place = places.get(i);
-            if (place.gap) y += gap;
-            place(place, i, y, h, i == open, i == focused, swatches);
-            y += h;
-        }
-    }
-
-    private void place(PlaceData place, int i, float y, float h, boolean open, boolean focused, boolean swatches) {
-        float x = sizes.left + 6, w = sizes.side - 6, textX = x + 7;
-        Hit hit = ui.hit("place/" + i, sizes.left, y, sizes.side, h, (px, py) -> view.go(place.path));
-        String name = place.name.get(), count = "";
-        if (place.isChanges() && view.changeCount > 0) count = view.changeCount > 99 ? "99+" : String.valueOf(view.changeCount);
-        hit.spoken = Ui.say(open ? "chosen_place" : "place", count.isEmpty() ? name : name + " " + count);
-        boolean hot = ui.over(hit);
-        if (open || hot) ui.round(x, y + 0.5f, w, h - 1, open ? Role.RAISED : Role.HOVER);
-        if (open) ui.fill(x, y + 2.5f, 1.5f, h - 5, Role.ACCENT);
-        if (place.swatch != null) ui.swatch(x + w - 13, y + (h - 8) / 2, place.swatch);
-        boolean quiet = place.quiet || swatches && place.swatch != null && place.swatch.argb() == 0 && !place.swatch.isHidden();
-        Role role = place.wrong ? Role.ALERT : quiet && !open && !hot ? Role.QUIET : Role.TEXT;
-        float room = w - 10 - (count.isEmpty() ? place.swatch != null ? 12 : 0 : ui.width(count) + 6);
-        ui.keyed = focused;
-        ui.text(place.name, textX, y, room, h, role);
-        ui.keyed = false;
-        ui.text(count, x, y, w - 5, h, Role.QUIET, 1);
-        if (focused) ui.ring(x + 1.5f, y + 2, w - 3, h - 4);
-    }
-
-    private void foot() {
-        ui.line(sizes.left + 6, bottom, sizes.menuWidth() - 12);
-        float y = bottom + 4, left = sizes.left + 6, right = sizes.right - 6 - DONE;
-        String done = Text.of("volumemixer.ui.done").get(), undo = Text.of("volumemixer.ui.undo").get(), notice = state.notice;
-        Role role = state.noticeIsBad ? Role.ALERT : Role.ACCENT;
-        ui.mainButton("done", done, right, y, DONE, view::close);
-        right -= DONE + 3;
-        boolean canUndo = view.store.canUndo();
-        ui.button("undo", undo, false, right, y, DONE, canUndo ? () -> view.undo(false) : null);
-        if (notice == null && !view.store.isSaved()) {
-            notice = Text.of("volumemixer.ui.not_saved").get();
-            role = Role.ALERT;
-        }
-        for (int i = 0; i < page.buttons.size() && !(state.notice != null && sizes.tiny); i++) {
-            Button button = page.buttons.get(i);
-            String name = button.name().get();
-            float w = Math.max(DONE, ui.buttonWidth(name));
-            ui.button("foot/" + i, name, button.isRed(), left, y, w, button.action());
-            if (button.action() != null) state.footIds.add("foot/" + i);
-            left += w + 3;
-        }
-        if (notice != null) ui.text(notice, left + 5, y, right - left - 10, CONTROL, role);
-        if (canUndo) state.footIds.add("undo");
-        state.footIds.add("done");
-    }
-
-    private void ringAroundButton() {
-        Hit hit = state.byKey && (state.region == Region.TOP || state.region == Region.FOOT) ? state.hit(state.focus) : null;
-        if (hit == null) return;
-        boolean tab = hit.id.startsWith("tab/");
-        ui.ring(hit.x, hit.y + (tab ? 2 : 0), hit.w, hit.h - (tab ? 4 : 0));
+    private void entry(PlaceData place, boolean isOpen, boolean takesFocus, float x, float y, float w) {
+        Hit hit = ui.hit("place/" + String.join("/", place.path), x, y, w, s.place, () -> view.go(place.path));
+        hit.group = "side";
+        hit.hasFocus = isOpen || takesFocus;
+        hit.spoken = Ui.say(isOpen ? "chosen_place" : "place", place.name.get());
+        boolean lit = ui.over(hit) || isOpen;
+        if (isOpen) ui.card(x, y, w, s.place, Sizes.ROUND, ui.theme.control);
+        int ink = lit ? ui.theme.ink : ui.theme.quiet;
+        float at = x + BEFORE_BUTTON;
+        ui.icon(place.icon, at, y, s.place, Sizes.ICON, ink);
+        at += Sizes.ICON + BEFORE_BUTTON;
+        ui.text(place.name, isOpen ? Weight.STRONG : Weight.TEXT, at, y, x + w - BEFORE_BUTTON - at + 1, s.place, ink);
     }
 }

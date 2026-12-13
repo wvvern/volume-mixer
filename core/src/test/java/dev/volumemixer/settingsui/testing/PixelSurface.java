@@ -21,10 +21,10 @@ public final class PixelSurface implements Surface {
         public final int width, height;
         final int[] argb;
 
-        Texture(int width, int height, int[] argb) {
+        Texture(int width, int height) {
             this.width = width;
             this.height = height;
-            this.argb = argb.clone();
+            this.argb = new int[width * height];
         }
     }
 
@@ -46,8 +46,10 @@ public final class PixelSurface implements Surface {
     @Override public int scale() { return scale; }
 
     @Override
-    public void upload(String name, int w, int h, int[] argb) {
-        textures.put(name, new Texture(w, h, argb));
+    public void upload(String name, int w, int h, int[] argb, int left, int top, int right, int bottom) {
+        Texture known = textures.get(name);
+        if (known == null || known.width != w || known.height != h) textures.put(name, known = new Texture(w, h));
+        for (int y = top; y < bottom; y++) System.arraycopy(argb, y * w + left, known.argb, y * w + left, right - left);
         calls.add("upload " + name);
     }
 
@@ -72,7 +74,7 @@ public final class PixelSurface implements Surface {
                     float u = at[o + 4] + (at[o + 6] - at[o + 4]) * (x + 0.5f - at[o]) / (at[o + 2] - at[o]);
                     float v = at[o + 5] + (at[o + 7] - at[o + 5]) * (y + 0.5f - at[o + 1]) / (at[o + 3] - at[o + 1]);
                     int texel = texture.argb[(int) (v * texture.height) * texture.width + (int) (u * texture.width)];
-                    pixels[y * width + x] = blend(pixels[y * width + x], multiply(texel, argb[i]));
+                    if (texel >>> 24 > 0) pixels[y * width + x] = blend(pixels[y * width + x], multiply(texel, argb[i]));
                 }
             }
         }
@@ -128,12 +130,12 @@ public final class PixelSurface implements Surface {
     }
 
     @Override
-    public void text(String text, boolean unifont, boolean shadow, int x, int y, int size, int argb, int left, int top, int right, int bottom) {
+    public void text(String text, boolean shadow, int x, int y, int size, int argb, int left, int top, int right, int bottom) {
         calls.add("text " + text + " " + x + " " + y);
     }
 
     @Override
-    public int textWidth(String text, boolean unifont) {
+    public int textWidth(String text) {
         return 8 * text.length();
     }
 }

@@ -14,13 +14,12 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 
 /**
- * Opens every page of the home page and of one mod at five sizes, scrolls each to its end, measures whether words lie over others or are cut,
+ * Opens every page of the home page and of one mod at four sizes, scrolls each to its end, measures whether words lie over others or are cut,
  * and saves a picture. It finds the pages by itself: all places, their tabs, and the pages that it is told.
  */
 public final class MenuWalk {
-    /** Width, height and scale. They fit into a window of 1600 x 900. */
-    private static final int[][] SIZES = {{320, 240, 3}, {427, 240, 3}, {480, 270, 3}, {640, 360, 2}, {960, 540, 1}};
-    private static final List<String> THEME = Collections.singletonList("theme");
+    /** Width and height in real pixels, and the scale of the game. They fit into a window of 1600 x 900. */
+    private static final int[][] SIZES = {{640, 480, 2}, {854, 480, 2}, {1280, 720, 3}, {1600, 900, 1}};
     private static final int FRAMES = 3, ROWS = 3, MOST_SCROLLS = 40;
 
     private final MenuGame game;
@@ -92,7 +91,6 @@ public final class MenuWalk {
         seen.clear();
         if (atHome) {
             add(Collections.emptyList());
-            add(THEME);
         } else {
             for (List<String> path : view.paths()) add(path);
             if (open.isEmpty()) problems.add("no page of the mod was found");

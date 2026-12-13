@@ -4,17 +4,17 @@
 [![Modrinth version](https://img.shields.io/modrinth/v/volume-mixer?logo=modrinth&label=modrinth)](https://modrinth.com/mod/volume-mixer)
 [![Modrinth downloads](https://img.shields.io/modrinth/dt/volume-mixer?logo=modrinth&label=downloads)](https://modrinth.com/mod/volume-mixer)
 
-Volume Mixer is a client-side Minecraft mod that sets the volume of each sound on its own. Turn down the sound that annoys you, mute it, or do the same for a whole group: all zombies, all footsteps, or everything of one mod.
+Volume Mixer is a client-side Minecraft mod that sets the volume of each sound on its own. Turn down the sound that annoys you, mute it, or do the same for a whole group, such as all footsteps, all monsters or the music.
 
 It works with every sound of the game, of other mods, of resource packs and of servers, and it changes nothing but the volume that you hear.
 
 ## Features
 
 - **A volume for each sound:** From 0% to 100% of what the game plays, with a mute button that keeps the volume.
-- **One slider for many sounds:** All footsteps, note blocks, explosions or villagers, all mobs, or everything of one mod. A sound with its own level keeps it.
-- **Filter:** Find sounds by their name, their id or their subtitle, and set all results at once, such as every `step`.
+- **One slider for many sounds:** All blocks, mobs, items or music, and parts of them, such as footsteps, note blocks, explosions or villagers. A sound with its own level keeps it.
+- **Search:** Find sounds by their name, their id or their subtitle.
 - **Recent:** A list of the last sounds that played, the newest first, to find the one that you just heard.
-- **Play:** Hear a sound of the list at its level.
+- **Play:** Hear a sound at its level, or one of a family.
 - **Undo:** Every change can be taken back.
 - **At once:** A change counts for the sounds that play right now. An edit of `config.json` on disk loads within a second.
 - **No loader API needed:** Fabric API is not required.
@@ -54,16 +54,16 @@ Press `F9` in a game to open the settings menu. It also opens from the mods list
 
 All mods with this menu share the key and the first page, which turns each of them on and off. When Volume Mixer is off, all sounds play as the game sets them. Your settings stay.
 
-- **Main:** All sounds, then what you hear most: footsteps, hits, explosions, note blocks, doors and so on.
+- **Main:** Blocks, Mobs, Items, Music, Ambience and Other. Each opens to its families, such as Footsteps, Doors and chests, Monsters or Rain and thunder.
 - **Recent:** The last 100 different sounds, also the muted ones. Open the menu again to update it.
-- **All:** Every sound, under Blocks, Mobs, Items, Music, Ambience and Other. Each of them and each group in them has its own level. Click one to open it. The sounds of other mods are under Other.
+- **All sounds:** Every sound of the game, of other mods and of resource packs, with a search.
 - **Keys:** A key that turns the mod on and off. None is set at first. Backspace takes a key away.
 
-The filter on All searches every sound. The words can be parts of the name, the id or the subtitle, in any order. The first row of the results sets them all.
+The words of a search can be parts of the name, the id or the subtitle, in any order.
 
-Each row has a slider and `Mute`. Click the number to type it. Click the name of a sound to play it. `Mixed` means that some sounds in the row play at another level. A slider for many sounds does not change the own levels in it. `Mute` silences them all, and they have their levels back when you take it off. You can then unmute one of them, such as a single sound of a muted family. A mute of a larger group, such as All sounds, still silences it, and it plays again when you take that mute off.
+Each row has a slider, a button for Mute and one for Play. A slider for many sounds does not change the own levels in it. Mute silences them all, and they have their levels back when you take it off. You can then unmute one of them, such as Footsteps while Blocks is muted, or a single sound. A later mute of a larger group still silences it, and it plays again when you take that mute off.
 
-The keyboard works too: Tab goes from part to part, the arrows move and change a slider, Space mutes, Enter plays a sound or opens a group, Delete resets, Ctrl+Z is Undo.
+The keyboard works too: Tab goes from part to part, the arrows move a slider, Enter presses a button, Ctrl+Z is Undo.
 
 ## Configuration
 
@@ -81,7 +81,7 @@ Settings are stored in `config/volumemixer/config.json`. Changes on disk are che
 }
 ```
 
-- `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a part of the page All, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own volume of a sound counts first, then its family, its groups, its part of the page All, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
+- `levels`: the key is the id of a sound, or a group: the start of an id and `.*`, the name of a mod and `:*`, or `*` for all sounds. A name with `#` is a family of sounds, such as `#footsteps`, or a group of the page Main, such as `#page.blocks` ([all names](core/src/main/resources/dev/volumemixer/core/config/sound-sets.json)). The own volume of a sound counts first, then its family, its groups, its group of the page Main, and `*`. Sounds of the game have no `minecraft:`. Names that this version does not have do nothing, so one file can serve many versions.
 - `volume`: a whole number from 0 to 100. `muted`: true or false. A missing field takes its default, 100 and false; a mute or an exception without a volume keeps that of the wider key. A mute silences every sound in its key.
 - `exceptionTo`: a list of wider muted keys that do not silence this one, such as `["#footsteps"]` for one sound that plays although Footsteps is muted. Any other mute still counts. It ends when that mute is taken off. `"muted": false`, as the first release writes it, is an exception to every mute around the key.
 - `keys`: `toggle` turns the mod on and off. A key name such as `F6`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`.
@@ -93,7 +93,7 @@ Settings are stored in `config/volumemixer/config.json`. Changes on disk are che
 - Up to 1.21.5, the game stops the sounds that are at 0 when you move one of its own volume sliders. A song that you muted while it played does not come back after that.
 - Subtitles of muted sounds stay as each Minecraft version handles silent sounds: 1.12.2 and 1.21.6 and later show them, 1.16.5 to 1.21.5 do not.
 - Volume Mixer does not make a sound louder than the game plays it.
-- A sound of another mod is in a row of the page Main, such as Footsteps, only when its id is like those of the game. Every sound is on the page All.
+- A sound of another mod is in a family, such as Footsteps, only when its id is like those of the game. Else it is in Other. Every sound is on the page All sounds.
 - 1.8.9 has no subtitles. Its sounds have names from a table in the mod.
 - Development and the automated tests run on Linux.
 

@@ -1,12 +1,10 @@
 package dev.volumemixer.core.sounds;
 
 import dev.volumemixer.core.config.Json;
-import dev.volumemixer.core.config.SoundId;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -19,7 +17,7 @@ import java.util.regex.Pattern;
 
 // The name of each sound, once in a game: a subtitle in the language of the player, or else English words.
 final class SoundNames {
-    private static final Map<?, ?> SOUNDS, GROUPS;
+    private static final Map<?, ?> SOUNDS;
     // The subtitles of these are the same for all blocks, such as "Block broken".
     private static final Pattern OF_A_BLOCK = Pattern.compile("block\\.\\w+\\.(break|place|step|fall|hit)");
     private static final Pattern NO_LETTERS = Pattern.compile("[^\\p{L}\\p{N}]+");
@@ -28,9 +26,7 @@ final class SoundNames {
     private static final Map<String, String> BEFORE_THE_NAME = new HashMap<String, String>(), WORDS_OF_AMBIENCE = new HashMap<String, String>();
 
     static {
-        Map<?, ?> names = Json.resource(SoundNames.class, "names.json");
-        SOUNDS = (Map<?, ?>) names.get("sounds");
-        GROUPS = (Map<?, ?>) names.get("groups");
+        SOUNDS = Json.resource(SoundNames.class, "names.json");
         BEFORE_THE_NAME.put("music", "Music: ");
         for (String discs : new String[]{"music_disc", "record", "records"}) BEFORE_THE_NAME.put(discs, "Disc ");
         WORDS_OF_AMBIENCE.put("loop", "background");
@@ -125,16 +121,7 @@ final class SoundNames {
         return human(told.subList(0, told.size() - 1)) + ": " + last.replace('_', ' ');
     }
 
-    // "Iron golem" for "entity.iron_golem.*", "Create" for "create:*" and "Block saw" for "create:block.saw.*".
-    static String ofGroup(String group) {
-        if (GROUPS.containsKey(group)) return (String) GROUPS.get(group);
-        String name = SoundId.name(group);
-        if (group.endsWith(":*")) return human(Collections.singletonList(name));
-        List<String> path = path(name);
-        return human(path.size() > 1 && name.indexOf(':') < 0 ? path.subList(1, path.size()) : path);
-    }
-
-    static String human(List<String> words) {
+    private static String human(List<String> words) {
         String text = String.join(" ", words).replace('_', ' ').trim();
         return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1);
     }
