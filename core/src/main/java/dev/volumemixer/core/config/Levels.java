@@ -67,6 +67,23 @@ public final class Levels {
         return next;
     }
 
+    public Map<String, Level> entries() { return new TreeMap<String, Level>(own); }
+
+    // The file has more for this key than this version understands.
+    public boolean hasOtherSettings(String key) { return kept.containsKey(key); }
+
+    public Levels withEntries(Map<String, Level> entries) {
+        Levels next = new Levels(entries, kept);
+        for (String key : own.keySet()) if (!entries.containsKey(key)) next.kept.remove(key);
+        for (Map.Entry<String, Level> entry : entries.entrySet()) {
+            String key = entry.getKey();
+            if (entry.getValue().equals(own.get(key))) continue;
+            Object others = next.kept.remove(key);
+            if (others instanceof Map) next.keepUnchanged(key, (Map<?, ?>) others, of(key), entry.getValue());
+        }
+        return next;
+    }
+
     private void keepUnchanged(String key, Map<?, ?> others, Level before, Level now) {
         Map<Object, Object> unchanged = new LinkedHashMap<Object, Object>(others);
         if (now.volume != before.volume) unchanged.remove("volume");
