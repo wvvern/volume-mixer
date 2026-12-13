@@ -52,6 +52,14 @@ class CatalogTest {
     }
 
     @Test
+    void theWoolOf1122HasItsNameOfToday() {
+        Catalog catalog = withSubtitles("block.cloth.step", "Footsteps");
+        assertEquals("Wool: step", catalog.name("block.cloth.step"));
+        assertEquals("Wool", catalog.name("block.cloth.*"));
+        assertEquals(Collections.singletonList("block.cloth.step"), catalog.find("wool"));
+    }
+
+    @Test
     void aSubtitleIsTheNameAndTheIdTellsEqualOnesApart() {
         Catalog catalog = withSubtitles("entity.zombie.ambient", "Zombie groans",
                 "block.wool.break", "Block broken",
