@@ -9,6 +9,7 @@ import dev.volumemixer.core.config.SoundSets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -173,7 +174,10 @@ public final class Mix {
             List<String> around = SoundSets.around(sound);
             if (Levels.level(around.subList(around.indexOf(key) + 1, around.size()), entries).volume != volume) return;
         }
-        change(key, entries, entry -> entry.withVolume(null));
+        Map<String, Entry> without = new HashMap<String, Entry>(entries);
+        change(key, without, entry -> entry.withVolume(null));
+        // Without it the row can show the level of most sounds in it, and the slider would jump there.
+        if (new Mix(catalog, levels.withEntries(without)).state(key).level.volume == volume) change(key, entries, entry -> entry.withVolume(null));
     }
 
     // The entries inside the key stay.

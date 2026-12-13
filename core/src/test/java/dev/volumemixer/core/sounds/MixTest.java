@@ -147,6 +147,8 @@ class MixTest {
             assertState(key, 70, false, false, true);
             for (String sound : CATALOG.sounds(key)) assertPlays(sound, 20);
             volume(key, 100);
+            assertState(key, 100, false, false, true);
+            reset(key);
             assertState(key, 20, false, false, false);
         }
     }
@@ -227,6 +229,19 @@ class MixTest {
         assertSilent("block.wool.step");
         assertPlays("block.sand.step", 100);
         unmute("block.wool.step");
+        assertEquals(Levels.NONE, levels);
+    }
+
+    @Test
+    void theSliderStaysWhereThePlayerPutsIt() {
+        volume("entity.player.*", 0);
+        volume("entity.zombie.*", 0);
+        volume("entity.*", 100);
+        assertState("entity.*", 100, false, true, true);
+        reset("entity.player.*");
+        reset("entity.zombie.*");
+        volume("entity.*", 50);
+        volume("entity.*", 100);
         assertEquals(Levels.NONE, levels);
     }
 
