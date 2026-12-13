@@ -57,7 +57,7 @@ public final class Mix {
     }
 
     public State state(String key) {
-        Entry own = levels.entries().get(key);
+        Entry own = levels.entry(key);
         State state = state(Collections.singletonList(key));
         return own == null || own.volume == null ? state : new State(state.level.withVolume(own.volume), state.mixed, state.changed);
     }

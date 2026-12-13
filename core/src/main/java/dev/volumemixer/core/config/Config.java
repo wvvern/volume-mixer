@@ -1,6 +1,7 @@
 package dev.volumemixer.core.config;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -41,6 +42,18 @@ public final class Config {
 
     public Config withLevels(Levels value) {
         return new Config(enabled, value, settingsKey, toggleKey, ConfigCodec.without(kept, "levels"));
+    }
+
+    public Config withToggleKey(String value) {
+        Map<String, Object> others = kept;
+        if (kept.get("keys") instanceof Map) {
+            Map<String, Object> keys = new LinkedHashMap<String, Object>();
+            for (Map.Entry<?, ?> key : ((Map<?, ?>) kept.get("keys")).entrySet()) keys.put((String) key.getKey(), key.getValue());
+            keys.put("toggle", value);
+            others = new LinkedHashMap<String, Object>(kept);
+            others.put("keys", keys);
+        }
+        return new Config(enabled, levels, settingsKey, value, others);
     }
 
     @Override

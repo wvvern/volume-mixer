@@ -2,6 +2,8 @@ package dev.volumemixer.core;
 
 import dev.volumemixer.core.config.Config;
 import dev.volumemixer.core.config.SoundId;
+import dev.volumemixer.settingsui.api.Settings;
+import dev.volumemixer.settingsui.api.Store;
 
 import java.io.File;
 import java.util.Optional;
@@ -18,6 +20,19 @@ public final class VolumeMixer {
     private final ConfigFile file;
     private final HotKeys hotKeys = new HotKeys();
     private final Heard heard = new Heard();
+    private final Store<Config> store = Store.of(new Settings<Config>() {
+        @Override public Config now() { return config; }
+
+        @Override public void show(Config next) { apply(next); }
+
+        @Override
+        public boolean keep() {
+            save();
+            return !unsaved();
+        }
+
+        @Override public void left() { platform.preview(null); }
+    });
     private volatile Config config;
     private Config inFile;
     private boolean volumesStale;
@@ -60,6 +75,9 @@ public final class VolumeMixer {
     }
 
     public Heard recentlyHeard() { return heard; }
+
+    // Every change of the player goes through here, so that Undo takes it back.
+    public Store<Config> store() { return store; }
 
     public Platform platform() { return platform; }
 
@@ -111,8 +129,7 @@ public final class VolumeMixer {
         if (action == HotKeys.Action.SETTINGS) platform.openSettings();
         if (action == HotKeys.Action.TOGGLE) {
             loadFileEdit();
-            apply(config.withEnabled(!config.enabled));
-            save();
+            store.edit(now -> now.withEnabled(!now.enabled));
             platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
         }
     }

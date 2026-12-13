@@ -95,6 +95,9 @@ public final class Levels {
 
     public Map<String, Entry> entries() { return new TreeMap<String, Entry>(own); }
 
+    // Null without one.
+    public Entry entry(String key) { return own.get(key); }
+
     // The file has more for this key than this version understands.
     public boolean hasOtherSettings(String key) { return kept.containsKey(key); }
 
