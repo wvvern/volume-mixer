@@ -79,9 +79,15 @@ wait 5
 menu click volumemixer.toggle
 wait 5
 screenshot 07-press-a-key
-menu press j
+menu press F6
 wait 20
 screenshot 08-key
+# On 1.8.9 the game has an own use for F6.
+menu click volumemixer.toggle
+wait 5
+menu press j
+wait 5
+menu part volumemixer.toggle = On, off, key, J
 menu press Escape
 wait 20
 menu press Escape
