@@ -19,6 +19,11 @@
 
     <module name="SuppressWarningsFilter"/>
 
+    <!-- The copy of settings-ui follows the rules of its own repository. -->
+    <module name="BeforeExecutionExclusionFileFilter">
+        <property name="fileNamePattern" value="[\\/]dev[\\/]volumemixer[\\/]settingsui[\\/]"/>
+    </module>
+
     <!-- Text hygiene -->
     <module name="FileTabCharacter"/>
     <module name="NewlineAtEndOfFile">

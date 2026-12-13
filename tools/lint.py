@@ -1,4 +1,6 @@
 import argparse
+import hashlib
+import json
 import re
 import subprocess
 from collections.abc import Callable, Iterable, Iterator
@@ -32,6 +34,9 @@ VERSION = re.compile(r"[0-9]+\.[0-9]+(\.[0-9]+)?")
 BOUNDARY_TABLE = "docs/architecture.md"
 NODE_PROPERTIES = project.node_properties_file("*")
 GIT_BINARY_SNIFF_SIZE = 8000
+# The copy of settings-ui follows the rules of its own repository, and nobody edits it here.
+LIBRARY_LOCK = "settings-ui.lock"
+LIBRARY_COPY = re.compile(rf"/(java|resources)/(dev/{project.MOD_ID}/|assets/{project.MOD_ID}_)settingsui/")
 
 
 @dataclass(frozen=True)
@@ -57,6 +62,14 @@ class Tree:
 
     def matching(self, pattern: str) -> Iterator[str]:
         return (file for file in self.files if Path(file).match(pattern))
+
+
+def library_copy(tree: Tree) -> Iterator[Problem]:
+    wanted = json.loads(tree.text(LIBRARY_LOCK))["files"]
+    now = {file for file in tree.files if LIBRARY_COPY.search(file)}
+    for file in sorted(now | wanted.keys()):
+        if file not in now or hashlib.sha256((tree.root / file).read_bytes()).hexdigest() != wanted.get(file):
+            yield Problem(file, f"not as in {LIBRARY_LOCK}: change it in settings-ui and copy it again with its tools/sync.py")
 
 
 def binary_to_git(data: bytes) -> bool:
@@ -176,4 +189,5 @@ CHECKS: tuple[Callable[[Tree], Iterable[Problem]], ...] = (
 def main(arguments: list[str]) -> int:
     argparse.ArgumentParser(prog="python -m tools lint", description="Repository checks beyond Checkstyle.").parse_args(arguments)
     tree = Tree.of_git(project.ROOT)
-    return report(problem for check in CHECKS for problem in check(tree))
+    own = Tree(tree.root, tuple(file for file in tree.files if not LIBRARY_COPY.search(file)))
+    return report([*library_copy(tree), *(problem for check in CHECKS for problem in check(own))])
