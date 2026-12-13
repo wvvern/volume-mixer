@@ -255,7 +255,7 @@ final class Rows {
         draw(row, x, y, w, h, x + sizes.name, w - sizes.name);
         ui.keyed = false;
         if (focused && !cells && !list) {
-            ui.ring(x - 2, y, w + 4, Math.max(row.kind == Kind.COLOR ? CONTROL : h, CONTROL + (resetBelow ? 6 : 0)));
+            ui.ring(x - 2, y, w + 4, Math.max(row.kind == Kind.COLOR ? CONTROL : h, CONTROL + (resetBelow ? 4 : 0)));
         }
         if (reset) mark(row, x, y, fullWidth);
     }
@@ -336,7 +336,7 @@ final class Rows {
         resetBelow = resetRoom > 0 && ui.width(name) > room - resetRoom && y + 20 <= ui.areaBottom();
         ui.text(row.name, x, y, resetBelow ? room : room - resetRoom, h, Role.TEXT);
         detail(row.detail, name, x, y, room, h, isFocused(row.id));
-        if (resetBelow) resetWord(row, x + ui.width(reset) + 2, y + 12, 8);
+        if (resetBelow) resetWord(row, x + ui.width(reset) + 1, y + 12, 8);
         else resetWord(row, wordRight, y, h);
     }
 
