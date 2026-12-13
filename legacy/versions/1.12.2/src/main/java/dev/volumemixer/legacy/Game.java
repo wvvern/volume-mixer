@@ -9,7 +9,6 @@ import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.audio.SoundEventAccessor;
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.audio.SoundManager;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
@@ -23,10 +22,6 @@ public final class Game {
     private static ISound preview;
 
     private Game() {}
-
-    public static FontRenderer font() {
-        return Minecraft.getMinecraft().fontRenderer;
-    }
 
     public static File gameDir() {
         return Minecraft.getMinecraft().gameDir;

@@ -271,8 +271,7 @@ class MixTest {
                     assertEquals(was, now, sound + " is not in " + key);
                     continue;
                 }
-                String source = before.source(sound);
-                boolean own = source != null && around.indexOf(source) < around.indexOf(key);
+                boolean own = around.subList(0, around.indexOf(key)).stream().anyMatch(at -> before.has(at) && before.entry(at).volume != null);
                 assertEquals(action == 0 && !own ? volume : was.volume, now.volume, sound + " in " + key);
                 if (action == 1) assertTrue(now.muted, sound + " in " + key);
                 if (action == 2 && !was.muted) assertFalse(now.muted, sound + " in " + key);

@@ -63,13 +63,6 @@ final class ModernPlatform implements Platform {
 
     @Override public void takeMenuKey(String id) { SettingsMenu.takeKey(id); }
 
-    @Override public void openSettings() { SettingsMenu.host().open(null); }
-
-    @Override
-    public String clipboard() {
-        return Minecraft.getInstance().keyboardHandler.getClipboard();
-    }
-
     @Override
     public Collection<String> soundIds() {
         return Minecraft.getInstance().getSoundManager().getAvailableSounds().stream().map(id -> SoundId.shorten(id.toString()))

@@ -17,7 +17,6 @@ public final class RecordingPlatform implements Platform {
     public final Set<String> keysDown = new HashSet<String>();
     public final Map<String, String> subtitles = new HashMap<String, String>();
     public Collection<String> sounds = new ArrayList<String>();
-    public int settingsOpened;
     public int volumeRefreshes;
     public String previewed, menuKey;
 
@@ -45,8 +44,6 @@ public final class RecordingPlatform implements Platform {
     @Override public void showMessage(String message) { messages.add(message); }
     @Override public boolean isKeyDown(String id) { return keysDown.contains(id); }
     @Override public void takeMenuKey(String id) { menuKey = id; }
-    @Override public void openSettings() { settingsOpened++; }
-    @Override public String clipboard() { return "pasted"; }
     @Override public Collection<String> soundIds() { return sounds; }
     @Override public String subtitle(String id) { return subtitles.get(id); }
     @Override public void refreshVolumes() { volumeRefreshes++; }

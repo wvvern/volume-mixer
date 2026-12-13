@@ -10,7 +10,7 @@ menu controls Mod settings = F9, 1 entry
 menu press F9
 wait 20
 menu screen MenuScreen
-menu at 
+menu at
 screenshot 01-home
 menu press Escape
 wait 20

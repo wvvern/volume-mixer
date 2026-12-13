@@ -62,23 +62,9 @@ public final class Levels {
         return new Level(volume == null ? Level.MAX : volume, muted != null && muted);
     }
 
-    // The key whose entry gives the volume, or null when no entry does.
-    public String source(String key) {
-        for (String at : around(key)) if (own.containsKey(at) && own.get(at).volume != null) return at;
-        return null;
-    }
-
     public boolean has(String key) { return own.containsKey(key); }
 
     public Set<String> keys() { return Collections.unmodifiableSet(own.keySet()); }
-
-    public int countInside(String group) {
-        String start = group.substring(0, group.length() - SoundId.ALL.length());
-        int inside = own.subMap(start, start + Character.MAX_VALUE).size();
-        if (has(group)) inside--;
-        // The sound "a.b" is in the group "a.b.*".
-        return group.endsWith(".*") && has(SoundId.name(group)) ? inside + 1 : inside;
-    }
 
     // An entry that gives a key the level that the key has without it is dropped, unless the file has more settings for it.
     public Levels with(Collection<String> keys, UnaryOperator<Level> change) {

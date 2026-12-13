@@ -14,6 +14,8 @@ public interface HarnessHost {
 
     void runCommand(String command);
 
+    void openSettings();
+
     void closeScreen();
 
     void mouseButton(int guiX, int guiY, boolean down);

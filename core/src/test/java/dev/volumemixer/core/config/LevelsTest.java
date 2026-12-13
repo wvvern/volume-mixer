@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LevelsTest {
@@ -41,20 +40,18 @@ class LevelsTest {
         assertEquals(40, levels.of("entity.zombie.*").volume);
         assertEquals(80, levels.of("entity.zombie_horse.hurt").volume);
         assertEquals(80, levels.of("create:saw.start").volume);
-        assertEquals("entity.zombie.*", levels.source("entity.zombie.step"));
-        assertNull(Levels.NONE.source("entity.zombie.step"));
         assertEquals(Level.FULL, Levels.NONE.of("no.such.sound"));
     }
 
     @Test
     void aFamilyCountsBeforeTheGroupsAndAPageAfterThem() {
         Levels levels = mute(set(set(set(Levels.NONE, "*", 90), "#page.blocks", 70), "block.wool.*", 30), "#footsteps", true);
-        assertEquals("#footsteps", levels.source("block.wool.step"));
-        assertEquals("#footsteps", levels.source("block.of_a_later_version.step"));
-        assertEquals("#footsteps", levels.source("create:block.saw.step"));
-        assertEquals("block.wool.*", levels.source("block.wool.break"));
-        assertEquals("#page.blocks", levels.source("block.sand.break"));
-        assertEquals("*", levels.source("entity.zombie.step"));
+        assertTrue(levels.of("block.wool.step").muted);
+        assertTrue(levels.of("block.of_a_later_version.step").muted);
+        assertTrue(levels.of("create:block.saw.step").muted);
+        assertEquals(30, levels.of("block.wool.break").volume);
+        assertEquals(70, levels.of("block.sand.break").volume);
+        assertEquals(90, levels.of("entity.zombie.step").volume);
         assertEquals(55, set(levels, "block.wool.step", 55).of("block.wool.step").volume);
     }
 
@@ -98,21 +95,5 @@ class LevelsTest {
         assertEquals(Level.FULL, muted.of("block.wood.break"));
         assertEquals(Levels.NONE, muted.without(steps));
         assertEquals(30, before.of("block.sand.step").volume, "the levels of before stay as they are");
-    }
-
-    @Test
-    void entriesInsideAGroupAreCountedWithoutItsOwn() {
-        Levels levels = Levels.NONE;
-        for (String key : new String[]{"*", "entity.*", "entity.zombie.*", "entity.zombie.hurt", "entity.zombie_horse.hurt", "create:saw",
-                "weather.rain", "weather.rain.above"}) {
-            levels = mute(levels, key, !levels.of(key).muted);
-        }
-        assertEquals(7, levels.countInside("*"));
-        assertEquals(3, levels.countInside("entity.*"));
-        assertEquals(1, levels.countInside("entity.zombie.*"));
-        assertEquals(1, levels.countInside("create:*"));
-        assertEquals(2, levels.countInside("weather.rain.*"), "the sound with the name of the group is in it");
-        assertEquals(0, levels.countInside("block.*"));
-        assertTrue(levels.has("*"));
     }
 }

@@ -21,10 +21,6 @@ public interface Platform {
     // Makes the key the one that opens the settings menu of all mods, unless the player chose one for it already.
     void takeMenuKey(String id);
 
-    void openSettings();
-
-    String clipboard();
-
     // Every sound that the loaded resource packs, the game and its mods define.
     Collection<String> soundIds();
 

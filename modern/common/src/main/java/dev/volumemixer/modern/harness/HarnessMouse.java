@@ -1,11 +1,16 @@
 package dev.volumemixer.modern.harness;
 
 import com.mojang.blaze3d.platform.Window;
-import dev.volumemixer.modern.KeyCodes;
 import dev.volumemixer.modern.mixin.MouseHandlerInvoker;
 import net.minecraft.client.Minecraft;
 
 final class HarnessMouse {
+    //? if >=1.17 {
+    private static final int LEFT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+    //?} else {
+    /*private static final int LEFT = org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT;
+    *///?}
+
     private HarnessMouse() {}
 
     static void leftButton(int guiX, int guiY, boolean down) {
@@ -22,9 +27,9 @@ final class HarnessMouse {
         /*mouse.volumemixer$onMove(handle, x, y);
         *///?}
         //? if >=1.21.9 {
-        mouse.volumemixer$onButton(handle, new net.minecraft.client.input.MouseButtonInfo(KeyCodes.MOUSE_BUTTON_LEFT, 0), action);
+        mouse.volumemixer$onButton(handle, new net.minecraft.client.input.MouseButtonInfo(LEFT, 0), action);
         //?} else {
-        /*mouse.volumemixer$onPress(handle, KeyCodes.MOUSE_BUTTON_LEFT, action, 0);
+        /*mouse.volumemixer$onPress(handle, LEFT, action, 0);
         *///?}
     }
 

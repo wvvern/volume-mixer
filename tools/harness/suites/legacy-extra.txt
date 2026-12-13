@@ -27,7 +27,7 @@ mousedown 400 24
 wait 5
 mouseup 400 24
 wait 5
-menu part *#track = All sounds, slider, 70%
+menu part *#track = All sounds, slider, 73%
 screenshot 05-slider-dragged
 # The page "All", and its filter takes the keys.
 mousedown 35 71
@@ -41,7 +41,7 @@ mouseup 180 26
 wait 5
 type main menu
 wait 10
-menu part music.menu#track = Music: main menu, slider, 70%
+menu part music.menu#track = Music: main menu, slider, 73%
 screenshot 06-search
 menu click done
 wait 10

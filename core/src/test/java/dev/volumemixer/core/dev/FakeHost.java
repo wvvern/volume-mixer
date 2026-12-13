@@ -38,6 +38,8 @@ final class FakeHost implements HarnessHost {
 
     @Override public void runCommand(String command) { calls.add("run " + command); }
 
+    @Override public void openSettings() { calls.add("open settings"); }
+
     @Override public void closeScreen() { calls.add("close screen"); }
 
     @Override

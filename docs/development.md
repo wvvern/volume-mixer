@@ -98,17 +98,18 @@ Suites in `tools/harness/suites/`:
 
 | Suite | What it covers |
 |-------|----------------|
-| `boot` | The smallest run: title screen, settings screen, quit. Needs no world. |
-| `sounds` | The volume that OpenAL gets for a sound: at its start, while it plays, for a group, muted, and with the mod off; and the pages of the settings screen, a long list, and `Reset all`. |
+| `boot` | The smallest run: title screen, settings menu, quit. Needs no world. |
+| `sounds` | The volume that OpenAL gets for a sound: at its start, while it plays, for a group, muted, and with the mod off; also with changes made in the menu, and Undo. |
+| `menu` | The settings menu as a player uses it: the shared key, every page at five sizes, the tree on All, Recent, Changes, Undo, the keyboard alone, and other keys. |
 | `gains` | The gain of a source at 50%, at 0% and back at 100%, for a sound loaded whole, a short one and a stream, from the start and while it plays. |
 | `mod-list` | Forge and NeoForge from 1.16.5 on: the mod list, the entry of the mod and its Config button. The dev run shows no icon there, because the resources of `core/` are in another mod file. |
-| `legacy-extra` | 1.8.9 and 1.12.2 only: the mod list of Forge and its Config button, and the settings screen under the real mouse. |
+| `legacy-extra` | 1.8.9 and 1.12.2 only: the mod list of Forge and its Config button, and the settings menu under the real mouse. |
 
 Rules for suites:
 
 - A suite is a text file, one command per line, `#` for comments, ASCII only.
-- Suites are written for the newest Minecraft. `tools/harness/script.py` rewrites lines for older versions (`playsound` and the names of some sounds, `ui realclick` as `ui click` on legacy); a line that starts with `modern:` or `legacy:` runs only on that build.
-- Put a short `wait` after `ui` commands before a screenshot.
+- Suites are written for the newest Minecraft. `tools/harness/script.py` rewrites lines for older versions (`playsound` and the names of some sounds); a line that starts with `modern:` or `legacy:` runs only on that build.
+- Put a short `wait` after `menu` commands, because the menu answers in the next frame.
 
 Commands (see `Harness.addVerbs` and the classes next to it):
 
@@ -117,8 +118,10 @@ Commands (see `Harness.addVerbs` and the classes next to it):
 | `wait <ticks>` | Waits that many client ticks. After a stall the game runs up to ten ticks before it draws again, so the ticks of one frame count as one. |
 | `world <name>`, `waitworld` | Creates or opens a test world; waits until the player is in it. |
 | `run <command>` | Runs a game command on the singleplayer server (a rejected command fails the run). |
-| `settings open\|close`, `expect open\|closed` | Opens or closes the settings screen; checks it. |
-| `ui click <label>`, `ui realclick <label>`, `ui scroll <steps> <label>` | Drive the settings screen by the labels of its widgets (`realclick` uses the real pointer). Negative steps scroll down. |
+| `settings open\|close`, `expect open\|closed` | Opens or closes the settings menu; checks it. |
+| `menu open <page>`, `menu click <part>`, `menu part <part> = <words>`, `menu at <page>` | Opens a page, clicks a part of the menu with the real pointer, and checks the words of a part or the open page. The part of a row is the key of its sound: `#footsteps#mute`, `block.wool.step#n` (the number), `*#track`. |
+| `menu walk` | Saves a picture of every page at five sizes and fails for texts that are cut or lie on each other. |
+| `menu press <key>`, `menu bind <key>`, `menu controls [<words>]`, `menu screen <class>\|none` | Presses a key through the X server; sets, shows and checks the key of the menu in the controls of the game; checks the open screen. |
 | `type <text>`, `key <name>`, `mousedown <x> <y>`, `mouseup <x> <y>` | Keyboard and mouse input, in GUI pixels. |
 | `mod on\|off` | Turns the mod on or off. |
 | `level <sound or group> <volume>\|mute\|reset` | Sets the level of a sound or a group. |
@@ -126,7 +129,7 @@ Commands (see `Harness.addVerbs` and the classes next to it):
 | `expect volume <sound> <percent>`, `expect silent <sound>` | Checks the gain of the OpenAL source of a sound that plays. A sound without a source is silent. |
 | `screenshot <name>` | Saves the frame as a PNG. |
 | `hooks` | Logs how often each hook of the mod ran (the tool adds it before `quit`). |
-| `quit` | Waits for pending screenshots and ui commands (200 ticks at most), then closes the game. |
+| `quit` | Waits for pending screenshots (200 ticks at most), then closes the game. |
 
 `Harness.QUIT_TICKS` (10 seconds) must stay well under `EXIT_SECONDS` (30) of `tools/harness/session.py`, which stops a game that still runs after its `quit`.
 

@@ -51,6 +51,11 @@ public final class LegacyHarnessHost implements HarnessHost {
     }
 
     @Override
+    public void openSettings() {
+        SettingsMenu.host().open(null);
+    }
+
+    @Override
     public void closeScreen() {
         Minecraft.getMinecraft().displayGuiScreen(null);
     }

@@ -5,9 +5,6 @@ import dev.volumemixer.core.DevMode;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.dev.HarnessQueue.Command;
 import dev.volumemixer.core.dev.HarnessQueue.Outcome;
-import dev.volumemixer.core.ui.ScreenInput;
-import dev.volumemixer.core.ui.ScriptedInput;
-import dev.volumemixer.core.ui.UiCommand;
 import dev.volumemixer.settingsui.harness.MenuCommands;
 
 import java.io.File;
@@ -39,7 +36,6 @@ public final class Harness implements DevHooks {
     private final HarnessHost host;
     private final HookRuns hookRuns;
     private final HarnessQueue queue = new HarnessQueue();
-    private final UiScript ui = new UiScript();
     private final HarnessFrameCommands frames;
     private final HarnessKeyCommands keys;
     private final HarnessSoundCommands sounds;
@@ -87,16 +83,10 @@ public final class Harness implements DevHooks {
     }
 
     @Override
-    public ScreenInput screenInput() {
-        return new ScriptedInput(ui);
-    }
-
-    @Override
     public void tick() {
         host.quiet();
         takeCommandFile();
         if (host.loading()) return;
-        ui.tick(host);
         queue.advance(host.inWorld(), hookRuns.runsOf(FRAME), this::run);
     }
 
@@ -126,7 +116,6 @@ public final class Harness implements DevHooks {
         verb("run", host::runCommand);
         verb("settings", this::settings);
         verbs.put("expect", this::expect);
-        verb("ui", arg -> ui.add(UiCommand.parse(arg)));
         verb("type", keys::type);
         verb("key", keys::tap);
         verb("mousedown", arg -> mouse(arg, true));
@@ -159,7 +148,7 @@ public final class Harness implements DevHooks {
     }
 
     private void settings(String arg) {
-        if (arg.equals("open")) mod.platform().openSettings();
+        if (arg.equals("open")) host.openSettings();
         else if (arg.equals("close")) host.closeScreen();
         else throw new IllegalArgumentException("settings open|close");
     }
@@ -196,10 +185,9 @@ public final class Harness implements DevHooks {
     }
 
     private Outcome quit(Command command) {
-        int framesWithoutResult = frames.framesWithoutResult(), uiCommandsLeft = ui.commandsLeft();
-        if (framesWithoutResult + uiCommandsLeft > 0 && command.retries() < QUIT_TICKS) return Outcome.RETRY;
+        int framesWithoutResult = frames.framesWithoutResult();
+        if (framesWithoutResult > 0 && command.retries() < QUIT_TICKS) return Outcome.RETRY;
         if (framesWithoutResult > 0) HarnessLog.fail("quit: " + framesWithoutResult + " screenshots still have no result");
-        if (uiCommandsLeft > 0) HarnessLog.fail("quit: " + uiCommandsLeft + " ui commands never ran");
         host.quit();
         return Outcome.DONE;
     }

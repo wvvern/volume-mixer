@@ -13,7 +13,7 @@ BOOT = script.suite_file("boot")
 
 class ComposeTest(unittest.TestCase):
     def test_the_newest_version_runs_the_lines_as_they_are(self):
-        lines = ["# a comment", "run time set 6000", "ui realclick Enabled", "wait 5"]
+        lines = ["# a comment", "run time set 6000", "menu click done", "wait 5"]
         self.assertEqual(lines, compose(lines, NEWEST))
 
     def test_the_hook_counters_are_logged_before_each_quit(self):
@@ -24,9 +24,6 @@ class ComposeTest(unittest.TestCase):
         lines = ["modern: key F6", "legacy: key F9", "key A"]
         self.assertEqual(["key F6", "key A"], compose(lines, NEWEST))
         self.assertEqual(["key F9", "key A"], compose(lines, LEGACY_1_8_9))
-
-    def test_a_legacy_target_clicks_with_no_real_click(self):
-        self.assertEqual(["ui click Enabled"], compose(["ui realclick Enabled"], LEGACY_1_12_2))
 
     def test_a_legacy_target_has_its_own_playsound_and_names_of_the_discs(self):
         lines = ["run execute at @p run playsound minecraft:music_disc.cat record @p", "level music_disc.* 40"]

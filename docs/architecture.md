@@ -4,7 +4,7 @@ Volume Mixer multiplies the volume that the game gives a sound with a level of i
 
 | Module | Contents |
 |--------|----------|
-| `core/` | Plain Java 8. The levels, the config file, the list of heard sounds, the immediate-mode settings UI (`ui/`), unit tests (`test/`), and the test harness (`src/harness/`). Compiled into every jar, except `src/harness/` (replaced by the no-op `DevMode` stub in `src/release/`). |
+| `core/` | Plain Java 8. The levels, the config file, the list of heard sounds, the pages of the settings menu (`menu/`), a copy of the menu itself (`settingsui/`), unit tests (`test/`), and the test harness (`src/harness/`). Compiled into every jar, except `src/harness/` (replaced by the no-op `DevMode` stub in `src/release/`). |
 | `modern/` | Minecraft 1.16.5 through 26.3 on Fabric, NeoForge, and Forge (up to 1.20.4), Mojang mappings, managed with Stonecutter. `common/` holds the adapter and mixins; loader subprojects contain only the entrypoint and config screen hook. |
 | `legacy/` | Minecraft 1.8.9 and 1.12.2 on Forge with MCP mappings. Shared adapter code lives in `legacy/src`; per-version folders in `legacy/versions/<mc>/` hold what differs. |
 
@@ -13,9 +13,8 @@ No single toolchain builds both 1.8.9 Forge and 26.x, so `modern/` and `legacy/`
 ## Ports
 
 - `VolumeMixer.gain(id)` and `VolumeMixer.heard(id)` are what the sound hooks call. They may come from any thread: from 1.21.4 to 1.21.10 the game asks for the volume on the sound thread while music fades. The config that `gain` reads is immutable and held in a volatile field.
-- `Platform` is the port to the game: config directory, logging, messages, keys, clipboard, settings screen, the ids and subtitles of the sounds, `refreshVolumes()` and the preview. `info` and `warn` may come from any thread, every other call from the client thread.
-- `ui/Canvas` is the drawing port (`fill`, `text`, text width) of the settings screen in core; each version's screen class forwards draw and input events to `ui/SettingsEditor`.
-- `DevHooks` is what a harness build plugs in (`tick`, `screenInput`). `DevMode.hookRan` counts the runs of a mixin hook for the harness. In release jars `DevMode` is a stub that does nothing.
+- `Platform` is the port to the game: config directory, logging, messages, keys, the ids and subtitles of the sounds, `refreshVolumes()` and the preview. `info` and `warn` may come from any thread, every other call from the client thread.
+- `DevHooks` is what a harness build plugs in (`tick`). `DevMode.hookRan` counts the runs of a mixin hook for the harness. In release jars `DevMode` is a stub that does nothing.
 - Each modern jar's mixin list is generated at build time from the compiled classes in the `mixin` package whose names end in `Mixin`, `Accessor`, or `Invoker`. Do not edit the list by hand or place other classes in that package. The legacy jars list the `*.java` files of the `mixin` folders the same way (`legacy/version.gradle.kts`).
 - No loader API is required (including Fabric API). The client tick is a mixin at the end of `Minecraft.tick` (`runTick` on 1.8.9 and 1.12.2).
 
@@ -47,20 +46,21 @@ A `Level` is a volume from 0 to 100 and a mute switch. `Levels` maps keys to lev
 - Such a mute has `forced` in the file, and no volume unless the player set one. `Levels.level` takes the volume and the mute from the nearest entry, and then a forced entry further out can still silence it. `forced` without `muted` is an exception: the key plays although a wider one is muted. It ends with that mute. An entry without `forced`, as in the files of the first release, only counts as the nearest, so a sound with an own entry plays in a muted group there.
 - `forced` did not raise the format number either. The first release does not know it: sounds with an own level play there although their family or group is muted, and its next save leaves `forced` out.
 - `Levels.with` drops an entry that gives a changed key the level that the key has without it. It leaves the other entries alone, so an entry can stay that changes nothing at the moment.
+- A preview plays at full volume without a distance, through the game, so the hooks give it its level. It is not added to the heard sounds.
 - A muted sound has the gain 0. The mod never cancels a sound, because the game skips a silent one itself, and a sound that plays can come back.
 - Nothing goes above 100. The game limits the gain of a source to 1 on every version, so more would do nothing for most sounds.
 
 ## Config
 
-`config/volumemixer/config.json` holds the `Config`: an `enabled` switch, the levels, and the two key names (`ConfigCodec` is the format reference).
+`config/volumemixer/config.json` holds the `Config`: an `enabled` switch, the levels, and the name of the toggle key (`ConfigCodec` is the format reference).
 
-- `VolumeMixer.apply` (the settings screen, the toggle key, the harness) changes the config in memory, where it counts at once. The next client tick saves it and calls `Platform.refreshVolumes()`, once for all changes of a tick, so the drag of a slider writes at most 20 times a second.
+- `VolumeMixer.apply` (the menu, the toggle key, the harness) changes the config in memory, where it counts at once. The next client tick saves it and calls `Platform.refreshVolumes()`, once for all changes of a tick, so the drag of a slider writes at most 20 times a second.
 - The mod looks at the modification time of the file every 20 client ticks and before each save. An edit of the file wins over a change that is not saved yet.
 - `config.json` is written to `config.json.part` and moved into place with an atomic move (symbolic links are followed, the permissions of the old file are kept). When no part file can be made or moved, the file is written in place. There is no fsync before the move.
 - What this version does not understand (a key, a value, the name of a key) does not stop the file from loading. It takes its default, the log names its place once, and `kept` in the immutable config types carries it into the next save, until the player changes that setting or removes its object. `kept` counts in `equals`, so an edit of only such a setting loads too; an entry of `levels` with such a setting stays until the player resets it, also at the level that it has without the entry.
 - `format` is the number of the file format and is left out while it is 1 (`ConfigCodec.FORMAT`). Before the first save over a file with a higher number, the file is copied to `config.format-<number>.json`.
-- A file that is not JSON, nests deeper than 64 levels or is over 16 MiB does not load: the settings in memory stay (defaults at start), and the next save first copies it to `config.invalid.json`. Copies never replace each other (`-2`, `-3`). Without its copy the file is not saved over, and the settings screen says "Not saved", as after every save that fails. The JSON reader accepts `//` comments and a byte order mark.
-- Key names (`settings`, `toggle`) come from `Keys`; `NONE` turns a key off. The defaults are `F10` and `NONE`.
+- A file that is not JSON, nests deeper than 64 levels or is over 16 MiB does not load: the settings in memory stay (defaults at start), and the next save first copies it to `config.invalid.json`. Copies never replace each other (`-2`, `-3`). Without its copy the file is not saved over, and the menu says "Not saved", as after every save that fails. The JSON reader accepts `//` comments and a byte order mark.
+- The key `toggle` has a name of `Keys`, or the id of the game for a key without one; `NONE` is no key. A key that an old file names under `settings` moves to the shared key of the menu once, unless it is `F10`, the old default.
 
 ## Settings menu
 
@@ -70,17 +70,6 @@ A `Level` is a volume from 0 to 100 and a mute switch. `Levels` maps keys to lev
 - `Catalog` is built once when the menu opens, and Recent keeps its order until then, so that no row moves under the pointer.
 - The words are in `assets/volumemixer/lang/en_us.json`. Names of sounds are not: they are the subtitle in the language of the player, or English from `sounds/names.json`.
 - `SoundPagesTest` uses the menu without a game and writes a picture of each page to `core/build/pictures/`.
-
-## Settings screen
-
-The screen of the first release. The settings menu replaces it.
-
-- `SoundTree` is built once when the screen opens, from `Platform.soundIds()`: every sound that the loaded resource packs, the game and its mods define. A mod can play a sound that is not in this list; its level counts all the same, and the hooks add it to the heard sounds. A group in which only one child has something to show gives its row to that child.
-- `SoundBrowser` has the three pages. The rows of Changed and Heard stay as they were when the page opened, so that no row moves under the pointer. Changed lists again when its levels change from outside the screen.
-- The row "All N results" of a search holds the keys of all found sounds, and its slider, mute and reset change each of them. A group of which the search found only a part is a heading without widgets, because its level would also count for the sounds that were not found.
-- `Ui.confirmButton` asks for a second click within 3 seconds. `Reset all` on the page Changed uses it.
-- `SoundRow` draws a row. The ids of its widgets are `row.<index>.<part>`, and a row of the list is one step of the arrow keys.
-- A preview plays at full volume without a distance, through the game, so the hooks give it its level. It is not added to the heard sounds.
 
 ## Hooks
 
@@ -117,20 +106,18 @@ Stonecutter `//? if` conditions are allowed only in `modern/`, never in `core/`.
 
 | Boundary | Main API change |
 |----------|-----------------|
-| `1.17` | `InputConstants` key codes; Forge extension points |
+| `1.17` | Forge extension points; harness: `InputConstants` codes |
 | `1.18` | SLF4J logging; Forge `fmllegacy`/`fmlclient` packages renamed |
 | `1.19` | `Component.literal`, `ConfigScreenHandler`; `SoundEngine.play` uses `calculateVolume(float, SoundSource)`; a `SimpleSoundInstance` takes a `RandomSource` |
 | `1.19.3` | Harness only: `Registries`, `WorldOptions` and `WorldDataConfiguration` for a new world |
-| `1.20` | `GuiGraphics` |
-| `1.20.2` | `mouseScrolled` with 4 numbers; `Screen.render` draws the background |
 | `1.20.3` | Harness only: `WorldOpenFlows.createFreshLevel` takes the screen; `checkForBackupAndLoad` |
 | `1.20.5` | NeoForge config screen factory and `@Mod` for the client; harness: `WorldOpenFlows.openWorld` |
 | `1.21` | `ResourceLocation.parse` |
 | `1.21.2` | Harness only: `NativeImage.getPixel` gives ARGB; `GameRules` take the enabled features |
 | `1.21.5` | Harness only: `Screenshot.takeScreenshot` gives the image to a callback |
-| `1.21.9` | Input event objects; `isKeyDown` takes a `Window` |
+| `1.21.9` | Harness only: input event objects |
 | `1.21.10` | Harness only: `grabOrReleaseMouse` takes a `Window` |
 | `1.21.11` | `Identifier`; `SoundInstance.getIdentifier` |
-| `26.1` | `GuiGraphicsExtractor`, unobfuscated game |
-| `26.2` | `Gui.screen`, `Gui.setScreen`; harness: `Gui.overlay`, `GameRenderer.mainRenderTarget` |
-| `26.3` | SDL window and text input |
+| `26.1` | `LocalPlayer.sendOverlayMessage`, unobfuscated game |
+| `26.2` | Harness only: `Gui.screen`, `Gui.setScreen`, `Gui.overlay`, `GameRenderer.mainRenderTarget` |
+| `26.3` | Harness only: SDL window and text input |

@@ -3,8 +3,6 @@ package dev.volumemixer.core.dev;
 import dev.volumemixer.core.RecordingPlatform;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.Levels;
-import dev.volumemixer.core.ui.Canvas;
-import dev.volumemixer.core.ui.ScreenInput;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -27,19 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HarnessTest {
     private static final long SCREENSHOT_WAIT_NANOS = 10_000_000_000L;
     private static final String EXPECT_USAGE = "! expect open|closed|heard <id>|volume <id> <percent>|silent <id>";
-    private static final int LETTER_WIDTH = 6;
-    private static final Canvas SETTINGS_SCREEN = new Canvas() {
-        @Override public int width() { return 480; }
-
-        @Override public int height() { return 270; }
-
-        @Override public void fill(int x0, int y0, int x1, int y1, int argb) {}
-
-        @Override public void text(String text, int x, int y, int argb) {}
-
-        @Override public int textWidth(String text) { return text.length() * LETTER_WIDTH; }
-    };
-
     @TempDir
     File dir;
 
@@ -47,26 +32,12 @@ class HarnessTest {
     private final HookRuns hookRuns = new HookRuns();
     private VolumeMixer mod;
     private Harness harness;
-    private ScreenInput settingsInput;
 
     @BeforeEach
     void startHarness() {
         HarnessLog.open(dir);
         mod = new RecordingPlatform(dir).start();
         harness = new Harness(dir, mod, host, hookRuns);
-        settingsInput = harness.screenInput();
-    }
-
-    private void drawSettingsFrame() {
-        if (!settingsInput.active()) return;
-        // Only the ui package can name the type of the widgets, and the ui commands of these tests do not touch them.
-        Canvas canvas = settingsInput.beginFrame(SETTINGS_SCREEN, null);
-        canvas.text("Done", 100, 50, 0xFFFFFFFF);
-        settingsInput.endFrame(null);
-    }
-
-    private void drawSettingsFrames(int count) {
-        for (int i = 0; i < count; i++) drawSettingsFrame();
     }
 
     private void tickWith(String... commands) throws IOException {
@@ -142,11 +113,11 @@ class HarnessTest {
     @Test
     void expectComparesTheSettingsScreen() throws IOException {
         host.settingsOpen = true;
-        tickWith("expect open", "expect closed", "expect", "expect loud", "expect volume a", "settings close", "settings shut");
+        tickWith("expect open", "expect closed", "expect", "expect loud", "expect volume a", "settings open", "settings close", "settings shut");
         assertEquals(Arrays.asList("PASS the settings screen is open", "! the settings screen is open, expected closed",
                 EXPECT_USAGE, EXPECT_USAGE, EXPECT_USAGE,
                 "! settings open|close"), results());
-        assertEquals(Collections.singletonList("close screen"), host.calls);
+        assertEquals(Arrays.asList("open settings", "close screen"), host.calls);
     }
 
     @Test
@@ -192,62 +163,6 @@ class HarnessTest {
         tickWith("screenshot thrown", "quit");
         assertTrue(host.quit);
         assertEquals(Collections.singletonList("! java.lang.IllegalStateException: no frame"), results());
-    }
-
-    @Test
-    void quitWaitsForAFrameOfTheSettingsScreenToTakeEachUiCommand() throws IOException {
-        tickWith("ui scroll 0 Done", "ui scroll 0 Done", "quit");
-        drawSettingsFrames(2);
-        tick(5);
-        assertFalse(host.quit, "the second command waits for the next frame");
-        drawSettingsFrames(1);
-        tick(1);
-        assertTrue(host.quit);
-        assertEquals(Collections.emptyList(), results());
-    }
-
-    @Test
-    void quitFailsForUiCommandsThatNoFrameTook() throws IOException {
-        tickWith("ui click Done", "ui click Done", "quit");
-        tick(Harness.QUIT_TICKS - 1);
-        assertFalse(host.quit);
-        tick(1);
-        assertTrue(host.quit);
-        assertEquals(Collections.singletonList("! quit: 2 ui commands never ran"), results());
-    }
-
-    @Test
-    void aRealClickPressesTheMouseOnTheLabelInOneTickAndLetsGoInTheNext() throws IOException {
-        tickWith("ui realclick Don", "ui realclick Cancel");
-        drawSettingsFrames(2);
-        assertEquals(Collections.emptyList(), host.calls, "the game takes mouse input in its tick");
-        tick(1);
-        assertEquals(Collections.singletonList("mouse 112,54 down"), host.calls);
-        drawSettingsFrames(1);
-        tick(1);
-        assertEquals(Arrays.asList("mouse 112,54 down", "mouse 112,54 up"), host.calls);
-        assertEquals(Arrays.asList("realclick at 112,54", "! no such control: Cancel"), results());
-    }
-
-    @Test
-    void theScriptedPointerStaysOnTheLabelUntilARealClickGivesTheMouseBack() throws IOException {
-        assertFalse(settingsInput.active());
-        tickWith("ui scroll 0 Done");
-        drawSettingsFrames(2);
-        assertTrue(settingsInput.active());
-        assertEquals(Arrays.asList(112, 54), Arrays.asList(settingsInput.x(300), settingsInput.y(200)));
-        tickWith("ui realclick Done");
-        drawSettingsFrames(1);
-        assertFalse(settingsInput.active());
-        assertEquals(Arrays.asList(300, 200), Arrays.asList(settingsInput.x(300), settingsInput.y(200)));
-    }
-
-    @Test
-    void aUiCommandThatCannotBeReadFailsAtOnce() throws IOException {
-        tickWith("ui wibble", "ui click", "ui scroll Size", "ui scroll far Size", "quit");
-        assertTrue(host.quit);
-        assertEquals(Arrays.asList("! unknown ui command: wibble", "! ui click <label>", "! ui scroll <steps> <label>",
-                "! java.lang.NumberFormatException: For input string: \"far\""), results());
     }
 
     @Test

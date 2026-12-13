@@ -56,6 +56,11 @@ public final class ModernHarnessHost implements HarnessHost {
     }
 
     @Override
+    public void openSettings() {
+        SettingsMenu.host().open(null);
+    }
+
+    @Override
     public void closeScreen() {
         ModernScreens.setScreen(null);
     }

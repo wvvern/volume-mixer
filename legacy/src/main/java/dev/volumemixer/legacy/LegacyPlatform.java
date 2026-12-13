@@ -3,7 +3,6 @@ package dev.volumemixer.legacy;
 import dev.volumemixer.core.Platform;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.settingsui.game.SettingsMenu;
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.common.ForgeVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -36,13 +35,6 @@ final class LegacyPlatform implements Platform {
     @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
     @Override public void takeMenuKey(String id) { SettingsMenu.takeKey(id); }
-
-    @Override public void openSettings() { SettingsMenu.host().open(null); }
-
-    @Override
-    public String clipboard() {
-        return GuiScreen.getClipboardString();
-    }
 
     @Override
     public Collection<String> soundIds() {

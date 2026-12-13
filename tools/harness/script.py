@@ -39,10 +39,6 @@ def for_build(line: str, target: Target) -> str | None:
     return line[prefix.end() :] if (prefix.group(1) == "legacy") == target.legacy else None
 
 
-def legacy_click(line: str) -> str:
-    return re.sub(r"^ui realclick\b", "ui click", line)
-
-
 SOUNDS_OF_1_12 = {"music_disc.": "record.", "entity.lightning_bolt.": "entity.lightning.", "block.note_block.": "block.note.", "block.wool.": "block.cloth."}
 SOUNDS_OF_1_8 = {
     "music_disc.": "records.",
@@ -68,7 +64,6 @@ def playsound_of_1_8(line: str) -> str:
 
 
 RULES = (
-    Rule(lambda target: target.legacy, legacy_click),
     Rule(lambda target: target.legacy and target.at_least("1.12"), playsound_of_1_12),
     Rule(lambda target: target.legacy and not target.at_least("1.12"), playsound_of_1_8),
 )
