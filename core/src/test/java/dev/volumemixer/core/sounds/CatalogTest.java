@@ -29,14 +29,17 @@ class CatalogTest {
         return new Catalog(subtitles.keySet(), subtitles::get);
     }
 
-    // "  > Wool [block.wool.*]": the depth, ">" for a group that is shut, "v" for an open one and "#" for a head.
-    private static void assertRows(Catalog catalog, String set, Set<String> open, String... expected) {
+    // What is under an open page. "  > Wool [block.wool.*]": the depth, and ">" for a group that is shut or "v" for an open one.
+    private static void assertRows(Catalog catalog, String page, Set<String> open, String... expected) {
+        Set<String> opened = new HashSet<String>(open);
+        opened.add(page);
         List<String> rows = new ArrayList<String>();
-        for (Row row : catalog.rows(set, open)) {
-            String depth = String.join("", Collections.nCopies(row.depth, "  "));
-            rows.add(depth + (row.heads ? "# " : row.open ? "v " : row.folds ? "> " : "") + row.name + " [" + row.key + "]");
-        }
+        for (Row row : catalog.rows(opened)) if (row.depth > 0) rows.add(line(row, row.depth - 1));
         assertEquals(Arrays.asList(expected), rows);
+    }
+
+    private static String line(Row row, int depth) {
+        return String.join("", Collections.nCopies(depth, "  ")) + (row.open ? "v " : row.folds ? "> " : "") + row.name + " [" + row.key + "]";
     }
 
     @Test
@@ -97,14 +100,19 @@ class CatalogTest {
         assertRows(catalog, "#page.blocks", SHUT, "Button, lever, dispenser clicks [random.click]", "Chest opens [random.chestopen]",
                 "TNT fizzes [game.tnt.primed]");
         assertRows(catalog, "#page.mobs", SHUT, "> Player [game.player.*]", "> Any monster [game.hostile.*]");
-        assertRows(catalog, "*", SHUT, "> Game [game.*]", "> Random [random.*]");
     }
 
     @Test
-    void musicAndDiscsAreTwoOpenGroups() {
+    void thePagesWithSoundsAreTheFirstLevel() {
+        List<String> keys = new ArrayList<String>();
+        for (Row row : of("block.wool.step", "item.bucket.fill", "create:saw").rows(SHUT)) keys.add(row.depth + row.key);
+        assertEquals(Arrays.asList("0#page.blocks", "0#page.items", "0#page.other"), keys);
+    }
+
+    @Test
+    void discsAreAGroupAmongTheMusic() {
         assertRows(of("music.menu", "music.nether.a", "music.nether.b", "record.13", "record.cat"), "#page.music", SHUT,
-                "# Music [music.*]", "Main menu [music.menu]", "> Nether [music.nether.*]",
-                "# Discs [record.*]", "Disc 13 [record.13]", "Disc cat [record.cat]");
+                "> Discs [record.*]", "Main menu [music.menu]", "> Nether [music.nether.*]");
     }
 
     @Test

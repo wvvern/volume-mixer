@@ -20,22 +20,19 @@ import java.util.function.UnaryOperator;
 // The sounds that this game has: their names, the groups and sets that they are in, and the rows that a page shows of them.
 public final class Catalog {
     public static final class Row {
-        // A sound or a group.
+        // A page at depth 0, and under it a group or a sound.
         public final String key;
         public final String name;
         public final int depth;
-        // A group with sounds that a click shows or hides.
+        // A page or group with sounds that a click shows or hides.
         public final boolean folds, open;
-        // A group whose sounds always follow it, at the same depth.
-        public final boolean heads;
 
-        private Row(String key, String name, int depth, boolean folds, boolean open, boolean heads) {
+        private Row(String key, String name, int depth, boolean folds, boolean open) {
             this.key = key;
             this.name = name;
             this.depth = depth;
             this.folds = folds;
             this.open = open;
-            this.heads = heads;
         }
     }
 
@@ -52,12 +49,11 @@ public final class Catalog {
 
     // First words of ids that say no more than the page does.
     private static final Set<String> KINDS = new HashSet<String>(Arrays.asList("block.*", "entity.*", "item.*", "mob.*", "game.*", "dig.*", "step.*",
-            "tile.*", "ui.*", "gui.*", "event.*", "enchant.*", "particle.*"));
-    private static final Set<String> FIRST_OF_A_PAGE = new HashSet<String>(Arrays.asList("entity.player.*", "game.player.*", "music.*"));
-    private static final String PAGE_WITH_HEADS = "#page.music";
+            "tile.*", "ui.*", "gui.*", "event.*", "enchant.*", "particle.*", "music.*"));
+    private static final Set<String> PLAYER = new HashSet<String>(Arrays.asList("entity.player.*", "game.player.*"));
     private static final Comparator<Node> BY_NAME = Comparator.<Node, Boolean>comparing(node -> node.key.indexOf(':') >= 0)
             .thenComparing(node -> node.name, String.CASE_INSENSITIVE_ORDER).thenComparing(node -> node.key);
-    private static final Comparator<Node> OF_A_PAGE = Comparator.<Node, Boolean>comparing(node -> !FIRST_OF_A_PAGE.contains(node.key))
+    private static final Comparator<Node> PLAYER_FIRST = Comparator.<Node, Boolean>comparing(node -> !PLAYER.contains(node.key))
             .thenComparing(BY_NAME);
 
     private final Map<String, String> names;
@@ -105,18 +101,22 @@ public final class Catalog {
         return sounds;
     }
 
-    // The set is a page, or "*" for every sound.
-    public List<Row> rows(String set, Set<String> open) {
+    // Every sound, under the page that it is in.
+    public List<Row> rows(Set<String> open) {
         List<Row> rows = new ArrayList<Row>();
-        addRows(trees.computeIfAbsent(set, this::tree), set, 0, true, open, rows);
+        for (String page : SoundSets.PAGES) {
+            if (!has(page)) continue;
+            rows.add(new Row(page, page, 0, true, open.contains(page)));
+            if (open.contains(page)) addRows(trees.computeIfAbsent(page, this::tree), 1, open, rows);
+        }
         return rows;
     }
 
-    private Node tree(String set) {
+    private Node tree(String page) {
         Map<String, Node> nodes = new HashMap<String, Node>();
         Node root = new Node(SoundId.ALL, "");
         nodes.put(root.key, root);
-        for (String sound : sounds(set)) {
+        for (String sound : sounds(page)) {
             Node added = new Node(sound, name(sound));
             for (String key = SoundId.wider(sound); key != null; key = SoundId.wider(key)) {
                 Node group = nodes.get(key), created = null;
@@ -132,34 +132,33 @@ public final class Catalog {
         return root;
     }
 
-    private void addRows(Node parent, String set, int depth, boolean top, Set<String> openGroups, List<Row> rows) {
+    private void addRows(Node parent, int depth, Set<String> openGroups, List<Row> rows) {
         List<Node> shown = new ArrayList<Node>();
-        for (Node child : parent.children) addShown(child, set, shown);
-        if (top && shown.size() == 1 && SoundId.isGroup(shown.get(0).key)) {
+        for (Node child : parent.children) addShown(child, shown);
+        if (depth == 1 && shown.size() == 1 && SoundId.isGroup(shown.get(0).key)) {
             Node only = shown.remove(0);
-            for (Node child : only.children) addShown(child, set, shown);
+            for (Node child : only.children) addShown(child, shown);
         }
-        shown.sort(set.equals(SoundId.ALL) ? BY_NAME : OF_A_PAGE);
+        shown.sort(PLAYER_FIRST);
         for (Node node : shown) {
-            boolean group = SoundId.isGroup(node.key), heads = group && top && set.equals(PAGE_WITH_HEADS);
-            boolean open = group && !heads && openGroups.contains(node.key);
-            rows.add(new Row(node.key, nameInside(parent, node), depth, group && !heads, open, heads));
-            if (heads || open) addRows(node, set, heads ? depth : depth + 1, false, openGroups, rows);
+            boolean group = SoundId.isGroup(node.key), open = group && openGroups.contains(node.key);
+            rows.add(new Row(node.key, nameInside(parent, node), depth, group, open));
+            if (open) addRows(node, depth + 1, openGroups, rows);
         }
     }
 
     // A group has a row when all its sounds are on the page, because its level counts for all of them. Otherwise its children take its place,
     // and also when it has only one.
-    private void addShown(Node node, String set, List<Node> shown) {
-        boolean ofMod = node.key.endsWith(":*");
-        boolean choice = ofMod || node.children.size() > 1 && (set.equals(SoundId.ALL) || !KINDS.contains(node.key));
+    private void addShown(Node node, List<Node> shown) {
+        boolean choice = node.key.endsWith(":*") || node.children.size() > 1 && !KINDS.contains(node.key);
         if (!SoundId.isGroup(node.key) || choice && node.sounds == sounds(node.key).size()) shown.add(node);
-        else for (Node child : node.children) addShown(child, set, shown);
+        else for (Node child : node.children) addShown(child, shown);
     }
 
-    // "Break" in the group "Wool" for "Wool: break".
-    private static String nameInside(Node parent, Node node) {
-        String start = parent.name + ": ";
+    // "Break" in the group "Wool" for "Wool: break", and "Main menu" on the page "Music" for "Music: main menu".
+    private String nameInside(Node parent, Node node) {
+        String kind = node.key.substring(0, node.key.indexOf('.') + 1) + '*';
+        String start = (KINDS.contains(kind) && parent.key.equals(SoundId.ALL) ? name(kind) : parent.name) + ": ";
         return node.name.startsWith(start) ? SoundNames.human(Collections.singletonList(node.name.substring(start.length()))) : node.name;
     }
 }

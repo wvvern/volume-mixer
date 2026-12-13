@@ -16,7 +16,7 @@
   "volumemixer.all.items": "All items",
   "volumemixer.all.ambience": "All ambience",
   "volumemixer.all.music": "All music",
-  "volumemixer.all.discs": "All discs",
+  "volumemixer.all.other": "All other sounds",
   "volumemixer.family.footsteps": "Footsteps",
   "volumemixer.family.building": "Breaking, placing",
   "volumemixer.family.hits": "Hits",
@@ -36,7 +36,6 @@
   "volumemixer.no_sound": "No sound",
   "volumemixer.play": "Play",
   "volumemixer.stop": "Stop",
-  "volumemixer.sounds": "Sounds",
   "volumemixer.toggle": "On, off",
   "volumemixer.toggle.use": "Volume Mixer on, off"
 }

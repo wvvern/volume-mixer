@@ -16,13 +16,10 @@ import dev.volumemixer.settingsui.api.Text;
 import dev.volumemixer.settingsui.api.Value;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -30,15 +27,13 @@ import java.util.function.Supplier;
 final class SoundPages implements Pages {
     private static final String MAIN = "main", RECENT = "recent", ALL = "all", KEYS = "keys", FILTER = "filter", RESULTS = "results";
     private static final String PAGE_MARK = "#page.", FAMILY_MARK = "#";
-    private static final Set<String> PAGES_WITHOUT_A_ROW_FOR_ALL = new HashSet<String>(Arrays.asList("#page.music", SoundSets.OTHER));
-    private static final Set<String> DISCS = new HashSet<String>(Arrays.asList("music_disc.*", "record.*", "records.*"));
 
     private final VolumeMixer mod;
     private final Menu menu;
     private final Catalog catalog;
     // No row moves under the pointer while the menu is open.
     private final List<String> heard;
-    private final Map<String, Value<String>> filters = new HashMap<String, Value<String>>();
+    private final Value<String> filter = Value.of("");
     private final Set<String> openGroups = new HashSet<String>();
     private String foundFor = "";
     private List<String> found = Collections.emptyList();
@@ -63,10 +58,6 @@ final class SoundPages implements Pages {
     public List<Place> places() {
         List<Place> places = new ArrayList<Place>();
         for (String place : new String[]{MAIN, RECENT, ALL}) places.add(Place.of(word(place), place));
-        for (String page : SoundSets.PAGES) {
-            Place place = Place.of(word("page." + withoutMark(page)), withoutMark(page));
-            places.add(page.equals(SoundSets.PAGES.get(0)) ? place.gap() : place);
-        }
         places.add(Place.changes().gap());
         places.add(Place.of(word(KEYS), KEYS));
         return places;
@@ -74,18 +65,17 @@ final class SoundPages implements Pages {
 
     @Override
     public Page page(List<String> path) {
-        String place = path.get(0);
-        switch (place) {
+        switch (path.get(0)) {
             case MAIN:
                 return main();
             case RECENT:
                 return heard.isEmpty() ? Page.of(Row.note(word("no_sound"))) : Page.of(list(heard));
             case ALL:
-                return sounds(place, SoundId.ALL);
+                return all();
             case KEYS:
                 return Page.of(Row.key(word("toggle"), SoundMenu.USE_OF_THE_KEY, SoundMenu.toggleKey(mod)));
             default:
-                return SoundSets.PAGES.contains(PAGE_MARK + place) ? sounds(place, PAGE_MARK + place) : null;
+                return null;
         }
     }
 
@@ -98,25 +88,16 @@ final class SoundPages implements Pages {
         return page;
     }
 
-    private Page sounds(String place, String set) {
-        Value<String> filter = filters.computeIfAbsent(place, any -> Value.of(""));
+    private Page all() {
         Row field = Row.filter(word("filter"), filter).id(FILTER);
         if (!filter.get().trim().isEmpty()) return results(field, find(filter.get()));
-        Page page = Page.of(field);
-        if (!set.equals(SoundId.ALL) && !PAGES_WITHOUT_A_ROW_FOR_ALL.contains(set)) page.add(row(set));
-        // Music, discs and mods begin a part of the page.
-        List<Catalog.Row> part = new ArrayList<Catalog.Row>();
-        boolean mods = false;
-        for (Catalog.Row row : catalog.rows(set, openGroups)) {
-            boolean ofMod = row.key.indexOf(':') >= 0;
-            if ((row.heads || ofMod && !mods) && !part.isEmpty()) {
-                page.add(tree(part));
-                part = new ArrayList<Catalog.Row>();
-            }
-            mods = ofMod;
-            part.add(row);
-        }
-        return part.isEmpty() ? page : page.add(tree(part));
+        List<Catalog.Row> rows = catalog.rows(openGroups);
+        return Page.of(field, Row.list(rows.size(), index -> {
+            Catalog.Row at = rows.get(index);
+            Text name = SoundSets.isSet(at.key) ? word("page." + withoutMark(at.key)) : Text.data(at.name);
+            Row row = row(at.key, name).depth(at.depth);
+            return at.folds ? row.opens(at.open, () -> fold(at.key)) : row;
+        }));
     }
 
     private List<String> find(String text) {
@@ -138,24 +119,13 @@ final class SoundPages implements Pages {
         return Row.list(sounds.size(), index -> row(sounds.get(index)));
     }
 
-    private Row tree(List<Catalog.Row> rows) {
-        return Row.list(rows.size(), index -> {
-            Catalog.Row at = rows.get(index);
-            Row row = row(at.key, at.heads ? name(at.key) : Text.data(at.name)).depth(at.depth);
-            return at.folds ? row.opens(at.open, () -> fold(at.key)) : row;
-        }).section();
-    }
-
     private void fold(String group) {
         if (!openGroups.remove(group)) openGroups.add(group);
     }
 
     private Text name(String key) {
         if (key.equals(SoundId.ALL)) return word("all_sounds");
-        if (key.equals("music.*")) return word("all.music");
-        if (DISCS.contains(key)) return word("all.discs");
         if (SoundSets.FAMILIES.contains(key)) return word("family." + key.substring(FAMILY_MARK.length()));
-        if (PAGES_WITHOUT_A_ROW_FOR_ALL.contains(key)) return word("page." + withoutMark(key));
         if (SoundSets.PAGES.contains(key)) return word("all." + withoutMark(key));
         return Text.data(SoundSets.isSet(key) ? key : catalog.name(key));
     }
@@ -204,7 +174,6 @@ final class SoundPages implements Pages {
         List<String> keys = mix().changes();
         if (usedChange != null && !keys.contains(usedChange)) keys.add(usedChange);
         List<Row> rows = new ArrayList<Row>();
-        if (!keys.isEmpty()) rows.add(Row.heading(word("sounds")));
         for (String key : keys) rows.add(row(key));
         return rows;
     }

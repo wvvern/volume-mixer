@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SoundPagesTest {
     private static final String CAVE = "ambient.cave", WOOL = "block.wool.step", STONE = "block.stone.step", NOTE = "block.note_block.harp";
-    private static final List<String> PAGES = Arrays.asList("main", "recent", "all", "blocks", "mobs", "items", "music", "ambience", "other", "keys");
+    private static final List<String> PAGES = Arrays.asList("main", "recent", "all", "keys");
 
     @TempDir Path folder;
     private RecordingPlatform platform;
@@ -56,7 +56,7 @@ class SoundPagesTest {
 
     @Test
     void aFamilyIsOneSettingAndKeepsOwnLevels() {
-        show("blocks");
+        show("all");
         menu.click("filter/0").type("wool step");
         typeVolume(WOOL, 70);
         show("main");
@@ -81,8 +81,8 @@ class SoundPagesTest {
     }
 
     @Test
-    void theFilterSearchesAllSoundsOnEveryPage() {
-        show("music");
+    void theFilterSearchesAllSounds() {
+        show("all");
         menu.click("filter/0").type("zombie");
         assertTrue(has("entity.zombie.hurt#track"));
         menu.click("results#mute");
@@ -92,8 +92,6 @@ class SoundPagesTest {
         assertFalse(level("entity.zombie.hurt").muted, "the results are one step");
         menu.click("filter/0").keys("ctrl a").type("nothing like this");
         assertFalse(has("results#track"));
-        show("mobs");
-        assertFalse(has("results#track"), "each page has its own filter");
     }
 
     @Test
@@ -106,8 +104,12 @@ class SoundPagesTest {
     }
 
     @Test
-    void aGroupOpensAndHasItsOwnLevel() {
-        show("mobs");
+    void aPageAndAGroupOpenAndHaveTheirOwnLevel() {
+        show("all");
+        assertFalse(has("entity.zombie.*#track"));
+        typeVolume("#page.mobs", 60);
+        assertEquals(60, volume("entity.zombie.hurt"));
+        menu.click("#page.mobs");
         assertFalse(has("entity.zombie.hurt#track"));
         menu.click("entity.zombie.*");
         assertTrue(has("entity.zombie.hurt#track"));
@@ -154,13 +156,13 @@ class SoundPagesTest {
         show("main");
         typeVolume("*", 50);
         typeVolume("#footsteps", 20);
-        menu.click("place/9");
+        menu.click("place/3");
         assertTrue(has("*#track") && has("#footsteps#track"));
         menu.click("#footsteps#word");
         assertEquals(50, volume(STONE));
         menu.click("undo");
         assertEquals(20, volume(STONE));
-        menu.click("place/9").click("reset_all/0");
+        menu.click("place/3").click("reset_all/0");
         assertEquals(100, volume(STONE));
         assertTrue(mod.config().levels.keys().isEmpty());
         menu.click("undo");
@@ -209,9 +211,12 @@ class SoundPagesTest {
             show(page);
             check(page, width, problems);
         }
+        show("all");
+        menu.click("#page.mobs").click("entity.zombie.*");
+        check("open", width, problems);
         show("main");
         typeVolume("*", 50);
-        menu.click("#footsteps#mute").click("place/9");
+        menu.click("#footsteps#mute").click("place/3");
         check("changes", width, problems);
         show("all");
         menu.click("filter/0").type("block");
