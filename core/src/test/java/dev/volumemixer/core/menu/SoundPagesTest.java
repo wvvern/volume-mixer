@@ -207,8 +207,11 @@ class SoundPagesTest {
         menu.click("place/3");
         typeVolume("#footsteps", 100);
         assertTrue(has("#footsteps#track"));
+        assertEquals("Changes, page, open", menu.menu().parts().get("place/3"), "the row is back at 100, so it does not count");
         show("main");
+        assertEquals("Changes, page", menu.menu().parts().get("place/3"));
         typeVolume("#hits", 50);
+        assertEquals("Changes 1, page", menu.menu().parts().get("place/3"));
         menu.click("place/3");
         assertFalse(has("#footsteps#track"));
     }
