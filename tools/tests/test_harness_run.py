@@ -63,6 +63,12 @@ class ParseTest(unittest.TestCase):
         with self.assertRaisesRegex(ToolError, "--loader quilt runs only fabric targets"):
             run.parse(["fabric-26.3", "forge-1.8.9", "--loader", "quilt"])
 
+    def test_the_suites_for_the_mod_list_of_a_loader_run_only_there(self):
+        run.parse([NEOFORGE_26_3.name, "--suite", "mod-list"])
+        for suite in ("mod-list", "legacy-extra"):
+            with self.assertRaises(ToolError):
+                run.parse([FABRIC_26_3.name, "--suite", suite])
+
     def test_an_option_of_the_game_is_a_key_and_a_value(self):
         _, runs, _ = run.parse(["fabric-26.3", "--option", "soundCategory_music:0.0", "--option", "lastServer:host:25565"])
         self.assertEqual((("soundCategory_music", "0.0"), ("lastServer", "host:25565")), runs[0].game_options)

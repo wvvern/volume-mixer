@@ -158,6 +158,9 @@ def parse(arguments: list[str]) -> tuple[list[Target], list[RunOptions], int]:
     loader = runs[0].fabric_loader
     if loader.on_quilt and any(target.loader != "fabric" for target in targets):
         raise ToolError(f"--loader {loader} runs only fabric targets")
+    for options in runs:
+        for target in targets:
+            script.check_target(options.suite, target)
     return targets, runs, parsed.jobs or len(targets) * len(runs)
 
 

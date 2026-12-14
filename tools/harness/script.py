@@ -32,6 +32,19 @@ def suite_file(name_or_path: str) -> Path:
     return file
 
 
+# The suites that press the buttons of one loader. On another target they press something else of the title screen.
+TARGETS_OF_SUITES: dict[str, Callable[[Target], bool]] = {
+    "mod-list": lambda target: not target.legacy and target.loader != "fabric" and target.at_least("1.16.5"),
+    "legacy-extra": lambda target: target.legacy,
+}
+
+
+def check_target(suite: Path, target: Target) -> None:
+    fits = TARGETS_OF_SUITES.get(suite.stem)
+    if fits and not fits(target):
+        raise ToolError(f"the suite {suite.stem} is not for {target.name}")
+
+
 def for_build(line: str, target: Target) -> str | None:
     prefix = BUILD_PREFIX.match(line)
     if not prefix:
