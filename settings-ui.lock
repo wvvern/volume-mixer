@@ -1,6 +1,6 @@
 {
-  "version": "c16b808",
-  "commit": "c16b80874b9f1f881fc20c0d771dc1199ac67ee9",
+  "version": "f31b223",
+  "commit": "f31b223c206fad99c3da836e89d456020f7ea3bc",
   "files": {
     "core/src/harness/java/dev/volumemixer/settingsui/harness/Gallery.java": "212b3e101f23b83ec5e25aca79981a99d88e40590fb2a1ebe8866c7fd314c15e",
     "core/src/harness/java/dev/volumemixer/settingsui/harness/MenuCommands.java": "e0f33183c9ab62c3473b5124162337b981baae4d8da6a582ebca85cea8be576b",
@@ -92,9 +92,9 @@
     "legacy/src/main/java/dev/volumemixer/settingsui/game/Behind.java": "6bba6f44345e69f2d7591692840e23e69542a333ed8ead47b45e5555ddb420b9",
     "legacy/src/main/java/dev/volumemixer/settingsui/game/GameSurface.java": "a9481fec5a3ed384799bc430dd688bc5cbfaea711777c6c0a9ff675e485265f2",
     "legacy/src/main/java/dev/volumemixer/settingsui/game/KeyIds.java": "63e1b347c27f3baef72c7a672e75039ccc8e6e2f508894c5f0c8de912cba87f9",
-    "legacy/src/main/java/dev/volumemixer/settingsui/game/MenuScreen.java": "a4b3c414c0568680a99b60bafcab8b2d360aede715f9d27148a2cca1268b1a08",
+    "legacy/src/main/java/dev/volumemixer/settingsui/game/MenuScreen.java": "08d826cece2e48208210c6889037872aef7672bd717982897d09879d92810c29",
     "legacy/src/main/java/dev/volumemixer/settingsui/game/MinecraftGame.java": "39bbc23abda6006a2acfbe5fc6520e27b7a8076d0831ec0421fa0d6a12a9b4f8",
-    "legacy/src/main/java/dev/volumemixer/settingsui/game/SettingsMenu.java": "9c229925ece73cc129af0d35aa3f17a27551575415ebfb22d85e1ee6de048dd4",
+    "legacy/src/main/java/dev/volumemixer/settingsui/game/SettingsMenu.java": "706065d774d86d13b96d2b672bebb9b36c0d045fc7d014e2f0d33701ff90a5a4",
     "legacy/src/main/java/dev/volumemixer/settingsui/harness/LegacyMenuGame.java": "184c3677022d359c85d2a0ac5aa54aeb5843046382c7d0690f10d4221373f61e",
     "legacy/versions/1.12.2/src/main/java/dev/volumemixer/settingsui/game/Version.java": "ba706433f603d72134a7d4617ebee7dbff99e640417014803e8a75537940cab2",
     "legacy/versions/1.8.9/src/main/java/dev/volumemixer/settingsui/game/Version.java": "07e1a8067ad7f0792d2984cce781f4782e5cc0427c4944cdef6516f8f32b5399",
