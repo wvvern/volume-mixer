@@ -1,6 +1,6 @@
 {
-  "version": "f31b223",
-  "commit": "f31b223c206fad99c3da836e89d456020f7ea3bc",
+  "version": "052b839",
+  "commit": "052b839efe9046cc7bfc3b1e9827d334cc443865",
   "files": {
     "core/src/harness/java/dev/volumemixer/settingsui/harness/Gallery.java": "212b3e101f23b83ec5e25aca79981a99d88e40590fb2a1ebe8866c7fd314c15e",
     "core/src/harness/java/dev/volumemixer/settingsui/harness/MenuCommands.java": "e0f33183c9ab62c3473b5124162337b981baae4d8da6a582ebca85cea8be576b",
@@ -58,9 +58,9 @@
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Keys.java": "44f306053931624af956df3c985e19ba97f6c51fb5679675a4fddd3a58b1299f",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Label.java": "6131afd326bb7dd6e7c2ec7e696192371bcf6f77e9ac3369c7f3fb4f005c7ea5",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Memory.java": "120a06231d28f14b16cfa70b19fc716cfa101ffed4428cac240965c1f7777aa4",
-    "core/src/main/java/dev/volumemixer/settingsui/internal/menu/MenuView.java": "a5e0dcca4315148580ee984594ba90c32b3417692f0a8871768cb524341c7cad",
+    "core/src/main/java/dev/volumemixer/settingsui/internal/menu/MenuView.java": "a171ea318f8ef7014142bde0c1938caf7d0da8c6aa4ca5f4d91b42ae49b04a95",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/ModPictures.java": "bbefbc625ab581ba5dd87ed3623bd64ed240381d4aac3cbfd0eb1635840db30e",
-    "core/src/main/java/dev/volumemixer/settingsui/internal/menu/PageView.java": "cded846096190ee4a829e0f0cc14e93e118b95d733b62beefed11f8fd1e3f5cd",
+    "core/src/main/java/dev/volumemixer/settingsui/internal/menu/PageView.java": "85881091f6a2761411e5176740dc9a60b4748de86027c5fc12b7bef1bf17117c",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Popovers.java": "71feb86388b3696a4f59adc638869c65a9a2549209df6837f6bc946732115fb0",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/RowPlan.java": "b202305558c8029cf81245294b06f0523c4af2e61b6448c89263a7f31b91d9d9",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Rows.java": "40ecd116a45477cfa774a0f5882717fc1dddde432214cdc64402e6ae649ad725",
