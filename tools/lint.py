@@ -31,7 +31,7 @@ STONECUTTER_MARKER = re.compile(r"([*^]/)?//\?")
 HANDLER_NAME = re.compile(project.MOD_ID + r"\$[A-Za-z0-9_]*[ \t]*\(")
 CONDITION = re.compile(r"//\?.*(if|elif) ")
 VERSION = re.compile(r"[0-9]+\.[0-9]+(\.[0-9]+)?")
-BOUNDARY_TABLE = "docs/architecture.md"
+BOUNDARY_TABLE = "tools/versions.md"
 NODE_PROPERTIES = project.node_properties_file("*")
 GIT_BINARY_SNIFF_SIZE = 8000
 # The copy of settings-ui follows the rules of its own repository, and nobody edits it here.
