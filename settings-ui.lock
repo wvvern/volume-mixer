@@ -1,6 +1,6 @@
 {
-  "version": "49b5bbe",
-  "commit": "49b5bbe78ee3732083cb7ec579f358c19986a11f",
+  "version": "932a113",
+  "commit": "932a113a9ee764e0cf6b3a2e93f260d7eb30f778",
   "files": {
     "core/src/harness/java/dev/volumemixer/settingsui/harness/Gallery.java": "f5301cf043c915a01d0fd6cceb2f64210d4d328b92d814e6f23e77716caeaf51",
     "core/src/harness/java/dev/volumemixer/settingsui/harness/MenuCommands.java": "e0f33183c9ab62c3473b5124162337b981baae4d8da6a582ebca85cea8be576b",
@@ -45,7 +45,7 @@
     "core/src/main/java/dev/volumemixer/settingsui/internal/meet/SharedPlace.java": "8177eef5af598fb7b7b9b70769433c247c6826bc122f0942e377121645a4dd46",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Blocks.java": "f78eace528534db358596d4230189a6351ef784eede86cad6ddeded072ffe486",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/ColorPicker.java": "c46e5bb09f3d622c39eb1b31cd57d11abf645a01124d224295c2098337ed1807",
-    "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Controls.java": "8cb9fd6db1dff83eda68c9431cfa7d7c27cce7c2183ecac16364031c35c3a2e4",
+    "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Controls.java": "3d89e7a9adeff7d3c490973592d984ecc05a9487ac678cd8776bce369eff4532",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Edit.java": "9e74aacf1bb80df686678e9470ca414d9ca2779893ef83e18d763ecda2dc8e5d",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Fields.java": "a881e09fb7629c655beafaebda1cd9b7d2c168d1514502d05f9b2d4be519b147",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Frame.java": "b6332ba348fb9107d7a939ab0712fdf12e544dd252e1c415a1e285e6e6b4234a",
