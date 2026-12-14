@@ -76,9 +76,9 @@ final class SoundPages implements Pages {
             case MAIN:
                 return main();
             case RECENT:
-                return Page.of(sounds(heard, "nothing_heard"));
+                return Page.of(sounds(heard, "nothing_heard")).bottom();
             case ALL:
-                return Page.of(sounds(found(), "nothing_found")).top(Block.bar(Control.search(word("search"), search)));
+                return Page.of(sounds(found(), "nothing_found")).top(Block.bar(Control.search(word("search"), search))).bottom();
             case KEYS:
                 return Page.of(Block.card(Row.of(word("toggle"), Control.key(SoundMenu.USE_OF_THE_KEY, SoundMenu.toggleKey(mod)))));
             default:
