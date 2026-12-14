@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CatalogTest {
@@ -90,8 +89,6 @@ class CatalogTest {
     void theSoundsOfASetAreThoseOfTheGame() {
         Catalog catalog = of("block.wool.step", "create:block.saw.step", "entity.zombie.step");
         assertEquals(Arrays.asList("block.wool.step", "create:block.saw.step"), catalog.sounds("#footsteps"));
-        assertTrue(catalog.has("#footsteps"));
-        assertFalse(catalog.has("#rain"));
         assertEquals(Collections.emptyList(), catalog.sounds("#rain"));
     }
 }

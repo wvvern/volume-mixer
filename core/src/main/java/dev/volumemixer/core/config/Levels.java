@@ -1,6 +1,5 @@
 package dev.volumemixer.core.config;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -101,14 +100,6 @@ public final class Levels {
         if (now.muted != before.muted) unchanged.remove("muted");
         if (!now.exceptionTo.equals(before.exceptionTo)) unchanged.remove("exceptionTo");
         if (!unchanged.isEmpty()) kept.put(key, unchanged);
-    }
-
-    public Levels without(Collection<String> keys) {
-        Map<String, Entry> entries = entries();
-        entries.keySet().removeAll(keys);
-        Levels next = withEntries(entries);
-        next.kept.keySet().removeAll(keys);
-        return next;
     }
 
     @Override

@@ -73,7 +73,7 @@ class LevelsTest {
 
     @Test
     void withoutAnEntryTheSoundFollowsItsGroupAgain() {
-        Levels levels = set(set(Levels.NONE, "ambient.*", 40), "ambient.cave", 70).without(Collections.singleton("ambient.cave"));
+        Levels levels = TestLevels.without(set(set(Levels.NONE, "ambient.*", 40), "ambient.cave", 70), Collections.singleton("ambient.cave"));
         assertEquals(40, levels.of("ambient.cave").volume);
         assertKeys(levels, "ambient.*");
     }
@@ -86,7 +86,7 @@ class LevelsTest {
         assertEquals(new Level(30, true), muted.of("block.sand.step"));
         assertEquals(new Level(100, true), muted.of("block.wood.step"));
         assertEquals(Level.FULL, muted.of("block.wood.break"));
-        assertEquals(Levels.NONE, muted.without(steps));
+        assertEquals(Levels.NONE, TestLevels.without(muted, steps));
         assertEquals(30, before.of("block.sand.step").volume, "the levels of before stay as they are");
     }
 }

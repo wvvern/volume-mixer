@@ -177,7 +177,7 @@ class ConfigCodecTest {
                 "{ \"toggle\": \"F7\", \"reload\": \"F5\" }");
         Config full = change(change(edited, "no.such.sound", level -> level.withVolume(40)), "no.such.sound", level -> level.withVolume(100));
         assertSaved(full, "\"no.such.sound\": { \"volume\": 100, \"pitch\": 2 }");
-        assertNotSaved(full.withLevels(full.levels.without(Collections.singleton("no.such.sound"))), "pitch");
+        assertNotSaved(full.withLevels(TestLevels.without(full.levels, Collections.singleton("no.such.sound"))), "pitch");
     }
 
     @Test
@@ -185,7 +185,7 @@ class ConfigCodecTest {
         Config read = ConfigCodec.decode("{ \"enabled\": 1,"
                 + " \"levels\": { \"c\": 50, \"d\": { \"volume\": 150 }, \"e.*\": { \"pitch\": 2 } } }", ignored -> {});
         Config edited = change(read.withEnabled(false).withEnabled(true), "d", level -> level.withVolume(5));
-        edited = change(edited.withLevels(edited.levels.without(Collections.singleton("d"))), "c", level -> level.withMuted(true));
+        edited = change(edited.withLevels(TestLevels.without(edited.levels, Collections.singleton("d"))), "c", level -> level.withMuted(true));
         assertEquals(new HashSet<String>(Arrays.asList("c", "e.*")), edited.levels.keys());
         assertNotSaved(edited, "\"enabled\": 1", "150", "\"c\": 50");
         assertNotSaved(change(edited, "e.f", level -> level.withVolume(7)), "\"e.f\": { \"volume\": 7, \"muted\": false, \"pitch\"");

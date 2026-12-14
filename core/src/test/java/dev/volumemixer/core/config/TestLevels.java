@@ -24,4 +24,10 @@ public final class TestLevels {
         }
         return levels.withEntries(entries);
     }
+
+    public static Levels without(Levels levels, Collection<String> keys) {
+        Map<String, Entry> entries = levels.entries();
+        entries.keySet().removeAll(keys);
+        return levels.withEntries(entries);
+    }
 }

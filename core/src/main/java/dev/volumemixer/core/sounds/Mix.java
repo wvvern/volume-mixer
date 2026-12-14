@@ -8,6 +8,7 @@ import dev.volumemixer.core.config.SoundSets;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,7 @@ public final class Mix {
     // It counts for the sounds without an own volume, and takes the mute off the key.
     public Levels volume(String key, int volume) {
         Map<String, Entry> next = levels.entries();
+        if (SoundSets.KINDS.contains(key)) takeFromGroups(key, next);
         change(key, next, entry -> entry.withVolume(volume).withMuted(false));
         if (isSilentAround(key, next)) exceptFromMutesAround(key, next);
         dropVolumeThatChangesNothing(key, next);
@@ -83,6 +85,34 @@ public final class Mix {
             if (isInside(inside, key)) change(inside, entries, entry -> entry.withMuted(false));
         }
         for (String sound : sounds(key)) exceptFromMutesAround(sound, entries);
+    }
+
+    // The volume of a group in the file wins over that of a kind, and no row shows it. So the slider of a kind ends it for the sounds
+    // of the kind. The other sounds of the group keep it, as a volume of the widest groups that have no sound of the kind.
+    private void takeFromGroups(String kind, Map<String, Entry> entries) {
+        List<String> groups = new ArrayList<String>(entries.keySet());
+        groups.removeIf(key -> !SoundId.isGroup(key) || key.equals(SoundId.ALL) || entries.get(key).volume == null || !hasSoundOf(kind, key));
+        // The narrow ones first, because the volume of a wider group does not count in them.
+        groups.sort(Comparator.comparing(String::length).reversed());
+        for (String group : groups) {
+            Integer volume = entries.get(group).volume;
+            for (String sound : sounds(group)) {
+                if (SoundSets.around(sound).contains(kind)) continue;
+                change(widestWithout(kind, sound), entries, entry -> entry.volume == null ? entry.withVolume(volume) : entry);
+            }
+            change(group, entries, entry -> entry.withVolume(null));
+        }
+    }
+
+    private boolean hasSoundOf(String kind, String group) {
+        for (String sound : sounds(group)) if (SoundSets.around(sound).contains(kind)) return true;
+        return false;
+    }
+
+    private String widestWithout(String kind, String sound) {
+        String widest = sound;
+        for (String group = SoundId.wider(sound); !hasSoundOf(kind, group); group = SoundId.wider(group)) widest = group;
+        return widest;
     }
 
     private static void change(String key, Map<String, Entry> entries, UnaryOperator<Entry> change) {

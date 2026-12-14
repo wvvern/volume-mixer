@@ -35,8 +35,6 @@ public final class Catalog {
         sorted.sort(Comparator.<String, Boolean>comparing(sound -> sound.indexOf(':') >= 0).thenComparing(this::name, String.CASE_INSENSITIVE_ORDER));
     }
 
-    public boolean has(String key) { return members.containsKey(key); }
-
     // The known sounds whose level the key can give. For a sound that is the sound.
     public List<String> sounds(String key) {
         List<String> sounds = members.get(key);

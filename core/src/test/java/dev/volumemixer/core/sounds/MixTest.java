@@ -4,6 +4,7 @@ import dev.volumemixer.core.config.Config;
 import dev.volumemixer.core.config.ConfigCodec;
 import dev.volumemixer.core.config.Level;
 import dev.volumemixer.core.config.Levels;
+import dev.volumemixer.core.config.SoundId;
 import dev.volumemixer.core.config.SoundSets;
 import dev.volumemixer.core.config.TestLevels;
 import org.junit.jupiter.api.Assertions;
@@ -47,7 +48,7 @@ class MixTest {
     }
 
     private void reset(String key) {
-        levels = levels.without(Collections.singleton(key));
+        levels = TestLevels.without(levels, Collections.singleton(key));
     }
 
     private void set(int volume, String... keys) {
@@ -268,6 +269,21 @@ class MixTest {
     }
 
     @Test
+    void theSliderOfAKindCountsAlsoForTheGroupsOfAnOldFile() {
+        set(30, "entity.*");
+        set(20, "entity.player.*");
+        volume("entity.zombie.step", 10);
+        volume("#page.mobs", 50);
+        assertPlays("entity.zombie.hurt", 50);
+        assertPlays("entity.zombie.step", 10);
+        assertPlays("entity.arrow.hit", 30);
+        assertPlays("entity.player.hurt", 20);
+        volume("#page.mobs", 100);
+        assertPlays("entity.zombie.hurt", 100);
+        assertPlays("entity.arrow.hit", 30);
+    }
+
+    @Test
     void aKindIsOneEntryAlthoughItsSoundsHaveNoCommonGroup() {
         mute("#page.items");
         assertEntries("#page.items");
@@ -319,7 +335,8 @@ class MixTest {
                     assertEquals(was, now, sound + " is not in " + key);
                     continue;
                 }
-                boolean own = around.subList(0, around.indexOf(key)).stream().anyMatch(at -> before.has(at) && before.entry(at).volume != null);
+                boolean own = around.subList(0, around.indexOf(key)).stream().anyMatch(at -> before.has(at) && before.entry(at).volume != null
+                    && !(SoundSets.KINDS.contains(key) && SoundId.isGroup(at)));
                 assertEquals(action == 0 && !own ? volume : was.volume, now.volume, sound + " in " + key);
                 if (action == 1) assertTrue(now.muted, sound + " in " + key);
                 if (action == 2 && !was.muted) assertFalse(now.muted, sound + " in " + key);
