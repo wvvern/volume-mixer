@@ -30,7 +30,7 @@ import java.util.function.Function;
  * it; frames in which nothing changed show the same.
  */
 public final class MenuView implements Game.View, Menu {
-    private static final int BLINK = 500, NOTE = 5000, TIP = 500, DARKEN = 150, SWITCH = 120, NANOS = 1_000_000, TRIES = 4, REFRESH = 5;
+    private static final int BLINK = 500, NOTE = 5000, TIP = 600, DARKEN = 150, SWITCH = 120, NANOS = 1_000_000, TRIES = 4, REFRESH = 5;
     /** Units for each step of the wheel. */
     private static final float WHEEL = 100, LINE = 46;
 
@@ -52,12 +52,14 @@ public final class MenuView implements Game.View, Menu {
     private float heldBar;
     private float homeHeight = 1;
     /** Units of the menu for each GUI unit of the game. */
-    private float zoom = 1;
+    private float zoom = 1, tipX, tipY;
     private boolean changed = true, isGone, isSaved = true;
     private Consumer<String> takesKey;
     private final long opened;
     private long moves, blink, tipSince = Long.MAX_VALUE;
     private String tip, said = "";
+    private final boolean followsAnother;
+    private boolean showsTip;
     private int frames, builds, ticks;
 
     /** back: to the page before this menu. Null for the first page, which closes to the game. */
@@ -70,7 +72,8 @@ public final class MenuView implements Game.View, Menu {
         isHome = back == null;
         opened = now();
         // A menu that follows another one is dark behind already.
-        moves = host.shows == null ? opened + DARKEN : 0;
+        followsAnother = host.meeting.isShown();
+        moves = followsAnother ? 0 : opened + DARKEN;
     }
 
     // For the pages.
@@ -99,6 +102,7 @@ public final class MenuView implements Game.View, Menu {
     private void note(Text text, Runnable undo) {
         state.note = text.get();
         state.noteUndo = undo;
+        state.noteStep = null;
         state.noteUntil = now() + NOTE;
         host.game.say(state.note);
         changed = true;
@@ -114,17 +118,22 @@ public final class MenuView implements Game.View, Menu {
         // The game can show a screen again that it closed before.
         isGone = false;
         long now = now(), phase = state.edit == null ? 0 : now / BLINK;
-        if (state.note != null && now >= state.noteUntil) {
+        if (state.note != null && (now >= state.noteUntil || isNoteOld())) {
             state.note = null;
             changed = true;
         }
-        boolean tips = tip != null && now - tipSince >= TIP, isNew = ui == null || host.shows != this;
+        boolean isNew = ui == null || host.shows != this;
         if (sizes == null || !sizes.isFor(surface.width(), surface.height())) {
             sizes = new Sizes(surface.width(), surface.height(), isHome ? homeHeight : 0);
             changed = true;
         }
         zoom = surface.scale() / sizes.scale;
         float x = gameX * zoom, y = gameY * zoom;
+        // Words come when the mouse rests, and then stay until it leaves the part.
+        if ((x != tipX || y != tipY) && tip != null && !showsTip) tipSince = now;
+        tipX = x;
+        tipY = y;
+        boolean tips = tip != null && !showsTip && now - tipSince >= TIP;
         if (isNew || changed || phase != blink || moves > 0 || tips || host.painter.isFull() || !ui.isSameAt(x, y)) {
             blink = phase;
             if (now > moves) moves = 0;
@@ -134,6 +143,13 @@ public final class MenuView implements Game.View, Menu {
             narrate(x, y);
         }
         host.painter.show(surface);
+    }
+
+    /** Whether its Undo would take back something else by now. */
+    private boolean isNoteOld() {
+        if (state.noteUndo == null) return false;
+        if (state.noteStep == null && !state.down) state.noteStep = store.next();
+        return state.noteStep != null && state.noteStep != store.next();
     }
 
     private void build(Surface surface, float mouseX, float mouseY, long now) {
@@ -165,15 +181,18 @@ public final class MenuView implements Game.View, Menu {
             sizes = new Sizes(surface.width(), surface.height(), homeHeight);
             changed = true;
         }
-        new Frame(this, ui, over).draw(host.shows == null || host.shows == this ? Math.min(1, (now - opened) / (float) DARKEN) : 1);
+        new Frame(this, ui, over).draw(followsAnother ? 1 : Math.min(1, (now - opened) / (float) DARKEN));
         body.draw();
         over.draw();
         if (state.byKey) {
             Hit focus = state.hit(state.focus);
-            if (focus != null && focus.isSeen()) ui.ring(focus);
+            if (focus != null && !focus.isField && focus.isSeen()) ui.ring(focus);
         }
         tip(now);
         start();
+        int enters = state.enters;
+        state.enters = 0;
+        if (enters != 0) new Keyboard(this).enter(enters);
         Hit reveal = state.hit(state.reveal);
         state.reveal = null;
         if (reveal != null) reveal(reveal);
@@ -183,12 +202,14 @@ public final class MenuView implements Game.View, Menu {
 
     /** Words beside the mouse come after it stood still for a moment. */
     private void tip(long now) {
+        showsTip = false;
         if (ui.tip == null || state.down) tip = null;
         else if (!ui.tip.equals(tip)) {
             tip = ui.tip;
             tipSince = now;
         } else if (now - tipSince >= TIP) {
             over.tip();
+            showsTip = true;
             return;
         }
         if (tip == null) tipSince = Long.MAX_VALUE;
@@ -302,6 +323,12 @@ public final class MenuView implements Game.View, Menu {
         changed = true;
     }
 
+    /** The keyboard comes to the first or to the last part of what scrolls. */
+    void enter(int by) {
+        scrollTo(by > 0 ? 0 : mostScroll);
+        state.enters = by;
+    }
+
     void scrollBy(int lines) { scrollTo(memory.scroll + lines * LINE); }
 
     void holdBar(float from) { heldBar = from; }
@@ -359,7 +386,9 @@ public final class MenuView implements Game.View, Menu {
         Hit hit = state.hitAt(x, y);
         state.byKey = false;
         state.waiting = null;
-        if (state.edit != null && !(hit != null && hit.id.equals(state.edit.id)) && state.over == null) takeEdit();
+        if (state.edit != null && !(hit != null && hit.id.equals(state.edit.id)) && (state.over == null || state.edit.field.live)) {
+            takeEdit();
+        }
         state.down = true;
         state.pressed = hit;
         store.begin(null, memory.path);
@@ -438,7 +467,7 @@ public final class MenuView implements Game.View, Menu {
     }
 
     /** The next key is for this button. */
-    void waitFor(String id) { state.waiting = id.equals(state.waiting) ? null : id; }
+    void waitFor(String id) { state.waiting = id; }
 
     /** The button that waits says what the key is for. */
     void takes(Consumer<String> key) { takesKey = key; }

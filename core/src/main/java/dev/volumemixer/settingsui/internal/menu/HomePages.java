@@ -9,12 +9,15 @@ import dev.volumemixer.settingsui.api.Menu;
 import dev.volumemixer.settingsui.api.Page;
 import dev.volumemixer.settingsui.api.Pages;
 import dev.volumemixer.settingsui.api.Place;
+import dev.volumemixer.settingsui.api.Popup;
 import dev.volumemixer.settingsui.api.Row;
 import dev.volumemixer.settingsui.api.Settings;
 import dev.volumemixer.settingsui.api.Store;
 import dev.volumemixer.settingsui.api.Text;
 import dev.volumemixer.settingsui.api.Value;
 import dev.volumemixer.settingsui.internal.meet.Meeting;
+import dev.volumemixer.settingsui.internal.page.PageData;
+import dev.volumemixer.settingsui.internal.page.RowData;
 import dev.volumemixer.settingsui.internal.theme.Theme;
 
 import java.util.ArrayList;
@@ -61,10 +64,12 @@ final class HomePages implements Pages, Settings<HomePages.Home> {
 
     private final Host host;
     private final Store<Home> store = Store.of(this);
+    private final ModPictures pictures;
     private Menu menu;
 
     HomePages(Host host) {
         this.host = host;
+        this.pictures = new ModPictures(host::failed);
     }
 
     Pages in(Menu open) {
@@ -105,11 +110,20 @@ final class HomePages implements Pages, Settings<HomePages.Home> {
     public Page page(List<String> path) {
         List<Row> mods = new ArrayList<>();
         for (Meeting.Mod mod : host.meeting.mods()) mods.add(row(mod));
-        Value<Theme> theme = store.part(home -> home.theme, Home::withTheme);
         Value<String> key = store.part(home -> home.key, Home::withKey);
-        return Page.of(Block.card(mods), Block.card(
-            Row.of(Text.of("volumemixer.ui.theme"), Control.picker(theme, Theme.ALL, each -> Text.data(each.name))),
-            Row.of(Text.of("volumemixer.ui.key"), Control.key(null, key))));
+        PageData page = (PageData) Page.of(Block.card(mods));
+        page.foot = (RowData) Row.of(Text.of("volumemixer.ui.key"), Control.key(null, key));
+        return page;
+    }
+
+    /** What the button in the bar at the top opens. */
+    Popup themes() {
+        Theme now = host.looks.now();
+        List<Button> entries = new ArrayList<>();
+        for (Theme theme : Theme.ALL) {
+            entries.add(Button.of(Text.data(theme.name), () -> store.edit(home -> home.withTheme(theme))).chosen(theme == now));
+        }
+        return Popup.menu(entries);
     }
 
     private Row row(Meeting.Mod mod) {
@@ -118,6 +132,8 @@ final class HomePages implements Pages, Settings<HomePages.Home> {
         }).icon(Icon.PENCIL);
         Value<Boolean> on = store.part(home -> home.on.get(mod.id), (home, isOn) -> home.with(mod.id, isOn));
         Text name = Text.data(mod.name);
-        return (on.get() == null ? Row.of(name, edit) : Row.of(name, Control.toggle(on), edit)).icon(mod.icon).id(mod.id);
+        RowData row = on.get() == null ? new RowData(name, edit) : new RowData(name, Control.toggle(on), edit);
+        row.picture = size -> pictures.of(mod, size);
+        return row.icon(mod.icon).id(mod.id);
     }
 }
