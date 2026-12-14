@@ -23,13 +23,16 @@ wait 10
 # The size of the player from here on.
 settings open
 wait 20
-menu at main
+menu open main
+wait 5
 menu click #page.blocks
 wait 5
 menu click #footsteps/1
 wait 5
 menu part #footsteps/0 = Footsteps, slider, 0%
 screenshot 02-main
+menu click #page.blocks
+wait 5
 menu click #page.mobs/0
 wait 5
 menu part #page.mobs/0 = Mobs, slider, 50%
@@ -52,6 +55,8 @@ menu open main
 wait 5
 menu part #page.mobs/0 = Mobs, slider, 100%
 menu click undo
+wait 5
+menu click #page.blocks
 wait 5
 menu part #footsteps/0 = Footsteps, slider, 100%
 # The keyboard: a step of the slider, then on to Mute and Enter.
@@ -83,7 +88,7 @@ menu click volumemixer.toggle/0
 wait 5
 menu press j
 wait 5
-menu part volumemixer.toggle/0 = Turn Volume Mixer on and off, key, J
+menu part volumemixer.toggle/0 = Volume Mixer on, off, key, J
 menu press Escape
 wait 20
 menu press Escape
