@@ -66,6 +66,7 @@ class RecorderTest(unittest.TestCase):
         self.assertEqual(of_the_run_task, spec.added_environment)
         self.assertEqual(("game.Main", ("--width", "1600")), (spec.main, spec.args))
 
+
 PRESS = f"-Dmenu.press={Path(launch_spec.__file__).with_name('press.py')}"
 
 

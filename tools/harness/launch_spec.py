@@ -46,7 +46,12 @@ def argument_file_line(argument: str) -> str:
 
 def launch(spec: Spec, target: Target, harness: Path, run_dir: Path, processors: int) -> Launch:
     jvm_args = [argument for argument in spec.jvm_args if not argument.startswith(REPLACED_JVM_ARGUMENTS)]
-    own = [f"-Dmenu.press={Path(__file__).with_name('press.py')}", f"{protocol.JVM_PROPERTY}{harness}", f"-Xmx{HEAP}", f"-XX:ActiveProcessorCount={processors}"]
+    own = [
+        f"-Dmenu.press={Path(__file__).with_name('press.py')}",
+        f"{protocol.JVM_PROPERTY}{harness}",
+        f"-Xmx{HEAP}",
+        f"-XX:ActiveProcessorCount={processors}",
+    ]
     args = [argument.replace(str(spec.cwd), str(run_dir)) for argument in spec.args]
     environment = dict(spec.added_environment)
     class_path = os.pathsep.join(spec.class_path)

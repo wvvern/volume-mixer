@@ -51,7 +51,13 @@ class LibraryCopyTest(unittest.TestCase):
         folder = "core/src/main/java/dev/volumemixer/settingsui/"
         digest = hashlib.sha256(b"same").hexdigest()
         lock = json.dumps({"files": {folder + name: digest for name in ("Same.java", "Edited.java", "Gone.java")}}).encode()
-        files = {lint.LIBRARY_LOCK: lock, "a.txt": b"", folder + "Same.java": b"same", folder + "Edited.java": b"other", folder + "Extra.java": b"same"}
+        files = {
+            lint.LIBRARY_LOCK: lock,
+            "a.txt": b"",
+            folder + "Same.java": b"same",
+            folder + "Edited.java": b"other",
+            folder + "Extra.java": b"same",
+        }
         named = [problem.split(":")[0].removeprefix(folder) for problem in messages(lint.library_copy(tree_of(self, files)))]
         self.assertEqual(["Edited.java", "Extra.java", "Gone.java"], named)
 

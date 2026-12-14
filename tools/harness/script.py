@@ -52,7 +52,12 @@ def for_build(line: str, target: Target) -> str | None:
     return line[prefix.end() :] if (prefix.group(1) == "legacy") == target.legacy else None
 
 
-SOUNDS_OF_1_12 = {"music_disc.": "record.", "entity.lightning_bolt.": "entity.lightning.", "block.note_block.": "block.note.", "block.wool.": "block.cloth."}
+SOUNDS_OF_1_12 = {
+    "music_disc.": "record.",
+    "entity.lightning_bolt.": "entity.lightning.",
+    "block.note_block.": "block.note.",
+    "block.wool.": "block.cloth.",
+}
 SOUNDS_OF_1_8 = {
     "music_disc.": "records.",
     "entity.lightning_bolt.": "ambient.weather.",
