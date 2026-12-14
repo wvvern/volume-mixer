@@ -20,24 +20,24 @@ wait 20
 expect open
 screenshot 03-settings-from-mod-list
 # A press on the track of the slider "Music", a move with the button held, and the release.
-mousedown 215 106
+mousedown 270 135
 wait 5
 screenshot 04-slider-pressed
-mousedown 275 106
+mousedown 331 135
 wait 5
-mouseup 275 106
+mouseup 331 135
 wait 5
 menu part #page.music/0 = Music, slider, 75%
 screenshot 05-slider-dragged
 # The page "All sounds", and its search takes the keys.
-mousedown 93 68
+mousedown 141 96
 wait 2
-mouseup 93 68
+mouseup 141 96
 wait 5
 menu at all
-mousedown 233 45
+mousedown 288 72
 wait 2
-mouseup 233 45
+mouseup 288 72
 wait 5
 type main menu
 wait 10
