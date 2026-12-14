@@ -103,6 +103,6 @@ See [docs/](docs/) for architecture notes, build instructions and the test harne
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](LICENSE). The letters of the menu are from the font [Geist](core/src/main/resources/dev/volumemixer/settingsui/internal/draw/LICENSE-Geist.txt) (SIL Open Font License 1.1), and its icons from [Lucide](core/src/main/resources/dev/volumemixer/settingsui/internal/draw/LICENSE-Lucide.txt) (ISC and MIT).
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
