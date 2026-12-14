@@ -40,8 +40,24 @@ public final class Mix {
     public Level level(String key) {
         Level level = levels.of(key);
         if (sounds(key).isEmpty()) return level;
+        if (SoundSets.KINDS.contains(key)) level = level.withVolume(volumeWithGroups(key, level.volume));
         for (String sound : sounds(key)) if (!levels.of(sound).muted) return level.withMuted(false);
         return level.withMuted(true);
+    }
+
+    // When groups of an old file give all sounds of the kind the same volume, that is the one that the player hears.
+    private int volumeWithGroups(String kind, int own) {
+        Map<String, Entry> entries = levels.entries();
+        if (entries.keySet().stream().noneMatch(key -> SoundId.isGroup(key) && !key.equals(SoundId.ALL))) return own;
+        Integer common = null;
+        for (String sound : sounds(kind)) {
+            List<String> around = new ArrayList<String>(SoundSets.around(sound));
+            around.removeIf(key -> !SoundId.isGroup(key) && !key.equals(kind));
+            int volume = Levels.level(around, entries).volume;
+            if (common != null && common != volume) return own;
+            common = volume;
+        }
+        return common;
     }
 
     // The level that the key has without an own entry.

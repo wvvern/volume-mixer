@@ -271,6 +271,7 @@ class MixTest {
     @Test
     void theSliderOfAKindCountsAlsoForTheGroupsOfAnOldFile() {
         set(30, "entity.*");
+        assertLevel("#page.mobs", 30, false);
         set(20, "entity.player.*");
         volume("entity.zombie.step", 10);
         volume("#page.mobs", 50);
