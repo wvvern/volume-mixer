@@ -39,6 +39,6 @@ A change counts at once. The next client tick saves it and updates the sounds th
 ## Good to know
 
 - `VolumeMixer.gain` can be called from the sound thread, so the config that it reads is immutable.
-- The hooks on sounds are optional and give way to those of other mods. If one is lost, the game keeps its own volume.
+- The hooks on sounds are optional and, with one exception in `SoundEngineMixin`, give way to those of other mods. If one is lost, the game keeps its own volume.
 - `SoundEngineMixin` reads a local variable of the game by its number. Check it for each new Minecraft version.
 - The test code in `core/src/harness` is never in a release jar; `core/src/release` has an empty `DevMode` in its place.

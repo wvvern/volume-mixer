@@ -35,6 +35,7 @@ public abstract class SoundEngineMixin {
         throw new AssertionError();
     }
 
+    // With Mixin 0.8.5 (Forge up to 1.20.4, old Fabric Loaders) the game stops when another mod has a required @ModifyArg with an index on this call.
     @Redirect(method = "calculateVolume(Lnet/minecraft/client/resources/sounds/SoundInstance;)F", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/sounds/SoundEngine;calculateVolume(FLnet/minecraft/sounds/SoundSource;)F"))
     private float volumemixer$gain(SoundEngine engine, float volume, net.minecraft.sounds.SoundSource source, SoundInstance sound) {
