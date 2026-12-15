@@ -5,11 +5,13 @@ import dev.volumemixer.settingsui.api.InstalledMod;
 import dev.volumemixer.settingsui.internal.meet.Family;
 import dev.volumemixer.settingsui.internal.meet.KeyPress;
 import dev.volumemixer.settingsui.internal.menu.Host;
+import dev.volumemixer.settingsui.internal.port.MouseButtons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 import java.util.Arrays;
 import java.util.function.BiConsumer;
@@ -41,8 +43,7 @@ public final class SettingsMenu {
         }
     }
 
-    /** logger: gets a text and a problem, which can be null. NeoForge starts the mods before there is a game,
-        so the menu comes with the first tick. */
+    /** logger: gets a text and a problem, which can be null. The menu comes with the first tick. */
     public static void join(InstalledMod mod, BiConsumer<String, Throwable> logger) {
         joined = mod;
         host = null;
@@ -97,7 +98,11 @@ public final class SettingsMenu {
     public static boolean isDown(String id) { return isDown(KeyIds.code(id)); }
 
     /** The code of a mouse button is below 0. */
-    static boolean isDown(int code) { return code > 0 && code < Keyboard.KEYBOARD_SIZE && Keyboard.isKeyDown(code); }
+    static boolean isDown(int code) {
+        if (code > 0) return code < Keyboard.KEYBOARD_SIZE && Keyboard.isKeyDown(code);
+        int button = MouseButtons.of(KeyIds.of(code));
+        return button >= 0 && Mouse.isCreated() && button < Mouse.getButtonCount() && Mouse.isButtonDown(button);
+    }
 
     static void set(KeyBinding key, String id) {
         settings().setOptionKeyBinding(key, KeyIds.code(id));
