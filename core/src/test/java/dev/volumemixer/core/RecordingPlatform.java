@@ -43,7 +43,6 @@ public final class RecordingPlatform implements Platform {
     @Override public void warn(String message, Throwable error) { warnings.add(error == null ? message : message + ": " + error); }
     @Override public void showMessage(String message) { messages.add(message); }
     @Override public boolean isKeyDown(String id) { return keysDown.contains(id); }
-    @Override public boolean isMouseButtonDown(int button) { return keysDown.contains("button " + button); }
     @Override public void takeMenuKey(String id) { menuKey = id; }
     @Override public Collection<String> soundIds() { return sounds; }
     @Override public String subtitle(String id) { return subtitles.get(id); }

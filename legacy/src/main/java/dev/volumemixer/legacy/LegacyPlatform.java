@@ -34,10 +34,6 @@ final class LegacyPlatform implements Platform {
 
     @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-    @Override
-    public boolean isMouseButtonDown(int button) {
-        return org.lwjgl.input.Mouse.isCreated() && button < org.lwjgl.input.Mouse.getButtonCount() && org.lwjgl.input.Mouse.isButtonDown(button);
-    }
 
     @Override public void takeMenuKey(String id) { SettingsMenu.takeKey(id); }
 

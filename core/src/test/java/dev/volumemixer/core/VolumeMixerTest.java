@@ -156,7 +156,7 @@ class VolumeMixerTest {
     void aMouseButtonTurnsTheModOffAndOn() {
         mod.apply(new Config(true, Config.defaults().levels, "key.mouse.4"));
         tick(1);
-        platform.keysDown.add("button 3");
+        platform.keysDown.add("key.mouse.4");
         tick(1);
         assertFalse(mod.config().enabled);
         assertEquals(Collections.singletonList("Volume Mixer off"), platform.messages);

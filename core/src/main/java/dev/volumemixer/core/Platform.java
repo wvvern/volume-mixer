@@ -15,11 +15,8 @@ public interface Platform {
 
     void showMessage(String message);
 
-    // id: such as "key.keyboard.f6".
+    // id: of a key or a mouse button, such as "key.keyboard.f6" or "key.mouse.4".
     boolean isKeyDown(String id);
-
-    // button: counted from 0, as GLFW does it.
-    boolean isMouseButtonDown(int button);
 
     // Makes the key the one that opens the settings menu of all mods, unless the player chose one for it already.
     void takeMenuKey(String id);

@@ -99,7 +99,7 @@ public final class VolumeMixer {
             platform.takeMenuKey(config.oldMenuKey);
             apply(config.withoutOldMenuKey());
         }
-        if (toggleKey.pressed(config, this::isDown) && !screenOpen) toggle();
+        if (toggleKey.pressed(config, platform::isKeyDown) && !screenOpen) toggle();
         save();
         if (volumesStale) {
             volumesStale = false;
@@ -125,11 +125,6 @@ public final class VolumeMixer {
             apply(inFile);
             platform.showMessage(NAME + ": config file loaded" + (file.understood() ? "" : ", but not all of it is understood, see the log"));
         }
-    }
-
-    private boolean isDown(String id) {
-        int button = Keys.mouseButton(id);
-        return button >= 0 ? platform.isMouseButtonDown(button) : platform.isKeyDown(id);
     }
 
     private void toggle() {

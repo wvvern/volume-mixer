@@ -1,16 +1,11 @@
 package dev.volumemixer.core;
 
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public final class Keys {
     private static final String ID_START = "key.keyboard.", MOUSE = "key.mouse.";
-    private static final List<String> MOUSE_BUTTONS = Arrays.asList("left", "right", "middle");
-    // As many as the controls of 1.8.9 name.
-    private static final int MAX_MOUSE_BUTTONS = 16;
     private static final int FUNCTION_KEYS = 12;
 
     private static final Map<String, String> IDS = new HashMap<String, String>();
@@ -81,19 +76,8 @@ public final class Keys {
     // Such as "key.keyboard.f6", which the game gives a key on every version since 1.13. Null for what is no key.
     public static String idOf(String name) {
         String id = IDS.get(name.trim().toUpperCase(Locale.ROOT));
-        return id != null ? id : name.trim().startsWith(ID_START) || mouseButton(name.trim()) >= 0 ? name.trim() : null;
+        return id != null ? id : name.trim().startsWith(ID_START) || isMouseButton(name.trim()) ? name.trim() : null;
     }
 
-    // The button of an id such as "key.mouse.4", counted from 0 as the game does, or -1 for no button.
-    public static int mouseButton(String id) {
-        if (!id.startsWith(MOUSE)) return -1;
-        int named = MOUSE_BUTTONS.indexOf(id.substring(MOUSE.length()));
-        if (named >= 0) return named;
-        try {
-            int button = Integer.parseInt(id.substring(MOUSE.length())) - 1;
-            return button >= MOUSE_BUTTONS.size() && button < MAX_MOUSE_BUTTONS ? button : -1;
-        } catch (NumberFormatException e) {
-            return -1;
-        }
-    }
+    private static boolean isMouseButton(String id) { return id.startsWith(MOUSE) && id.length() > MOUSE.length(); }
 }
