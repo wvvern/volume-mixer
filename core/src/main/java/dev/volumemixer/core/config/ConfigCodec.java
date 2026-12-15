@@ -74,8 +74,8 @@ public final class ConfigCodec {
             level.keepUnknown(LEVEL_KEYS);
             boolean muted = level.bool("muted", Level.FULL.muted);
             List<String> exceptionTo = level.strings("exceptionTo");
-            // Each release that has no "volume" for an entry means one without an own volume, as left by an Unmute.
-            boolean withoutVolume = !level.values.containsKey("volume");
+            // An entry with nothing but a missing volume has 100, as in the first release. One that has more lost its volume to a change.
+            boolean withoutVolume = !level.values.containsKey("volume") && (muted || !exceptionTo.isEmpty() || !level.kept.isEmpty());
             levels.put(key, Entry.NOTHING.withVolume(withoutVolume ? null : (Integer) volume(level)).withMuted(muted).withExceptionTo(exceptionTo));
             // A sound that the first release wrote with "muted": false plays although its group is muted.
             if (Boolean.FALSE.equals(level.values.get("muted"))) notMuted.add(key);

@@ -179,6 +179,13 @@ class ConfigCodecTest {
         assertSaved(full.withLevels(TestLevels.without(full.levels, Collections.singleton("no.such.sound"))), "\"no.such.sound\": { \"pitch\": 2 }");
     }
 
+    @Test
+    void aMissingVolumeIsAFullOneUnlessTheEntryHasMore() {
+        String group = "\"entity.zombie.*\": { \"volume\": 40 }";
+        assertEquals(new Level(100, false), decode("{ \"levels\": { " + group + ", \"entity.zombie.hurt\": {} } }").levels.of("entity.zombie.hurt"));
+        Config withMore = ConfigCodec.decode("{ \"levels\": { " + group + ", \"entity.zombie.hurt\": { \"pitch\": 2 } } }", ignored -> { });
+        assertEquals(new Level(40, false), withMore.levels.of("entity.zombie.hurt"));
+    }
 
     @Test
     void aSettingThatThePlayerChangesLosesItsOldValueForGood() {
