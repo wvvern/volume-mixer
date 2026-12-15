@@ -48,7 +48,8 @@ public final class Config {
     }
 
     public Config withToggleKey(String value) {
-        Map<String, Object> others = kept;
+        // A "keys" that is no object would write over the key in the file.
+        Map<String, Object> others = ConfigCodec.without(kept, "keys");
         if (kept.get("keys") instanceof Map) {
             Map<String, Object> keys = new LinkedHashMap<String, Object>();
             for (Map.Entry<?, ?> key : ((Map<?, ?>) kept.get("keys")).entrySet()) keys.put((String) key.getKey(), key.getValue());

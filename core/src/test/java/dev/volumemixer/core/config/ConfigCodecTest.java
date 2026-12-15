@@ -279,6 +279,14 @@ class ConfigCodecTest {
     }
 
     @Test
+    void aToggleKeyFromTheMenuIsSavedAlsoOverKeysThatAreNoObject() {
+        Config read = assertProblems("{ \"keys\": \"F10\" }", "keys: expected an object");
+        assertEquals("J", decode(ConfigCodec.encode(read.withToggleKey("J"))).toggleKey);
+        Config other = ConfigCodec.decode("{ \"keys\": { \"toggle\": \"F7\", \"reload\": \"F5\" } }", ignored -> {});
+        assertSaved(other.withToggleKey("J"), "\"toggle\": \"J\"", "reload");
+    }
+
+    @Test
     void textThatIsNotJsonIsAnError() {
         String[] bad = {"", "{", "{ \"enabled\": tru }", "{ \"enabled\": true } x", "{ \"levels\": { \"a: {} } }",
             "{ \"extra\": [\"\\u12G4\"] }", "{ \"levels\": { \"a\": { \"volume\": 1.2.3 } } }", "{ enabled: true }"};
