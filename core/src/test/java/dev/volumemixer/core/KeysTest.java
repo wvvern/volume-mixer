@@ -30,5 +30,16 @@ class KeysTest {
         assertEquals("LEFT_BRACKET", Keys.nameOf("key.keyboard.left.bracket"));
         assertEquals("key.keyboard.world.1", Keys.nameOf("key.keyboard.world.1"));
         assertEquals("key.keyboard.world.1", Keys.idOf("key.keyboard.world.1"));
+        assertEquals("key.mouse.4", Keys.nameOf("key.mouse.4"));
+        assertEquals("key.mouse.4", Keys.idOf("key.mouse.4"));
+        assertEquals("key.mouse.middle", Keys.idOf("key.mouse.middle"));
+        assertNull(Keys.idOf("key.mouse.99"));
+    }
+
+    @Test
+    void aMouseButtonCountsFromZero() {
+        assertEquals(2, Keys.mouseButton("key.mouse.middle"));
+        assertEquals(3, Keys.mouseButton("key.mouse.4"));
+        assertEquals(-1, Keys.mouseButton("key.keyboard.f8"));
     }
 }

@@ -64,6 +64,24 @@ final class ModernPlatform implements Platform {
 
     @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
+    // The library polls only keys. button: as GLFW counts, where SDL has the middle button before the right one.
+    @Override
+    public boolean isMouseButtonDown(int button) {
+        //? if >=26.3 {
+        int sdlButton = button == 1 ? 3 : button == 2 ? 2 : button + 1;
+        int down = org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null);
+        return sdlButton <= Integer.SIZE && (down & 1 << (sdlButton - 1)) != 0;
+        //?} elif >=1.21.9 {
+        /*long window = Minecraft.getInstance().getWindow().handle();
+        return button <= org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LAST
+            && org.lwjgl.glfw.GLFW.glfwGetMouseButton(window, button) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        *///?} else {
+        /*long window = Minecraft.getInstance().getWindow().getWindow();
+        return button <= org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LAST
+            && org.lwjgl.glfw.GLFW.glfwGetMouseButton(window, button) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        *///?}
+    }
+
     @Override public void takeMenuKey(String id) { SettingsMenu.takeKey(id); }
 
     @Override
