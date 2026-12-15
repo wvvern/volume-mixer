@@ -34,7 +34,6 @@ final class LegacyPlatform implements Platform {
 
     @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-
     @Override public void takeMenuKey(String id) { SettingsMenu.takeKey(id); }
 
     @Override
