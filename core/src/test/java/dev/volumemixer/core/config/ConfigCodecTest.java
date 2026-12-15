@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
@@ -177,8 +176,9 @@ class ConfigCodecTest {
                 "{ \"toggle\": \"F7\", \"reload\": \"F5\" }");
         Config full = change(change(edited, "no.such.sound", level -> level.withVolume(40)), "no.such.sound", level -> level.withVolume(100));
         assertSaved(full, "\"no.such.sound\": { \"volume\": 100, \"pitch\": 2 }");
-        assertNotSaved(full.withLevels(TestLevels.without(full.levels, Collections.singleton("no.such.sound"))), "pitch");
+        assertSaved(full.withLevels(TestLevels.without(full.levels, Collections.singleton("no.such.sound"))), "\"no.such.sound\": { \"pitch\": 2 }");
     }
+
 
     @Test
     void aSettingThatThePlayerChangesLosesItsOldValueForGood() {
@@ -186,7 +186,9 @@ class ConfigCodecTest {
                 + " \"levels\": { \"c\": 50, \"d\": { \"volume\": 150 }, \"e.*\": { \"pitch\": 2 } } }", ignored -> {});
         Config edited = change(read.withEnabled(false).withEnabled(true), "d", level -> level.withVolume(5));
         edited = change(edited.withLevels(TestLevels.without(edited.levels, Collections.singleton("d"))), "c", level -> level.withMuted(true));
-        assertEquals(new HashSet<String>(Arrays.asList("c", "e.*")), edited.levels.keys());
+        // "e.*" has no volume of its own, only what this version does not understand.
+        assertEquals(Collections.singleton("c"), edited.levels.keys());
+        assertSaved(edited, "\"e.*\": { \"pitch\": 2 }");
         assertNotSaved(edited, "\"enabled\": 1", "150", "\"c\": 50");
         assertNotSaved(change(edited, "e.f", level -> level.withVolume(7)), "\"e.f\": { \"volume\": 7, \"muted\": false, \"pitch\"");
         Config noObject = ConfigCodec.decode("{ \"levels\": [1] }", ignored -> {});

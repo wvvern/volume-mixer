@@ -55,6 +55,20 @@ class MixTest {
         levels = TestLevels.with(levels, Arrays.asList(keys), level -> level.withVolume(volume));
     }
 
+    @Test
+    void anUnmuteKeepsWhatANewerVersionWrote() {
+        Config read = ConfigCodec.decode("{ \"levels\": { \"entity.zombie.hurt\": { \"muted\": true, \"pitch\": 0.5 } } }", ignored -> { });
+        levels = read.levels;
+        unmute("entity.zombie.hurt");
+        String saved = ConfigCodec.encode(read.withLevels(levels));
+        assertTrue(saved.contains("\"entity.zombie.hurt\": { \"pitch\": 0.5 }"), saved);
+        levels = ConfigCodec.decode(saved, ignored -> { }).levels;
+        assertPlays("entity.zombie.hurt", Level.MAX);
+        mute("entity.zombie.hurt");
+        saved = ConfigCodec.encode(read.withLevels(levels));
+        assertTrue(saved.contains("\"entity.zombie.hurt\": { \"muted\": true, \"pitch\": 0.5 }"), saved);
+    }
+
     private void assertPlays(String sound, int volume) {
         assertEquals(Level.FULL.withVolume(volume), levels.of(sound), sound);
     }

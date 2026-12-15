@@ -82,19 +82,21 @@ public final class Levels {
     // The file has more for this key than this version understands.
     public boolean hasOtherSettings(String key) { return kept.containsKey(key); }
 
+    // What the file has for a key beyond this version stays, also when a change leaves the key without an own entry.
     public Levels withEntries(Map<String, Entry> entries) {
         Levels next = new Levels(entries, kept);
-        for (String key : own.keySet()) if (!next.has(key)) next.kept.remove(key);
-        for (String key : next.own.keySet()) {
-            if (next.own.get(key).equals(own.get(key))) continue;
+        Set<String> keys = new HashSet<String>(own.keySet());
+        keys.addAll(next.own.keySet());
+        for (String key : keys) {
+            Entry before = own.getOrDefault(key, Entry.NOTHING), now = next.own.getOrDefault(key, Entry.NOTHING);
+            if (now.equals(before)) continue;
             Object others = next.kept.remove(key);
-            if (others instanceof Map) next.keepUnchanged(key, (Map<?, ?>) others, own.getOrDefault(key, Entry.NOTHING));
+            if (others instanceof Map) next.keepUnchanged(key, (Map<?, ?>) others, before, now);
         }
         return next;
     }
 
-    private void keepUnchanged(String key, Map<?, ?> others, Entry before) {
-        Entry now = own.get(key);
+    private void keepUnchanged(String key, Map<?, ?> others, Entry before, Entry now) {
         Map<Object, Object> unchanged = new LinkedHashMap<Object, Object>(others);
         if (!Objects.equals(now.volume, before.volume)) unchanged.remove("volume");
         if (now.muted != before.muted) unchanged.remove("muted");
