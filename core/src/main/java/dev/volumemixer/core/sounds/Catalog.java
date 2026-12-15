@@ -25,9 +25,12 @@ public final class Catalog {
 
     public Catalog(Collection<String> ids, UnaryOperator<String> subtitle) {
         Set<String> sounds = new TreeSet<String>(ids);
-        names = SoundNames.of(sounds, subtitle);
+        // Each one is a lookup and a translation in the game.
+        Map<String, String> subtitles = new HashMap<String, String>();
+        for (String sound : sounds) subtitles.put(sound, subtitle.apply(sound));
+        names = SoundNames.of(sounds, subtitles::get);
         for (String sound : sounds) {
-            String said = subtitle.apply(sound);
+            String said = subtitles.get(sound);
             searched.put(sound, (sound + ' ' + name(sound) + (said == null ? "" : ' ' + said)).toLowerCase(Locale.ROOT));
             for (String key : SoundSets.around(sound)) members.computeIfAbsent(key, any -> new ArrayList<String>()).add(sound);
         }
