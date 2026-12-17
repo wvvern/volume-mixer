@@ -1,0 +1,50 @@
+# What sounds.txt does not show on 1.8.9 and 1.12.2: the mod list of Forge and its Config button, and the settings screen under
+# the real mouse. The positions are GUI pixels at the GUI scale "auto" of the harness window (3).
+wait 100
+# The Mods button of the title screen, then the entry of the mod in the list, then the Config button under the list.
+# The list of 1.12.2 has one entry more, and y 185 is inside the entry of the mod on both versions.
+mousedown 215 181
+wait 2
+mouseup 215 181
+wait 20
+screenshot 01-mod-list
+mousedown 60 185
+wait 2
+mouseup 60 185
+wait 10
+screenshot 02-mod-entry
+mousedown 60 260
+wait 2
+mouseup 60 260
+wait 20
+expect open
+screenshot 03-settings-from-mod-list
+# A press on the track of the slider "Music", a move with the button held, and the release.
+mousedown 270 135
+wait 5
+screenshot 04-slider-pressed
+mousedown 331 135
+wait 5
+mouseup 331 135
+wait 5
+menu part #page.music/0 = Music, slider, 75%
+screenshot 05-slider-dragged
+# The page "All sounds", and its search takes the keys.
+mousedown 141 96
+wait 2
+mouseup 141 96
+wait 5
+menu at all
+mousedown 288 72
+wait 2
+mouseup 288 72
+wait 5
+type main menu
+wait 10
+menu part music.menu/0 = Music: main menu, slider, 75%
+screenshot 06-search
+menu click close
+wait 10
+expect closed
+screenshot 07-back-in-mod-list
+quit
