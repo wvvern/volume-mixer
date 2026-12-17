@@ -1,0 +1,89 @@
+// From settings-ui (Apache License 2.0), renamed by its sync tool. Do not edit: the next sync replaces this file.
+package dev.volumemixer.settingsui.internal.menu;
+
+import dev.volumemixer.settingsui.api.InstalledMod;
+import dev.volumemixer.settingsui.api.Text;
+import dev.volumemixer.settingsui.internal.draw.Painter;
+import dev.volumemixer.settingsui.internal.meet.Family;
+import dev.volumemixer.settingsui.internal.meet.Meeting;
+import dev.volumemixer.settingsui.internal.port.Game;
+import dev.volumemixer.settingsui.internal.text.Words;
+import dev.volumemixer.settingsui.internal.theme.Looks;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.LongSupplier;
+
+public final class Host {
+    private static final int LOOK_EVERY = 20;
+
+    final Game game;
+    final Looks looks;
+    final Meeting meeting;
+    final Painter painter = new Painter();
+    final LongSupplier clock;
+    MenuView shows;
+    private final InstalledMod mod;
+    private final BiConsumer<String, Throwable> log;
+    private final Memory memory = new Memory(), homeMemory = new Memory();
+    private final Set<String> logged = new HashSet<>();
+    final HomePages home;
+    private int ticks;
+
+    public Host(InstalledMod mod, Meeting meeting, Game game, LongSupplier clock, BiConsumer<String, Throwable> log) {
+        this.mod = mod;
+        this.meeting = meeting;
+        this.game = game;
+        this.clock = clock;
+        this.log = log;
+        Words.install(mod.id(), game::translate, missing -> log.accept(missing, null));
+        looks = new Looks(game.configFolder().resolve("settings-ui").resolve(Family.NAME + ".json"), problem -> log.accept(problem, null));
+        home = new HomePages(this);
+        meeting.add(mod, this::open, this::openHome, () -> shows != null, () -> shows.origin());
+    }
+
+    public static Host join(InstalledMod mod, Game game, BiConsumer<String, Throwable> log) {
+        return new Host(mod, Meeting.create(log), game, System::nanoTime, log);
+    }
+
+    public void keyPressed() { meeting.openHome(); }
+
+    Text name() { return mod.name(); }
+
+    public Game game() { return game; }
+
+    public MenuView view() { return shows; }
+
+    public void open(Runnable back) { game.show(menu(back)); }
+
+    public MenuView menu(Runnable back) {
+        looks.reload();
+        return new MenuView(this, mod::pages, memory, back == null ? meeting::openHome : back, back);
+    }
+
+    private void openHome() {
+        looks.reload();
+        game.show(new MenuView(this, home::in, homeMemory, null, null));
+    }
+
+    void tick() {
+        if (++ticks % LOOK_EVERY == 0) looks.reload();
+    }
+
+    void failed(String what, Throwable problem) {
+        if (logged.add(what + problem)) log.accept(what, problem);
+    }
+
+    List<String> usesOf(String key, String use) {
+        List<String> uses = new ArrayList<>(meeting.usesOf(key));
+        if (use != null) {
+            uses.remove(use);
+            if (key.equals(game.menuKey())) uses.add(0, Text.of("volumemixer.ui.menu_key").get());
+        }
+        uses.addAll(game.usesOf(key));
+        return uses;
+    }
+}
