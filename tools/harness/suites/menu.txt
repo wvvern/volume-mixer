@@ -1,0 +1,114 @@
+# The settings menu as a player uses it, in a world: the shared key, every page at four sizes, Undo, and the keyboard.
+wait 100
+world VolumeMixerTest
+waitworld
+wait 100
+# The X server of the hidden display swallows its first key.
+menu press F12
+wait 20
+menu controls Mod settings = F9, 1 entry
+menu press F9
+wait 20
+menu screen MenuScreen
+menu at
+screenshot 01-home
+menu press Escape
+wait 20
+menu screen none
+run execute at @p run playsound minecraft:block.note_block.pling record @p
+run execute at @p run playsound minecraft:entity.lightning_bolt.thunder record @p
+wait 10
+menu walk
+wait 10
+# The size of the player from here on.
+settings open
+wait 20
+menu open main
+wait 5
+menu click #page.blocks
+wait 5
+menu click #footsteps/1
+wait 5
+menu part #footsteps/0 = Footsteps, slider, 0%
+screenshot 02-main
+menu click #page.blocks
+wait 5
+menu click #page.mobs/0
+wait 5
+menu part #page.mobs/0 = Mobs, slider, 50%
+menu click place/recent
+wait 5
+menu at recent
+screenshot 03-recent
+menu click place/all
+wait 5
+menu at all
+screenshot 04-all
+menu click volumemixer.search/0
+wait 5
+type thunder
+wait 5
+screenshot 05-search
+menu click undo
+wait 5
+menu open main
+wait 5
+menu part #page.mobs/0 = Mobs, slider, 100%
+menu click undo
+wait 5
+menu click #page.blocks
+wait 5
+menu part #footsteps/0 = Footsteps, slider, 100%
+# The keyboard: a step of the slider, then on to Mute and Enter.
+menu click #page.blocks/0
+wait 5
+key LEFT
+wait 5
+menu part #page.blocks/0 = Blocks, slider, 49%
+key TAB
+wait 5
+screenshot 06-keyboard
+key ENTER
+wait 5
+menu part #page.blocks/0 = Blocks, slider, 0%
+key ENTER
+wait 5
+menu part #page.blocks/0 = Blocks, slider, 49%
+# The key that turns the mod on and off.
+menu open keys
+wait 5
+menu click volumemixer.toggle/0
+wait 5
+screenshot 07-press-a-key
+menu press F6
+wait 20
+screenshot 08-key
+# On 1.8.9 the game has an own use for F6.
+menu click volumemixer.toggle/0
+wait 5
+menu press j
+wait 5
+menu part volumemixer.toggle/0 = Toggle Volume Mixer, key, J
+menu press Escape
+wait 20
+menu press Escape
+wait 20
+menu screen none
+menu press j
+wait 20
+screenshot 09-off
+menu press j
+wait 20
+# Another key for the menu, as the controls of the game change it.
+menu bind key.keyboard.k
+wait 5
+menu press F9
+wait 20
+menu screen none
+menu press k
+wait 20
+menu screen MenuScreen
+menu controls
+wait 10
+screenshot 10-controls
+quit

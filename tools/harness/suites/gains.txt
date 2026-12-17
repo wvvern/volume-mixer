@@ -1,0 +1,62 @@
+# The gain of a source at 50%, at 0% and back at 100%: for a sound that is loaded whole (a thunder of some seconds), for a short one,
+# and for a music disc, which the game streams; each from its start and while it plays. "Has gain 0.0" in the log is a source that plays on.
+wait 100
+world VolumeMixerTest
+waitworld
+wait 100
+# While a whole sound plays.
+run execute at @p run playsound minecraft:entity.lightning_bolt.thunder record @p
+wait 5
+expect volume entity.lightning_bolt.thunder 100
+level entity.lightning_bolt.thunder 50
+wait 3
+expect volume entity.lightning_bolt.thunder 50
+level entity.lightning_bolt.thunder 0
+wait 3
+expect volume entity.lightning_bolt.thunder 0
+level entity.lightning_bolt.thunder 100
+wait 3
+expect volume entity.lightning_bolt.thunder 100
+# A short sound from its start. The waits let the one before it end.
+level block.note_block.* 50
+run execute at @p run playsound minecraft:block.note_block.pling record @p
+wait 5
+expect volume block.note_block.pling 50
+wait 60
+level block.note_block.* 0
+run execute at @p run playsound minecraft:block.note_block.pling record @p
+wait 5
+expect silent block.note_block.pling
+wait 60
+level block.note_block.* 100
+run execute at @p run playsound minecraft:block.note_block.pling record @p
+wait 5
+expect volume block.note_block.pling 100
+# A stream from its start, then while it plays.
+level music_disc.cat 50
+run execute at @p run playsound minecraft:music_disc.cat record @p
+wait 20
+expect volume music_disc.cat 50
+level music_disc.cat 0
+wait 5
+expect volume music_disc.cat 0
+wait 40
+level music_disc.cat 100
+wait 5
+expect volume music_disc.cat 100
+# A change while the settings screen pauses the game.
+settings open
+wait 20
+level music_disc.cat 50
+wait 5
+expect volume music_disc.cat 50
+settings close
+wait 10
+expect volume music_disc.cat 50
+# A stream that starts at 0.
+level music_disc.blocks 0
+run execute at @p run playsound minecraft:music_disc.blocks record @p
+wait 20
+expect heard music_disc.blocks
+expect silent music_disc.blocks
+quit
