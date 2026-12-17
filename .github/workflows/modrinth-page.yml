@@ -1,0 +1,29 @@
+# Syncs the description of the Modrinth project from modrinth/DESCRIPTION.md. The token needs the "Write projects" scope.
+name: Modrinth page
+
+on:
+  workflow_call:
+    secrets:
+      MODRINTH_TOKEN:
+        required: true
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    if: vars.MODRINTH_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    env:
+      API: https://api.modrinth.com/v2/project/${{ vars.MODRINTH_PROJECT_ID }}
+      TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      USER_AGENT: ${{ github.repository }} (GitHub Actions)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sync description
+        run: |
+          jq -n --rawfile body modrinth/DESCRIPTION.md '{body: $body}' > body.json
+          curl -fsS -X PATCH "$API" -H "Authorization: $TOKEN" -H "User-Agent: $USER_AGENT" -H "Content-Type: application/json" --data @body.json
