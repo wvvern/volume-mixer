@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- feat: Set the volume of any sound from 0% to 100%, or mute it, across vanilla, mods, resource packs, and servers
+- feat: Adjust whole sound groups such as footsteps or music while keeping per-sound overrides
+- feat: Browse the last 100 played sounds or search all sounds by ID, name, or subtitle
+- feat: Preview any sound directly from the menu
+- feat: Open settings with `F9`, Mod Menu, or the mods list; changes apply immediately to playing sounds
+- feat: Toggle Volume Mixer on and off with a configurable keybind
+- feat: Configure wildcard groups such as `entity.zombie.*` or `create:*` in `config/volumemixer/config.json`, hot-reloaded within a second
+- compat: Supports the Minecraft versions and loaders listed in the README with no loader API required
