@@ -133,7 +133,7 @@ final class SoundPages implements Pages {
     }
 
     private Button play(String key, List<String> sounds) {
-        if (key.equals(previewed) && mod.platform().previewing()) return Button.of(word("stop"), () -> preview(null, null)).small(Icon.PLAY);
+        if (key.equals(previewed) && mod.platform().previewing()) return Button.of(word("stop"), () -> preview(null, null)).small(Icon.STOP);
         boolean silent = sounds.isEmpty() || gain(mix().level(key)) == 0;
         return Button.of(word("play"), silent ? null : () -> preview(key, any(sounds))).small(Icon.PLAY);
     }
