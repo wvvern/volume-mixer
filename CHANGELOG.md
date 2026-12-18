@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- feat: Refresh the in-game settings menu with Frosted Studio Glass styling across all six themes, brighter top borders, and proportional slider knobs
+- feat: Use a dedicated stop icon for the active sound preview stop button
+- fix: Harden settings menu keyboard navigation, text selection/clipboard/undo editing, popup focus handling, and disabled control state
+
 ## 0.1.0
 
 First release.
