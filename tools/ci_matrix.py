@@ -8,7 +8,7 @@ HELP = """Emit CI matrix outputs (nodes, uploads, jars) for .github/workflows/ci
 
 Each line has the form `name=json`.
   nodes    build jobs per node (mc, java, gradle_java, targets, cache)
-  uploads  Modrinth upload jobs per jar (mc, loader, modrinth_loaders, game_versions)
+  uploads  Release upload jobs per jar (mc, loader, modrinth_loaders, game_versions, java)
   jars     total release jar count
 """
 
@@ -34,6 +34,7 @@ def upload(target: Target, properties: dict[str, str]) -> dict:
         "loader": target.loader,
         "modrinth_loaders": " ".join(loaders.split()),
         "game_versions": " ".join(versions.split()),
+        "java": str(target.java),
     }
 
 
