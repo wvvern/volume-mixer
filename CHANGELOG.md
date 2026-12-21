@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- fix: Replace JMX cross-mod menu sharing with Fabric `ObjectShare`, Mixin `IGlobalPropertyService`, and legacy `Launch.blackboard`, remove reflective `GuiGraphics` field lookup in favor of a Mixin accessor, store the bundled settings-ui font table uncompressed, and align `26.1+` mixin compatibility level to `JAVA_25`
+- refactor: Simplify mix lookup, catalog, key matching, config, and JSON helpers with zero behavior changes
+
 ## 0.1.1
 
 - feat: Refresh the in-game settings menu with Frosted Studio Glass styling across all six themes, brighter top borders, and proportional slider knobs
