@@ -1,6 +1,6 @@
 {
-  "version": "v0.2.0-2-g46ff304",
-  "commit": "46ff30493e06e0f3157d7383d17bd9d972185d43",
+  "version": "v0.2.1",
+  "commit": "cca9207fe2b9fa946e7dd64227e99da58b2aef14",
   "files": {
     "core/src/harness/java/dev/volumemixer/settingsui/harness/Gallery.java": "e07b210ebfc9d19c4ffae61e659a7a759e2f0d7e14f28f9479da6e3b46cb4a55",
     "core/src/harness/java/dev/volumemixer/settingsui/harness/MenuCommands.java": "1d47eef0a19ba813323226a48f2d3b9a5df2c84612c0d5f85e373b22314469b1",
@@ -41,7 +41,7 @@
     "core/src/main/java/dev/volumemixer/settingsui/internal/draw/Writer.java": "df5d9d38bdc6293e500696d01695ee176f43cd0802ff61669eb1890738e21552",
     "core/src/main/java/dev/volumemixer/settingsui/internal/meet/Family.java": "a44466e746b0d08518dacd0dc30a527f7a29c98c2445e88f3c773d4244318b0d",
     "core/src/main/java/dev/volumemixer/settingsui/internal/meet/KeyPress.java": "6f7f54025dea55da6296647be6bdc8faf8df4fae5690399102c42d605b18a128",
-    "core/src/main/java/dev/volumemixer/settingsui/internal/meet/Meeting.java": "116a51e055122b922fe9e80e8de49b3b4d3cbf610681c3617b70ee36a4d779b2",
+    "core/src/main/java/dev/volumemixer/settingsui/internal/meet/Meeting.java": "71396cb85cd1776efbe8019445511b4af6a0578993a62ca64e50bd04a1ccacd2",
     "core/src/main/java/dev/volumemixer/settingsui/internal/meet/SharedPlace.java": "beef229515619f1beb47f8398e4f060361e4aaecc80c5336bfe49030f215cb44",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Blocks.java": "d39e67516ba0d0568387a59f5b3e95e0bcdbec85c7185bb96a68471fab450f5c",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/ColorPicker.java": "dc51eb4e38d6823e15d95a0a8e4da4974e0df1ea6321d4a00e5ed2f6a71c2c1b",
