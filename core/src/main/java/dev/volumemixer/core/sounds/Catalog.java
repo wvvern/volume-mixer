@@ -46,14 +46,21 @@ public final class Catalog {
     }
 
     public List<String> find(String text) {
-        String[] words = text.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) return new ArrayList<String>(sorted);
+        String[] words = trimmed.toLowerCase(Locale.ROOT).split("\\s+");
+        for (int i = 0; i < words.length; i++) words[i] = SoundId.shorten(words[i]);
         List<String> found = new ArrayList<String>();
         for (String sound : sorted) {
-            String searchedIn = searched.get(sound);
-            boolean matches = true;
-            for (String word : words) matches &= searchedIn.contains(SoundId.shorten(word));
-            if (matches) found.add(sound);
+            if (matchesAll(searched.get(sound), words)) found.add(sound);
         }
         return found;
+    }
+
+    private static boolean matchesAll(String text, String[] words) {
+        for (String word : words) {
+            if (!text.contains(word)) return false;
+        }
+        return true;
     }
 }

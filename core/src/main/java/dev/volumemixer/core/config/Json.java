@@ -62,22 +62,29 @@ public final class Json {
     }
 
     private static void writeItems(StringBuilder out, char open, Iterator<?> keys, Collection<?> values, char close, String indent) {
-        boolean oneLine = true;
-        for (Object value : values) oneLine &= !(value instanceof Map || value instanceof List);
-        String inner = indent + "  ";
-        String edge = !oneLine ? "\n" : keys == null || values.isEmpty() ? "" : " ";
-        String separator = oneLine ? edge : edge + inner;
         out.append(open);
+        if (values.isEmpty()) {
+            out.append(close);
+            return;
+        }
+        boolean oneLine = values.stream().noneMatch(value -> value instanceof Map || value instanceof List);
+        String inner = indent + "  ";
+        String pad = keys == null ? "" : " ";
+        String lead = oneLine ? pad : "\n" + inner;
+        String between = oneLine ? ", " : ",\n" + inner;
+        String trail = oneLine ? pad : "\n" + indent;
+        out.append(lead);
+        boolean first = true;
         for (Object value : values) {
-            out.append(separator);
+            if (!first) out.append(between);
+            first = false;
             if (keys != null) {
                 quote(out, (String) keys.next());
                 out.append(": ");
             }
             write(out, value, inner);
-            separator = oneLine ? ", " : ",\n" + inner;
         }
-        out.append(edge).append(oneLine ? "" : indent).append(close);
+        out.append(trail).append(close);
     }
 
     private static void quote(StringBuilder out, String value) {

@@ -73,8 +73,10 @@ public final class Keys {
     }
 
     public static String idOf(String name) {
-        String id = IDS.get(name.trim().toUpperCase(Locale.ROOT));
-        return id != null ? id : name.trim().startsWith(ID_START) || isMouseButton(name.trim()) ? name.trim() : null;
+        String trimmed = name.trim();
+        String id = IDS.get(trimmed.toUpperCase(Locale.ROOT));
+        if (id != null) return id;
+        return trimmed.startsWith(ID_START) || isMouseButton(trimmed) ? trimmed : null;
     }
 
     private static boolean isMouseButton(String id) { return id.startsWith(MOUSE) && id.length() > MOUSE.length(); }

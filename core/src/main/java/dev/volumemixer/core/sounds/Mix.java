@@ -35,24 +35,33 @@ public final class Mix {
 
     public Level level(String key) {
         Level level = levels.of(key);
-        if (sounds(key).isEmpty()) return level;
-        if (SoundSets.KINDS.contains(key)) level = level.withVolume(volumeWithGroups(key, level.volume));
-        for (String sound : sounds(key)) if (!levels.of(sound).muted) return level.withMuted(false);
+        List<String> sounds = sounds(key);
+        if (sounds.isEmpty()) return level;
+        if (SoundSets.KINDS.contains(key)) level = level.withVolume(volumeWithGroups(key, sounds, level.volume));
+        for (String sound : sounds) if (!levels.of(sound).muted) return level.withMuted(false);
         return level.withMuted(true);
     }
 
-    private int volumeWithGroups(String kind, int own) {
+    private int volumeWithGroups(String kind, List<String> sounds, int own) {
+        if (levels.keys().stream().noneMatch(Mix::isSubGroup)) return own;
         Map<String, Entry> entries = levels.entries();
-        if (entries.keySet().stream().noneMatch(key -> SoundId.isGroup(key) && !key.equals(SoundId.ALL))) return own;
-        Integer common = null;
-        for (String sound : sounds(kind)) {
-            List<String> around = new ArrayList<String>(SoundSets.around(sound));
-            around.removeIf(key -> !SoundId.isGroup(key) && !key.equals(kind));
-            int volume = Levels.level(around, entries).volume;
-            if (common != null && common != volume) return own;
-            common = volume;
+        int common = groupVolume(sounds.get(0), kind, entries);
+        for (int i = 1; i < sounds.size(); i++) {
+            if (groupVolume(sounds.get(i), kind, entries) != common) return own;
         }
         return common;
+    }
+
+    private static int groupVolume(String sound, String kind, Map<String, Entry> entries) {
+        List<String> around = new ArrayList<String>();
+        for (String key : SoundSets.around(sound)) {
+            if (SoundId.isGroup(key) || key.equals(kind)) around.add(key);
+        }
+        return Levels.level(around, entries).volume;
+    }
+
+    private static boolean isSubGroup(String key) {
+        return SoundId.isGroup(key) && !key.equals(SoundId.ALL);
     }
 
     public Level levelAround(String key) {
@@ -64,7 +73,7 @@ public final class Mix {
         Map<String, Entry> next = levels.entries();
         if (SoundSets.KINDS.contains(key)) takeFromGroups(key, next);
         change(key, next, entry -> entry.withVolume(volume).withMuted(false));
-        if (isSilentAround(key, next)) exceptFromMutesAround(key, next);
+        exceptIfSilentAround(key, next);
         dropVolumeThatChangesNothing(key, next);
         return levels.withEntries(next);
     }
@@ -86,18 +95,18 @@ public final class Mix {
 
     private void unmute(String key, Map<String, Entry> entries) {
         change(key, entries, entry -> entry.withMuted(false));
-        if (isSilentAround(key, entries)) exceptFromMutesAround(key, entries);
+        exceptIfSilentAround(key, entries);
         if (!areAllMuted(key, entries)) return;
         for (String inside : new ArrayList<String>(entries.keySet())) {
             if (isInside(inside, key)) change(inside, entries, entry -> entry.withMuted(false));
         }
-        for (String sound : sounds(key)) exceptFromMutesAround(sound, entries);
+        for (String sound : sounds(key)) exceptIfSilentAround(sound, entries);
     }
 
     // Group volumes outrank kinds; split intersecting groups into disjoint sub-groups so a kind slider takes effect.
     private void takeFromGroups(String kind, Map<String, Entry> entries) {
         List<String> groups = new ArrayList<String>(entries.keySet());
-        groups.removeIf(key -> !SoundId.isGroup(key) || key.equals(SoundId.ALL) || entries.get(key).volume == null || !hasSoundOf(kind, key));
+        groups.removeIf(key -> !isSubGroup(key) || entries.get(key).volume == null || !hasSoundOf(kind, key));
         groups.sort(Comparator.comparing(String::length).reversed());
         for (String group : groups) {
             Integer volume = entries.get(group).volume;
@@ -137,14 +146,15 @@ public final class Mix {
         return mutes;
     }
 
-    private boolean isSilentAround(String key, Map<String, Entry> entries) {
-        for (String sound : sounds(key)) if (mutesAround(key, sound, entries).isEmpty()) return false;
-        return !sounds(key).isEmpty();
-    }
-
-    private void exceptFromMutesAround(String key, Map<String, Entry> entries) {
+    private void exceptIfSilentAround(String key, Map<String, Entry> entries) {
+        List<String> sounds = sounds(key);
+        if (sounds.isEmpty()) return;
         Set<String> mutes = new HashSet<String>();
-        for (String sound : sounds(key)) mutes.addAll(mutesAround(key, sound, entries));
+        for (String sound : sounds) {
+            List<String> around = mutesAround(key, sound, entries);
+            if (around.isEmpty()) return;
+            mutes.addAll(around);
+        }
         change(key, entries, entry -> {
             mutes.addAll(entry.exceptionTo);
             return entry.withExceptionTo(mutes);
