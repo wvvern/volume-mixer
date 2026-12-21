@@ -95,9 +95,9 @@ class ModernJarTest(unittest.TestCase):
         entries = fabric_jar({"volumemixer.mixins.json": mixins(["AMixin", "BAccessor"], "JAVA_21")})
         self.assertEqual(["volumemixer.mixins.json compatibilityLevel is not JAVA_17"], examine(subject(FABRIC, entries)))
 
-    def test_the_mixin_level_stops_at_21(self):
+    def test_the_mixin_level_matches_java_25(self):
         entries = {name: class_file(25) if name.endswith(".class") else content for name, content in fabric_jar().items()}
-        entries["volumemixer.mixins.json"] = mixins(["AMixin", "BAccessor"], "JAVA_21")
+        entries["volumemixer.mixins.json"] = mixins(["AMixin", "BAccessor"], "JAVA_25")
         self.assertEqual([], examine(subject(FABRIC_26_3, entries)))
 
     def test_a_class_of_the_wrong_java_version_fails_once(self):
