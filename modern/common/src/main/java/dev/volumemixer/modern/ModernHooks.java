@@ -3,6 +3,10 @@ package dev.volumemixer.modern;
 import dev.volumemixer.core.DevMode;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.menu.SoundMenu;
+//? if >=1.21.6 {
+import dev.volumemixer.modern.mixin.GuiGraphicsAccessor;
+import dev.volumemixer.settingsui.game.GameSurface;
+//?}
 import dev.volumemixer.settingsui.game.SettingsMenu;
 import net.minecraft.client.resources.sounds.SoundInstance;
 
@@ -12,6 +16,8 @@ public final class ModernHooks {
     private ModernHooks() {}
 
     public static void bootstrap(String loader, File configDir) {
+        //? if >=1.21.6
+        GameSurface.renderState(graphics -> ((GuiGraphicsAccessor) graphics).volumemixer$guiRenderState());
         VolumeMixer mod = VolumeMixer.init(new ModernPlatform(loader, configDir));
         SettingsMenu.join(new SoundMenu(mod), mod.platform()::warn);
     }

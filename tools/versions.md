@@ -11,6 +11,7 @@
 | `1.21` | `ResourceLocation.parse` |
 | `1.21.2` | Harness only: `NativeImage.getPixel` gives ARGB; `GameRules` take the enabled features |
 | `1.21.5` | Harness only: `Screenshot.takeScreenshot` gives the image to a callback |
+| `1.21.6` | `GuiGraphics.guiRenderState` accessor for the settings menu |
 | `1.21.9` | Harness only: input event objects |
 | `1.21.10` | Harness only: `grabOrReleaseMouse` takes a `Window` |
 | `1.21.11` | `Identifier`; `SoundInstance.getIdentifier` |
