@@ -6,7 +6,7 @@ Give every sound in Minecraft its own volume. Mute a noisy machine or configure 
 
 ## Install
 
-Download the jar for your Minecraft version and loader from [Modrinth](https://modrinth.com/mod/volume-mixer) or [GitHub Releases](https://github.com/wvvern/volume-mixer/releases) and drop it in your `mods` folder. Fabric API is not required.
+Download the jar for your Minecraft version and loader from [Modrinth](https://modrinth.com/mod/volume-mixer), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/volume-mixer), or [GitHub Releases](https://github.com/wvvern/volume-mixer/releases) and drop it in your `mods` folder. Fabric API is not required.
 
 | Loader | Minecraft |
 |--------|-----------|
