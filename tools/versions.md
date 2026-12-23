@@ -18,3 +18,4 @@
 | `26.1` | `LocalPlayer.sendOverlayMessage`, unobfuscated game |
 | `26.2` | Harness only: `Gui.screen`, `Gui.setScreen`, `Gui.overlay`, `GameRenderer.mainRenderTarget` |
 | `26.3` | Harness only: SDL window and text input |
+| `26.4` | NeoForge splits `SoundEngine.play` into `playWithoutEvent`; harness: `KeyEvent` adds `repeat` flag |

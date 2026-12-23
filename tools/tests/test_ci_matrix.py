@@ -3,6 +3,7 @@ import unittest
 
 from tools import ci_matrix, project
 from tools.project import Node
+from tools.report import ToolError
 from tools.tests.fixtures import FABRIC_26_1, LEGACY_1_8_9, NEOFORGE_26_1
 
 MODERN = Node("26.1", False, (FABRIC_26_1, NEOFORGE_26_1))
@@ -28,15 +29,20 @@ class UploadTest(unittest.TestCase):
             ci_matrix.upload(NEOFORGE_26_1, {}),
         )
 
+    def test_the_fabric_jar_falls_back_to_the_node_versions_and_its_loader(self):
+        upload = ci_matrix.upload(FABRIC_26_1, {"modrinth_versions": "26.1.1  26.1.2"})
+        self.assertEqual(("fabric", "26.1.1 26.1.2"), (upload["modrinth_loaders"], upload["game_versions"]))
+
     def test_the_fabric_properties_apply_only_to_the_fabric_jar(self):
         properties = {
+            "modrinth_versions": "26.1.1 26.1.2",
             "modrinth_versions_fabric": "26.1  26.1.1 26.1.2",
             "modrinth_loaders_fabric": "fabric quilt",
         }
         fabric = ci_matrix.upload(FABRIC_26_1, properties)
         neoforge = ci_matrix.upload(NEOFORGE_26_1, properties)
         self.assertEqual(("fabric quilt", "26.1 26.1.1 26.1.2"), (fabric["modrinth_loaders"], fabric["game_versions"]))
-        self.assertEqual(("neoforge", "26.1.2"), (neoforge["modrinth_loaders"], neoforge["game_versions"]))
+        self.assertEqual(("neoforge", "26.1.1 26.1.2"), (neoforge["modrinth_loaders"], neoforge["game_versions"]))
 
 
 WORKFLOW = project.ROOT / ".github" / "workflows" / "ci.yml"
@@ -67,3 +73,28 @@ class RepositoryTest(unittest.TestCase):
         for row in self.outputs["uploads"]:
             self.assertIn(row["mc"], row["game_versions"].split())
             self.assertIn(row["loader"], row["modrinth_loaders"].split())
+
+
+class TagScopeTest(unittest.TestCase):
+    def test_empty_tag_selects_all_nodes_unscoped(self):
+        out = ci_matrix.outputs((LEGACY, MODERN), "")
+        self.assertEqual(("", False, "", 3), (out["mod_version"], out["scoped"], out["scope_label"], out["jars"]))
+
+    def test_full_release_tag_selects_all_nodes_with_mod_version(self):
+        out = ci_matrix.outputs((LEGACY, MODERN), "v0.1.2")
+        self.assertEqual(("0.1.2", False, "", 3), (out["mod_version"], out["scoped"], out["scope_label"], out["jars"]))
+
+    def test_scoped_tag_selects_only_requested_nodes(self):
+        out = ci_matrix.outputs((LEGACY, MODERN), "v0.1.2+mc26.1")
+        self.assertEqual(("0.1.2", True, "26.1", 2), (out["mod_version"], out["scoped"], out["scope_label"], out["jars"]))
+        self.assertEqual(["26.1.2"], [row["mc"] for row in out["nodes"]])
+        self.assertEqual(["fabric", "neoforge"], [row["loader"] for row in out["uploads"]])
+
+    def test_scoped_tag_supports_multiple_nodes_in_repository_order(self):
+        out = ci_matrix.outputs((LEGACY, MODERN), "v0.1.2+mc26.1+1.8.9")
+        self.assertEqual(("0.1.2", True, "1.8.9, 26.1", 3), (out["mod_version"], out["scoped"], out["scope_label"], out["jars"]))
+
+    def test_invalid_or_unknown_tags_fail(self):
+        for bad in ("0.1.2", "v0.1.2+foo", "v0.1.2+mc", "v0.1.2+mc26.1+26.1", "v0.1.2+mc99.9"):
+            with self.subTest(tag=bad), self.assertRaises(ToolError):
+                ci_matrix.outputs((LEGACY, MODERN), bad)

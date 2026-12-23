@@ -38,9 +38,14 @@ public abstract class SoundEngineMixin {
         return calculateVolume(volume, source) * ModernHooks.gain(sound);
     }
 
-    // Local slot 8 in play() holds the initial volume; 0 skips sound playback.
-    @ModifyVariable(method = "play", index = 8, require = 0, at = @At(value = "INVOKE_ASSIGN",
+    // Local slot 8 in play() (or playWithoutEvent() on NeoForge 26.4+) holds the initial volume; 0 skips sound playback.
+    //? if >=26.4 {
+    @ModifyVariable(method = {"play", "playWithoutEvent"}, index = 8, require = 0, at = @At(value = "INVOKE_ASSIGN",
             target = "Lnet/minecraft/client/sounds/SoundEngine;calculateVolume(FLnet/minecraft/sounds/SoundSource;)F"))
+    //?} else {
+    /*@ModifyVariable(method = "play", index = 8, require = 0, at = @At(value = "INVOKE_ASSIGN",
+            target = "Lnet/minecraft/client/sounds/SoundEngine;calculateVolume(FLnet/minecraft/sounds/SoundSource;)F"))
+    *///?}
     private float volumemixer$start(float volume, SoundInstance sound) {
         return volume * ModernHooks.start(sound);
     }
