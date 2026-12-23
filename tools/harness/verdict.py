@@ -87,6 +87,8 @@ def game_log_failures(game: str, expected: Expectations) -> list[str]:
         failures.append(f"game log mod table missing {project.MOD_NAME} release jar")
     if f"{project.MOD_NAME} ready" not in game:
         failures.append(f"game log missing '{project.MOD_NAME} ready'")
+    if "Blur backdrop unavailable" in game:
+        failures.append("settings UI blur backdrop fell back to opaque")
     rejected = REJECTED_COMMAND.findall(game) + REJECTED_LEGACY_COMMAND.findall(game)
     failures += [f"rejected command: {line.strip()}" for line in rejected]
     failures += [f"player died: {message}" for message in dict.fromkeys(DEATH.findall(game))]
