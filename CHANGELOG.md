@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2+mc26.4
+
+Compatibility release for Minecraft 26.4 and 26.4.1 on Fabric and NeoForge. Older Minecraft versions are unchanged from `v0.1.2`.
+
+- compat: Support Minecraft 26.4 and 26.4.1 on Fabric and NeoForge (Vulkan and OpenGL)
+
 ## 0.1.2
 
 - fix: Replace JMX cross-mod menu sharing with Fabric `ObjectShare`, Mixin `IGlobalPropertyService`, and legacy `Launch.blackboard`, remove reflective `GuiGraphics` field lookup in favor of a Mixin accessor, store the bundled settings-ui font table uncompressed, and align `26.1+` mixin compatibility level to `JAVA_25`
