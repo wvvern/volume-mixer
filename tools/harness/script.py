@@ -8,7 +8,7 @@ from tools.project import Target
 from tools.report import ToolError
 
 SUITES = Path(__file__).with_name("suites")
-BUILD_PREFIX = re.compile(r"^(modern|legacy|>=[\d.]+|<[\d.]+):\s*")
+BUILD_PREFIX = re.compile(r"^(?:(modern|legacy)|(>=|<)(\d+(?:\.\d+)+)):\s*")
 PLAYSOUND = re.compile(r"^run execute at @p run playsound (\S+) (\S+) @p$")
 
 Rewrite = Callable[[str], str]
@@ -47,13 +47,8 @@ def check_target(suite: Path, target: Target) -> None:
 
 def for_build(line: str, target: Target) -> str | None:
     while prefix := BUILD_PREFIX.match(line):
-        tag = prefix.group(1)
-        if tag in ("modern", "legacy"):
-            matches = (tag == "legacy") == target.legacy
-        elif tag.startswith(">="):
-            matches = target.at_least(tag[2:])
-        else:
-            matches = not target.at_least(tag[1:])
+        kind, comparison, minecraft = prefix.groups()
+        matches = (kind == "legacy") == target.legacy if kind else target.at_least(minecraft) == (comparison == ">=")
         if not matches:
             return None
         line = line[prefix.end() :]

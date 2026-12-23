@@ -13,15 +13,15 @@ final class HarnessKeyboard {
         long window = HarnessWindow.handle();
         int code = InputConstants.getKey(id).getValue();
         int action = down ? HarnessWindow.PRESS : HarnessWindow.RELEASE;
-        //? if >=26.4 {
+        //? if >=26.3 {
         // The key code of an SDL event is a scancode, and the event also has the key of the keyboard layout.
         int layoutKey = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(code, (short) 0, false);
+        //? if >=26.4 {
         handler().volumemixer$keyPress(window, action, new net.minecraft.client.input.KeyEvent(code, layoutKey, NO_MODIFIERS, false));
-        //?} elif >=26.3 {
-        /*// The key code of an SDL event is a scancode, and the event also has the key of the keyboard layout.
-        int layoutKey = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(code, (short) 0, false);
-        handler().volumemixer$keyPress(window, action, new net.minecraft.client.input.KeyEvent(code, layoutKey, NO_MODIFIERS));
-        *///?} elif >=1.21.9 {
+        //?} else {
+        /*handler().volumemixer$keyPress(window, action, new net.minecraft.client.input.KeyEvent(code, layoutKey, NO_MODIFIERS));
+        *///?}
+        //?} elif >=1.21.9 {
         /*int scancode = org.lwjgl.glfw.GLFW.glfwGetKeyScancode(code);
         handler().volumemixer$keyPress(window, action, new net.minecraft.client.input.KeyEvent(code, scancode, NO_MODIFIERS));
         *///?} else {

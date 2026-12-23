@@ -1,6 +1,6 @@
 {
-  "version": "v0.3.0-1-g4d74651",
-  "commit": "4d74651381469696a9f79dbf76f540b7f5cba198",
+  "version": "v0.3.1",
+  "commit": "3e1e23a109f755a3136caa04e7a7dcc3e398212a",
   "files": {
     "core/src/harness/java/dev/volumemixer/settingsui/harness/Gallery.java": "6de746062caedeadf30c897717f83630edfad42e146be98e59e0d840f25bf2b7",
     "core/src/harness/java/dev/volumemixer/settingsui/harness/MenuCommands.java": "56f346c66b75e06d0b74dd85aa7c4d7b076b3aebc7d7e6fa3b17831bb3ffca60",
@@ -41,7 +41,7 @@
     "core/src/main/java/dev/volumemixer/settingsui/internal/draw/Writer.java": "aa686c8b39c76327345c7022844a8238335ab54e5fcbe9c89ecd9ba32228f663",
     "core/src/main/java/dev/volumemixer/settingsui/internal/meet/Family.java": "f325981e9fb8fe7459f602b0fdc4f32a9edf97f4665e856e439377a20f0c014e",
     "core/src/main/java/dev/volumemixer/settingsui/internal/meet/KeyPress.java": "435a4409378f9738093d25f2f581d32bae2bfb3482f15508f88c1058d29d86d3",
-    "core/src/main/java/dev/volumemixer/settingsui/internal/meet/Meeting.java": "d18eb07caa2f94eb0030a321eb56dc2e68d9e1aebcf4938e9f62a0bbbe1ef9e9",
+    "core/src/main/java/dev/volumemixer/settingsui/internal/meet/Meeting.java": "53289426d047d927450b1db1a51b3c5e683fc046f0f2f8f617b53ab6c9d5598d",
     "core/src/main/java/dev/volumemixer/settingsui/internal/meet/SharedPlace.java": "1f062226fbe79ca2df1c0ba05476bf62ce693cec5a75005141303ec4908a15a4",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/Blocks.java": "c783abbd0d137b135337bd6a650861631160d871a20a2fb43ae4082aca007d3c",
     "core/src/main/java/dev/volumemixer/settingsui/internal/menu/ColorPicker.java": "ef951a5f9fc76f298ec9de05f36bdac2e8933206e3fa0924553d1cfc1cd080f7",
@@ -99,11 +99,11 @@
     "legacy/src/main/java/dev/volumemixer/settingsui/harness/LegacyMenuGame.java": "96a084a774f56811d08f4f10a028b102f9a75514fba35d5a7f8c6da80474b008",
     "legacy/versions/1.12.2/src/main/java/dev/volumemixer/settingsui/game/Version.java": "20134a473e61a23b7af60f521778fa50ace9f6d7b860f45b50227e12c8f3cf17",
     "legacy/versions/1.8.9/src/main/java/dev/volumemixer/settingsui/game/Version.java": "b086b0acce1fdd750983a0f2c01c5c48533c4439e6afc15100a4d08ec9a4fcd6",
-    "modern/common/src/main/java/dev/volumemixer/settingsui/game/Behind.java": "a75ca049a361400f229f82032da75f38ea7413d56062fe1f86b8e225fc3df459",
-    "modern/common/src/main/java/dev/volumemixer/settingsui/game/GameSurface.java": "44ece0bf1aff497f37ee6f41e19ce59024ebacbc5a53d05cd8477fd5a3e1a887",
+    "modern/common/src/main/java/dev/volumemixer/settingsui/game/Behind.java": "5a0b864cc4b67962085cff69438d69faf20c92013065d1cefe1001c8c47b0857",
+    "modern/common/src/main/java/dev/volumemixer/settingsui/game/GameSurface.java": "7d1944f49c0949bbcff5ab5d8fc54e2de9dfc4cd16bd4b0bee4fab7f7de82b71",
     "modern/common/src/main/java/dev/volumemixer/settingsui/game/MenuScreen.java": "fb08fd65992c9febc7b25604949e66e32f27ef78eb13b8dae9d27fc4567b0279",
     "modern/common/src/main/java/dev/volumemixer/settingsui/game/MinecraftGame.java": "48842f6f0b292763015892e21d830676bbc91edee0ca98df32fefdb209c9f650",
-    "modern/common/src/main/java/dev/volumemixer/settingsui/game/Quads.java": "b351ca32845f52f7ef7e234dd465546a0555042709de9c7416098d9966ff259b",
+    "modern/common/src/main/java/dev/volumemixer/settingsui/game/Quads.java": "01273f3e9be0dbe07f3f525d99be911256b700cf389e58a953f7253e20a8156b",
     "modern/common/src/main/java/dev/volumemixer/settingsui/game/SettingsMenu.java": "57e1195322b4c56e83a6bebb87a9de0b38ac0aeed618b3cb480029766fea3313",
     "modern/common/src/main/java/dev/volumemixer/settingsui/harness/ModernMenuGame.java": "91a0908026bc47bcb01ef7dabcd6ea1d5ae690fc9ff46d1bfaa11bc098bdf58a"
   }
