@@ -1,9 +1,9 @@
 package dev.volumemixer.core;
 
+import dev.settingsui.api.Settings;
+import dev.settingsui.api.Store;
 import dev.volumemixer.core.config.Config;
 import dev.volumemixer.core.config.SoundId;
-import dev.volumemixer.settingsui.api.Settings;
-import dev.volumemixer.settingsui.api.Store;
 
 import java.io.File;
 import java.util.Optional;

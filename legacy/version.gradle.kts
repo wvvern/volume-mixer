@@ -13,6 +13,7 @@ val forgeVersion: String by project
 val modernProperties = Properties().apply { rootProject.file("../modern/gradle.properties").inputStream().use { load(it) } }
 val modId: String = modernProperties.getProperty("mod_id")
 val modVersion = providers.gradleProperty("mod_version").orNull ?: modernProperties.getProperty("mod_version")
+val settingsUiVersion = modernProperties.getProperty("settings_ui_version")
 
 version = "$modVersion+$mcVersion"
 
@@ -57,6 +58,13 @@ loom {
 }
 
 repositories {
+    exclusiveContent {
+        forRepositories(
+            mavenLocal(),
+            maven("https://wvvern.github.io/maven/"),
+        )
+        filter { includeGroup("dev.settingsui") }
+    }
     mavenCentral()
     maven("https://repo.spongepowered.org/maven/")
 }
@@ -81,6 +89,13 @@ dependencies {
         isTransitive = false
     }
     annotationProcessor(mixinProcessor)
+
+    shadowImpl("dev.settingsui:settings-ui-core:$settingsUiVersion") { isTransitive = false }
+    shadowImpl("dev.settingsui:settings-ui-mc-$mcVersion:$settingsUiVersion") { isTransitive = false }
+    if (includeHarness) {
+        shadowImpl("dev.settingsui:settings-ui-harness:$settingsUiVersion") { isTransitive = false }
+        shadowImpl("dev.settingsui:settings-ui-mc-$mcVersion:$settingsUiVersion:harness") { isTransitive = false }
+    }
 }
 
 tasks.withType(JavaCompile::class) {
@@ -137,6 +152,7 @@ tasks.jar {
 
 tasks.shadowJar {
     destinationDirectory.set(layout.buildDirectory.dir("intermediates"))
+    relocate("dev.settingsui", "dev.$modId.settingsui")
     // processResources files the license of the shaded Mixin runtime apart from the license of the mod.
     exclude("LICENSE.txt")
     // The annotation processor of Mixin works only while a mod compiles.
@@ -172,4 +188,4 @@ tasks.register<JavaExec>("runClientDev") {
 }
 
 extra["runTaskName"] = "runClientDev"
-if (project.hasProperty("harnessLaunch")) apply(from = rootProject.file("../tools/harness/launch-spec.gradle"))
+if (project.hasProperty("harnessLaunchScript")) apply(from = file(project.property("harnessLaunchScript") as String))

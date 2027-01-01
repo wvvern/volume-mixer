@@ -4,10 +4,10 @@ import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.dev.Harness;
 import dev.volumemixer.core.dev.HarnessHost;
 import dev.volumemixer.core.dev.HarnessLog;
-import dev.volumemixer.settingsui.game.MenuScreen;
-import dev.volumemixer.settingsui.game.SettingsMenu;
-import dev.volumemixer.settingsui.harness.MenuGame;
-import dev.volumemixer.settingsui.harness.ModernMenuGame;
+import dev.settingsui.game.MenuScreen;
+import dev.settingsui.game.SettingsMenu;
+import dev.settingsui.harness.MenuGame;
+import dev.settingsui.harness.game.ModernMenuGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 

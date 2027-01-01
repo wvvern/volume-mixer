@@ -2,7 +2,7 @@ package dev.volumemixer.neoforge;
 
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.modern.ModernHooks;
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.neoforged.api.distmarker.Dist;
 //? if >=1.20.5 {
 import net.neoforged.fml.ModContainer;

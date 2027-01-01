@@ -1,7 +1,7 @@
 package dev.volumemixer.fabric;
 
 import dev.volumemixer.modern.ModernHooks;
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ObjectShare;

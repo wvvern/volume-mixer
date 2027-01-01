@@ -3,7 +3,7 @@ package dev.volumemixer.legacy;
 import dev.volumemixer.core.DevMode;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.menu.SoundMenu;
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.minecraft.client.audio.ISound;
 
 public final class LegacyHooks {

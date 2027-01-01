@@ -1,14 +1,14 @@
 package dev.volumemixer.core.menu;
 
+import dev.settingsui.api.Icon;
+import dev.settingsui.api.InstalledMod;
+import dev.settingsui.api.Menu;
+import dev.settingsui.api.Pages;
+import dev.settingsui.api.Text;
+import dev.settingsui.api.Value;
 import dev.volumemixer.core.Keys;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.Config;
-import dev.volumemixer.settingsui.api.Icon;
-import dev.volumemixer.settingsui.api.InstalledMod;
-import dev.volumemixer.settingsui.api.Menu;
-import dev.volumemixer.settingsui.api.Pages;
-import dev.volumemixer.settingsui.api.Text;
-import dev.volumemixer.settingsui.api.Value;
 
 import java.util.Collections;
 import java.util.HashMap;

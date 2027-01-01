@@ -1,22 +1,22 @@
 package dev.volumemixer.core.menu;
 
+import dev.settingsui.api.Block;
+import dev.settingsui.api.Button;
+import dev.settingsui.api.Control;
+import dev.settingsui.api.Icon;
+import dev.settingsui.api.Page;
+import dev.settingsui.api.Pages;
+import dev.settingsui.api.Place;
+import dev.settingsui.api.Row;
+import dev.settingsui.api.Store;
+import dev.settingsui.api.Text;
+import dev.settingsui.api.Value;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.Level;
 import dev.volumemixer.core.config.Levels;
 import dev.volumemixer.core.config.SoundSets;
 import dev.volumemixer.core.sounds.Catalog;
 import dev.volumemixer.core.sounds.Mix;
-import dev.volumemixer.settingsui.api.Block;
-import dev.volumemixer.settingsui.api.Button;
-import dev.volumemixer.settingsui.api.Control;
-import dev.volumemixer.settingsui.api.Icon;
-import dev.volumemixer.settingsui.api.Page;
-import dev.volumemixer.settingsui.api.Pages;
-import dev.volumemixer.settingsui.api.Place;
-import dev.volumemixer.settingsui.api.Row;
-import dev.volumemixer.settingsui.api.Store;
-import dev.volumemixer.settingsui.api.Text;
-import dev.volumemixer.settingsui.api.Value;
 
 import java.util.ArrayList;
 import java.util.Arrays;

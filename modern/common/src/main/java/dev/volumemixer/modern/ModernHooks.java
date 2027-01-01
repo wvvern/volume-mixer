@@ -5,9 +5,9 @@ import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.menu.SoundMenu;
 //? if >=1.21.6 {
 import dev.volumemixer.modern.mixin.GuiGraphicsAccessor;
-import dev.volumemixer.settingsui.game.GameSurface;
+import dev.settingsui.game.GameSurface;
 //?}
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.minecraft.client.resources.sounds.SoundInstance;
 
 import java.io.File;

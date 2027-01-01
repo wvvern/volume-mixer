@@ -1,6 +1,6 @@
 package dev.volumemixer.legacy;
 
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.fml.client.IModGuiFactory;

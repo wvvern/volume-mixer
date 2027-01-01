@@ -1,7 +1,7 @@
 package dev.volumemixer.forge;
 
 //? if <1.19 {
-/*import dev.volumemixer.settingsui.game.SettingsMenu;
+/*import dev.settingsui.game.SettingsMenu;
 import net.minecraftforge.fml.ModLoadingContext;
 //? if >=1.18 {
 import net.minecraftforge.client.ConfigGuiHandler;

@@ -1,12 +1,12 @@
 package dev.volumemixer.core.menu;
 
+import dev.settingsui.testing.TestMenu;
 import dev.volumemixer.core.RecordingPlatform;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.Json;
 import dev.volumemixer.core.config.Level;
 import dev.volumemixer.core.config.Levels;
 import dev.volumemixer.core.config.SoundSets;
-import dev.volumemixer.settingsui.testing.TestMenu;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

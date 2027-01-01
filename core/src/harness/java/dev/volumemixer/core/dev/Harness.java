@@ -1,11 +1,11 @@
 package dev.volumemixer.core.dev;
 
+import dev.settingsui.harness.MenuCommands;
 import dev.volumemixer.core.DevHooks;
 import dev.volumemixer.core.DevMode;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.dev.HarnessQueue.Command;
 import dev.volumemixer.core.dev.HarnessQueue.Outcome;
-import dev.volumemixer.settingsui.harness.MenuCommands;
 
 import java.io.File;
 import java.io.IOException;

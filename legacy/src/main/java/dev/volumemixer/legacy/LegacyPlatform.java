@@ -2,7 +2,7 @@ package dev.volumemixer.legacy;
 
 import dev.volumemixer.core.Platform;
 import dev.volumemixer.core.VolumeMixer;
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.minecraftforge.common.ForgeVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

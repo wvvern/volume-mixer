@@ -3,7 +3,7 @@ package dev.volumemixer.modern;
 import dev.volumemixer.core.Platform;
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.core.config.SoundId;
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;

@@ -1,6 +1,6 @@
 package dev.volumemixer.core.dev;
 
-import dev.volumemixer.settingsui.harness.MenuGame;
+import dev.settingsui.harness.MenuGame;
 
 import java.util.function.Consumer;
 

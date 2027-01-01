@@ -1,1 +1,1 @@
-psutil>=5.9
+mod-tools @ git+https://github.com/wvvern/mod-tools.git@v1.0.0

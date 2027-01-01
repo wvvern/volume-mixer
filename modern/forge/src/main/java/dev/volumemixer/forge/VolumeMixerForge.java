@@ -2,7 +2,7 @@ package dev.volumemixer.forge;
 
 import dev.volumemixer.core.VolumeMixer;
 import dev.volumemixer.modern.ModernHooks;
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;

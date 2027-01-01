@@ -2,7 +2,7 @@ package dev.volumemixer.modern.harness;
 
 import net.minecraft.client.Minecraft;
 //? if >=1.19 {
-import dev.volumemixer.settingsui.game.SettingsMenu;
+import dev.settingsui.game.SettingsMenu;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
